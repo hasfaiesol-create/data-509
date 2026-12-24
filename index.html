@@ -1012,6 +1012,20 @@
       renderQuickStaffInfo(); if (window.lucide) lucide.createIcons();
     }
     function updateStaffInline(id, f, v) { if (!isQuickStaffTableUnlocked) return; const st = staffList.find(s => s.id === id); if (st) { st[f] = v; localStorage.setItem(STORAGE_KEY, JSON.stringify(yearlyDatasets)); } }
+    function reorderStaffByBil(id, newBilVal) {
+      if (!isQuickStaffTableUnlocked) return;
+      const fromIdx = staffList.findIndex(s => s.id === id);
+      if (fromIdx === -1) return;
+      const parsed = parseInt(newBilVal, 10);
+      if (isNaN(parsed)) return;
+      const toIdx = Math.max(0, Math.min(staffList.length - 1, parsed - 1));
+      if (toIdx === fromIdx) return;
+      const [moved] = staffList.splice(fromIdx, 1);
+      staffList.splice(toIdx, 0, moved);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(yearlyDatasets));
+      renderQuickStaffInfo();
+      showToast("Susunan Dikemas Kini", `${moved.name} dipindahkan ke Bil ${toIdx + 1}.`);
+    }
     function renderQuickStaffInfo() {
       const loc = document.getElementById("quickStaffLocationFilter")?.value || "ALL", q = (document.getElementById("quickStaffSearch")?.value || "").toLowerCase().trim();
       const list = staffList.filter(s => (loc === "ALL" || s.location === loc) && (!q || s.name.toLowerCase().includes(q) || (s.staffNo || "").toLowerCase().includes(q)));
@@ -1019,7 +1033,8 @@
       const locs = ["Markas Rejimen", "Batalion 1", "Batalion 2", "Batalion 3"], inputCls = "bg-white border border-indigo-400 rounded-lg px-2.5 py-1.5 text-sm w-full";
       document.getElementById("quickStaffTableBody").innerHTML = list.map((s, i) => {
         if (isQuickStaffTableUnlocked) {
-          return `<tr class="bg-amber-50/30"><td class="py-2.5 px-4 text-center text-xs">${i + 1}</td><td class="py-2.5 px-3"><input value="${escapeHtml(s.name)}" oninput="updateStaffInline(${s.id},'name',this.value)" class="${inputCls}"></td><td class="py-2.5 px-3"><select onchange="updateStaffInline(${s.id},'role',this.value)" class="${inputCls}">${STAFF_ROLES.map(r => `<option value="${r}" ${normalizeRole(s.role) === r ? "selected" : ""}>${r}</option>`).join("")}</select></td><td class="py-2.5 px-3"><input value="${escapeHtml(s.staffNo || "")}" oninput="updateStaffInline(${s.id},'staffNo',this.value)" class="${inputCls}"></td><td class="py-2.5 px-3"><input value="${escapeHtml(s.phone || "")}" oninput="updateStaffInline(${s.id},'phone',this.value)" class="${inputCls}"></td><td class="py-2.5 px-3"><input type="date" value="${escapeHtml(s.dob || "")}" oninput="updateStaffInline(${s.id},'dob',this.value)" class="${inputCls}"></td><td class="py-2.5 px-3"><select onchange="updateStaffInline(${s.id},'location',this.value)" class="${inputCls}">${locs.map(l => `<option value="${l}" ${s.location === l ? "selected" : ""}>${l}</option>`).join("")}</select></td><td class="py-2.5 px-4 text-right"><button type="button" onclick="deleteStaff(${s.id})" class="px-2.5 py-1.5 bg-rose-50 text-rose-700 rounded-lg text-xs font-semibold">Padam</button></td></tr>`;
+          const actualBil = staffList.findIndex(x => x.id === s.id) + 1;
+          return `<tr class="bg-amber-50/30"><td class="py-2.5 px-3 text-center"><input type="number" min="1" max="${staffList.length}" value="${actualBil}" onchange="reorderStaffByBil(${s.id}, this.value)" title="Ubah nombor Bil untuk susun semula" class="w-14 text-center bg-white border border-amber-400 rounded-lg px-1.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400"></td><td class="py-2.5 px-3"><input value="${escapeHtml(s.name)}" oninput="updateStaffInline(${s.id},'name',this.value)" class="${inputCls}"></td><td class="py-2.5 px-3"><select onchange="updateStaffInline(${s.id},'role',this.value)" class="${inputCls}">${STAFF_ROLES.map(r => `<option value="${r}" ${normalizeRole(s.role) === r ? "selected" : ""}>${r}</option>`).join("")}</select></td><td class="py-2.5 px-3"><input value="${escapeHtml(s.staffNo || "")}" oninput="updateStaffInline(${s.id},'staffNo',this.value)" class="${inputCls}"></td><td class="py-2.5 px-3"><input value="${escapeHtml(s.phone || "")}" oninput="updateStaffInline(${s.id},'phone',this.value)" class="${inputCls}"></td><td class="py-2.5 px-3"><input type="date" value="${escapeHtml(s.dob || "")}" oninput="updateStaffInline(${s.id},'dob',this.value)" class="${inputCls}"></td><td class="py-2.5 px-3"><select onchange="updateStaffInline(${s.id},'location',this.value)" class="${inputCls}">${locs.map(l => `<option value="${l}" ${s.location === l ? "selected" : ""}>${l}</option>`).join("")}</select></td><td class="py-2.5 px-4 text-right"><button type="button" onclick="deleteStaff(${s.id})" class="px-2.5 py-1.5 bg-rose-50 text-rose-700 rounded-lg text-xs font-semibold">Padam</button></td></tr>`;
         }
         const wa = buildWhatsAppUrl(s.phone);
         return `<tr class="hover:bg-slate-50"><td class="py-3 px-4 text-center text-xs text-slate-400">${i + 1}</td><td class="py-3 px-4"><button type="button" onclick="openStaffDetailModal(${s.id})" class="flex items-center gap-2.5 text-left font-semibold text-indigo-700 hover:underline">${renderStaffAvatar(s)}<span>${escapeHtml(s.name)}</span></button></td><td class="py-3 px-4">${escapeHtml(normalizeRole(s.role))}</td><td class="py-3 px-4 font-mono text-xs text-indigo-700">${escapeHtml(s.staffNo || "-")}</td><td class="py-3 px-4 text-xs">${wa ? `<a href="${wa}" target="_blank" class="text-emerald-700 font-medium hover:underline">${escapeHtml(s.phone)}</a>` : escapeHtml(s.phone || "-")}</td><td class="py-3 px-4 text-xs">${formatDobMY(s.dob)}</td><td class="py-3 px-4"><span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-50 text-indigo-700">${escapeHtml(s.location)}</span></td><td class="py-3 px-4 text-right"><button type="button" onclick="openStaffDetailModal(${s.id})" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">Lihat Detail</button></td></tr>`;
