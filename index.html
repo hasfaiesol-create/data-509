@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -143,12 +144,17 @@
 
       <!-- Widgets -->
       <div id="widgetDriverDutyToday" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div>
-            <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="car" class="w-4 h-4 text-sky-500"></i> Duti Pemandu Hari Ini</h3>
-            <p class="text-xs text-slate-500">Senarai pemandu yang bertugas hari ini</p>
+            <h3 id="titleDriverDutyWidget" class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="car" class="w-4 h-4 text-sky-500"></i> Duti Pemandu</h3>
+            <p id="subDriverDutyWidget" class="text-xs text-slate-500">Senarai pemandu yang bertugas hari ini</p>
           </div>
           <span id="badgeDriverDutyToday" class="w-7 h-7 rounded-full bg-sky-50 text-sky-700 text-xs font-extrabold flex items-center justify-center">0</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-2.5">
+          <button type="button" id="drvTabToday" onclick="setDriverWidgetRange('today')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-600 text-white transition">Hari Ini</button>
+          <button type="button" id="drvTabThisWeek" onclick="setDriverWidgetRange('thisWeek')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Minggu Ini</button>
+          <button type="button" id="drvTabNextWeek" onclick="setDriverWidgetRange('nextWeek')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Minggu Depan</button>
         </div>
         <div id="listDriverDutyToday" class="text-xs text-slate-500 italic">Tiada duti pemandu direkodkan hari ini.</div>
       </div>
@@ -638,6 +644,7 @@
     let customStaffColumns = [];
     let menuVisibility = { widgetDriverDutyToday: true, widgetLeaveToday: true, widgetLeaveNextWeek: true, widgetBirthday: true };
     let driverCalDate = new Date();
+    let driverWidgetRange = "today";
 
     // Staff Detail Modal state
     let sdStaffId = null;
@@ -845,17 +852,64 @@
       return names[new Date(iso + "T00:00:00").getDay()];
     }
 
+    function setDriverWidgetRange(range) {
+      driverWidgetRange = range;
+      renderHubWidgets();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function renderHubWidgets() {
       const todayIso = new Date().toISOString().slice(0, 10);
-      const todayDuties = driverDutyList.filter(d => d.date === todayIso);
+      const now = new Date();
+      const day = now.getDay();
+      const diffToThisMon = day === 0 ? -6 : 1 - day;
+      const thisMon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToThisMon);
+      const thisSun = new Date(thisMon.getFullYear(), thisMon.getMonth(), thisMon.getDate() + 6);
+      const thisMonIso = thisMon.toISOString().slice(0, 10);
+      const thisSunIso = thisSun.toISOString().slice(0, 10);
+
+      const diffToNextMon = day === 0 ? 1 : 8 - day;
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToNextMon);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      const monIso = mon.toISOString().slice(0, 10);
+      const sunIso = sun.toISOString().slice(0, 10);
+
       const onLeaveToday = leaveList.filter(l => l.startDate <= todayIso && l.endDate >= todayIso);
       document.getElementById("kpiTotalStaff").textContent = staffList.length;
       document.getElementById("kpiOnLeave").textContent = onLeaveToday.length;
       document.getElementById("kpiOnDuty").textContent = Math.max(0, staffList.length - onLeaveToday.length);
 
-      document.getElementById("badgeDriverDutyToday").textContent = todayDuties.length;
-      document.getElementById("listDriverDutyToday").innerHTML = todayDuties.length
-        ? todayDuties.map(d => {
+      // Update Driver Duty widget tab buttons
+      const tabActive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-600 text-white transition";
+      const tabInactive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+      const tToday = document.getElementById("drvTabToday");
+      const tThis = document.getElementById("drvTabThisWeek");
+      const tNext = document.getElementById("drvTabNextWeek");
+      if (tToday) tToday.className = driverWidgetRange === "today" ? tabActive : tabInactive;
+      if (tThis) tThis.className = driverWidgetRange === "thisWeek" ? tabActive : tabInactive;
+      if (tNext) tNext.className = driverWidgetRange === "nextWeek" ? tabActive : tabInactive;
+
+      let filteredDuties = [];
+      let subLabel = "Senarai pemandu yang bertugas hari ini";
+      let emptyLabel = "Tiada duti pemandu direkodkan hari ini.";
+      if (driverWidgetRange === "thisWeek") {
+        filteredDuties = driverDutyList.filter(d => d.date >= thisMonIso && d.date <= thisSunIso).sort((a, b) => a.date.localeCompare(b.date));
+        subLabel = `Minggu ini (${formatDateMY(thisMonIso)} – ${formatDateMY(thisSunIso)})`;
+        emptyLabel = "Tiada duti pemandu direkodkan minggu ini.";
+      } else if (driverWidgetRange === "nextWeek") {
+        filteredDuties = driverDutyList.filter(d => d.date >= monIso && d.date <= sunIso).sort((a, b) => a.date.localeCompare(b.date));
+        subLabel = `Minggu depan (${formatDateMY(monIso)} – ${formatDateMY(sunIso)})`;
+        emptyLabel = "Tiada duti pemandu direkodkan minggu depan.";
+      } else {
+        filteredDuties = driverDutyList.filter(d => d.date === todayIso);
+      }
+
+      const subEl = document.getElementById("subDriverDutyWidget");
+      if (subEl) subEl.textContent = subLabel;
+
+      document.getElementById("badgeDriverDutyToday").textContent = filteredDuties.length;
+      document.getElementById("listDriverDutyToday").innerHTML = filteredDuties.length
+        ? filteredDuties.map(d => {
             const st = staffList.find(s => s.id === d.staffId);
             return `<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2 mt-1.5 not-italic">
               <div>
@@ -865,7 +919,7 @@
               <span class="px-2 py-0.5 rounded-full bg-white border border-sky-200 text-sky-800 font-bold text-[10px]">Bertugas</span>
             </div>`;
           }).join("")
-        : "Tiada duti pemandu direkodkan hari ini.";
+        : emptyLabel;
 
       document.getElementById("badgeLeaveToday").textContent = onLeaveToday.length;
       document.getElementById("listLeaveToday").innerHTML = onLeaveToday.length
@@ -884,13 +938,6 @@
           }).join("")
         : "Semua staf bertugas hari ini.";
 
-      const now = new Date();
-      const day = now.getDay();
-      const diffToNextMon = day === 0 ? 1 : 8 - day;
-      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToNextMon);
-      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
-      const monIso = mon.toISOString().slice(0, 10);
-      const sunIso = sun.toISOString().slice(0, 10);
       document.getElementById("labelNextWeekRange").textContent = `${formatDateMY(monIso)} – ${formatDateMY(sunIso)}`;
       const nextWeekLeaves = leaveList.filter(l => l.startDate <= sunIso && l.endDate >= monIso);
       document.getElementById("badgeLeaveNextWeek").textContent = nextWeekLeaves.length;
