@@ -718,14 +718,25 @@
       const url = getFirebaseUrl();
       if (!url || !isAdminMode) { if (showFeedback) requireAdmin("menghantar data ke Firebase"); return; }
       try {
+        setSyncBadge("warn", "Menyimpan...");
         const res = await fetch(`${url}/portal509/${activeYear}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(yearlyDatasets[activeYear]) });
-        if (res.ok) { setSyncBadge("ok", "Firebase Synced"); if (showFeedback) showToast("Berjaya", "Data disimpan ke Firebase."); }
-      } catch { setSyncBadge("err", "Ralat Firebase"); }
+        if (res.ok) {
+          setSyncBadge("ok", "Firebase Synced");
+          if (showFeedback) showToast("Berjaya", "Data disimpan ke Firebase.");
+        } else {
+          setSyncBadge("err", `Ralat ${res.status}`);
+          if (showFeedback) showToast("Gagal Simpan", `Firebase menolak akses (HTTP ${res.status}). Semak Rules RTDB.`);
+        }
+      } catch (err) {
+        setSyncBadge("err", "Ralat Sambungan");
+        if (showFeedback) showToast("Ralat Firebase", "Tidak dapat menyambung ke Firebase.");
+      }
     }
     async function pullFromFirebase(showFeedback) {
       const url = getFirebaseUrl();
       if (!url) return;
       try {
+        setSyncBadge("warn", "Menyemak...");
         const res = await fetch(`${url}/portal509/${activeYear}.json`);
         if (res.ok) {
           const data = await res.json();
@@ -734,9 +745,18 @@
             applyYear(activeYear); localStorage.setItem(STORAGE_KEY, JSON.stringify(yearlyDatasets)); refreshAll();
             setSyncBadge("ok", "Firebase Synced");
             if (showFeedback) showToast("Berjaya", "Data ditarik dari Firebase.");
-          } else { setSyncBadge("ok", "Firebase Sedia"); }
+          } else {
+            setSyncBadge("ok", "Firebase Sedia");
+            if (showFeedback) showToast("Firebase Sedia", "Tiada data lagi di awan. Aktifkan Admin & tekan Hantar.");
+          }
+        } else {
+          setSyncBadge("err", `Disekat (${res.status})`);
+          if (showFeedback) showToast("Akses Disekat", `HTTP ${res.status} — Sila semak Firebase Rules.`);
         }
-      } catch { setSyncBadge("warn", "Lokal"); }
+      } catch (err) {
+        setSyncBadge("warn", "Lokal (Offline)");
+        if (showFeedback) showToast("Lokal", "Gagal menyambung ke Firebase.");
+      }
     }
 
     // Admin PIN
