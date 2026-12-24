@@ -538,7 +538,14 @@
       </div>
       <div class="p-5 space-y-3 text-xs">
         <input id="newStaffName" type="text" placeholder="Nama Penuh Staf" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+        <input id="newStaffDeptNo" type="text" placeholder="No. Jabatan (Contoh: JAB-001)" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
         <input id="newStaffRole" type="text" placeholder="Jawatan (Contoh: Kerani / Pemandu)" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+        <select id="newStaffPlacement" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold text-slate-700">
+          <option value="Markas Rejimen">Markas Rejimen</option>
+          <option value="Batalion 1">Batalion 1</option>
+          <option value="Batalion 2">Batalion 2</option>
+          <option value="Batalion 3">Batalion 3</option>
+        </select>
         <input id="newStaffPhone" type="text" placeholder="No. Telefon" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
         <input id="newStaffDob" type="date" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
         <button type="button" onclick="saveNewStaff()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Simpan Staf</button>
@@ -600,7 +607,7 @@
       <div class="p-5 space-y-3">
         <p class="text-xs text-slate-500">Tandakan lajur yang ingin dipaparkan atau tambah maklumat <strong>custom</strong> baharu.</p>
         <div class="flex gap-2">
-          <input id="newStaffCustomColLabel" type="text" placeholder="Contoh: Gred / No. IC / Penempatan" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs font-medium">
+          <input id="newStaffCustomColLabel" type="text" placeholder="Contoh: Gred / No. IC / Saiz Baju" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs font-medium">
           <button type="button" onclick="addStaffCustomColumn()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-sm transition">+ Tambah</button>
         </div>
         <div id="staffColumnsList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
@@ -615,6 +622,7 @@
     const STORAGE_KEY = "portal_509_as_v7";
     const FIREBASE_URL = "https://portal-509-a7244-default-rtdb.asia-southeast1.firebasedatabase.app/portal509.json";
     const ADMIN_PIN = "1234";
+    const PLACEMENT_OPTIONS = ["Markas Rejimen", "Batalion 1", "Batalion 2", "Batalion 3"];
 
     const DEFAULT_HRMIS_COLUMNS = [
       { key: "hrmisProfile", label: "HRMIS Profil" },
@@ -623,25 +631,25 @@
     ];
 
     const DEFAULT_STAFF_LIST = [
-      { id: 1, name: "Shamsuddin Bin Ghazali", role: "Kerani", phone: "012-4015091", dob: "1985-12-19", annualLeaveEntitlement: 25 },
-      { id: 2, name: "Mohd Nashry Amzar Bin Mat Ruslan", role: "Kerani", phone: "013-4025092", dob: "1992-05-10", annualLeaveEntitlement: 20 },
-      { id: 3, name: "Norazila Binti Ahmad", role: "Pembantu Tadbir", phone: "019-4035093", dob: "1988-12-08", annualLeaveEntitlement: 25 },
-      { id: 4, name: "Rosli Bin Ismail", role: "Pemandu", phone: "017-4045094", dob: "1981-03-14", annualLeaveEntitlement: 25 },
-      { id: 5, name: "Azhar Bin Hassan", role: "Pemandu", phone: "012-4055095", dob: "1986-07-22", annualLeaveEntitlement: 25 },
-      { id: 6, name: "Siti Hajar Binti Yusof", role: "Pembantu Tadbir", phone: "013-4065096", dob: "1994-12-27", annualLeaveEntitlement: 20 },
-      { id: 7, name: "Kamarudin Bin Omar", role: "Pekerja Awam", phone: "019-4075097", dob: "1979-09-03", annualLeaveEntitlement: 25 },
-      { id: 8, name: "Zulkifli Bin Hamid", role: "Pemandu", phone: "016-4085098", dob: "1983-11-11", annualLeaveEntitlement: 25 },
-      { id: 9, name: "Farah Wahida Binti Zainal", role: "Kerani", phone: "011-4095099", dob: "1996-02-18", annualLeaveEntitlement: 20 },
-      { id: 10, name: "Halim Bin Bakar", role: "Pekerja Awam", phone: "017-4105010", dob: "1980-08-29", annualLeaveEntitlement: 25 },
-      { id: 11, name: "Salina Binti Mohamed", role: "Pembantu Tadbir", phone: "012-4115011", dob: "1989-12-02", annualLeaveEntitlement: 25 },
-      { id: 12, name: "Firdaus Bin Rahman", role: "Kerani", phone: "013-4125012", dob: "1993-04-06", annualLeaveEntitlement: 20 },
-      { id: 13, name: "Nordin Bin Karim", role: "Pemandu", phone: "019-4135013", dob: "1984-06-15", annualLeaveEntitlement: 25 },
-      { id: 14, name: "Aminah Binti Salleh", role: "Pekerja Awam", phone: "014-4145014", dob: "1982-10-21", annualLeaveEntitlement: 25 },
-      { id: 15, name: "Rizal Bin Alias", role: "Kerani", phone: "012-4155015", dob: "1991-01-30", annualLeaveEntitlement: 20 },
-      { id: 16, name: "Syafiq Bin Zakaria", role: "Pemandu", phone: "018-4165016", dob: "1995-07-07", annualLeaveEntitlement: 20 },
-      { id: 17, name: "Haslina Binti Idris", role: "Pembantu Tadbir", phone: "019-4175017", dob: "1987-03-25", annualLeaveEntitlement: 25 },
-      { id: 18, name: "Mahmud Bin Razak", role: "Pekerja Awam", phone: "017-4185018", dob: "1978-05-19", annualLeaveEntitlement: 25 },
-      { id: 19, name: "Aisyah Binti Mansor", role: "Kerani", phone: "013-4195019", dob: "1997-09-12", annualLeaveEntitlement: 20 }
+      { id: 1, name: "Shamsuddin Bin Ghazali", role: "Kerani", placement: "Markas Rejimen", phone: "012-4015091", dob: "1985-12-19", annualLeaveEntitlement: 25 },
+      { id: 2, name: "Mohd Nashry Amzar Bin Mat Ruslan", role: "Kerani", placement: "Markas Rejimen", phone: "013-4025092", dob: "1992-05-10", annualLeaveEntitlement: 20 },
+      { id: 3, name: "Norazila Binti Ahmad", role: "Pembantu Tadbir", placement: "Markas Rejimen", phone: "019-4035093", dob: "1988-12-08", annualLeaveEntitlement: 25 },
+      { id: 4, name: "Rosli Bin Ismail", role: "Pemandu", placement: "Batalion 1", phone: "017-4045094", dob: "1981-03-14", annualLeaveEntitlement: 25 },
+      { id: 5, name: "Azhar Bin Hassan", role: "Pemandu", placement: "Batalion 1", phone: "012-4055095", dob: "1986-07-22", annualLeaveEntitlement: 25 },
+      { id: 6, name: "Siti Hajar Binti Yusof", role: "Pembantu Tadbir", placement: "Batalion 1", phone: "013-4065096", dob: "1994-12-27", annualLeaveEntitlement: 20 },
+      { id: 7, name: "Kamarudin Bin Omar", role: "Pekerja Awam", placement: "Batalion 2", phone: "019-4075097", dob: "1979-09-03", annualLeaveEntitlement: 25 },
+      { id: 8, name: "Zulkifli Bin Hamid", role: "Pemandu", placement: "Batalion 2", phone: "016-4085098", dob: "1983-11-11", annualLeaveEntitlement: 25 },
+      { id: 9, name: "Farah Wahida Binti Zainal", role: "Kerani", placement: "Batalion 2", phone: "011-4095099", dob: "1996-02-18", annualLeaveEntitlement: 20 },
+      { id: 10, name: "Halim Bin Bakar", role: "Pekerja Awam", placement: "Batalion 3", phone: "017-4105010", dob: "1980-08-29", annualLeaveEntitlement: 25 },
+      { id: 11, name: "Salina Binti Mohamed", role: "Pembantu Tadbir", placement: "Markas Rejimen", phone: "012-4115011", dob: "1989-12-02", annualLeaveEntitlement: 25 },
+      { id: 12, name: "Firdaus Bin Rahman", role: "Kerani", placement: "Batalion 1", phone: "013-4125012", dob: "1993-04-06", annualLeaveEntitlement: 20 },
+      { id: 13, name: "Nordin Bin Karim", role: "Pemandu", placement: "Batalion 2", phone: "019-4135013", dob: "1984-06-15", annualLeaveEntitlement: 25 },
+      { id: 14, name: "Aminah Binti Salleh", role: "Pekerja Awam", placement: "Batalion 3", phone: "014-4145014", dob: "1982-10-21", annualLeaveEntitlement: 25 },
+      { id: 15, name: "Rizal Bin Alias", role: "Kerani", placement: "Markas Rejimen", phone: "012-4155015", dob: "1991-01-30", annualLeaveEntitlement: 20 },
+      { id: 16, name: "Syafiq Bin Zakaria", role: "Pemandu", placement: "Batalion 3", phone: "018-4165016", dob: "1995-07-07", annualLeaveEntitlement: 20 },
+      { id: 17, name: "Haslina Binti Idris", role: "Pembantu Tadbir", placement: "Batalion 1", phone: "019-4175017", dob: "1987-03-25", annualLeaveEntitlement: 25 },
+      { id: 18, name: "Mahmud Bin Razak", role: "Pekerja Awam", placement: "Batalion 2", phone: "017-4185018", dob: "1978-05-19", annualLeaveEntitlement: 25 },
+      { id: 19, name: "Aisyah Binti Mansor", role: "Kerani", placement: "Batalion 3", phone: "013-4195019", dob: "1997-09-12", annualLeaveEntitlement: 20 }
     ];
 
     let isAdminMode = false;
@@ -651,7 +659,7 @@
     let driverDutyList = [];
     let hrmisColumns = DEFAULT_HRMIS_COLUMNS.map(c => ({ ...c }));
     let customStaffColumns = [];
-    let staffColumns = { role: true, phone: true, dob: false, annualLeaveEntitlement: false };
+    let staffColumns = { deptNo: true, role: true, placement: true, phone: true, dob: false, annualLeaveEntitlement: false };
     let menuVisibility = { widgetDriverDutyToday: true, widgetLeaveToday: true, widgetBirthday: true };
     let driverCalDate = new Date();
     let driverWidgetRange = "today";
@@ -1082,7 +1090,9 @@
     }
     function renderStaffColumnsModalList() {
       const items = [
+        { key: "deptNo", label: "No. Jabatan", isCustom: false },
         { key: "role", label: "Jawatan", isCustom: false },
+        { key: "placement", label: "Penempatan", isCustom: false },
         { key: "phone", label: "No. Telefon", isCustom: false },
         { key: "dob", label: "Tarikh Lahir", isCustom: false },
         { key: "annualLeaveEntitlement", label: "Kelayakan Cuti (Hari)", isCustom: false },
@@ -1125,13 +1135,15 @@
       const q = (document.getElementById("staffSearchInput")?.value || "").toLowerCase();
       const filtered = staffList
         .map((s, realIdx) => ({ s, realIdx }))
-        .filter(({ s }) => s.name.toLowerCase().includes(q) || (s.role || "").toLowerCase().includes(q));
+        .filter(({ s }) => s.name.toLowerCase().includes(q) || (s.deptNo || "").toLowerCase().includes(q) || (s.role || "").toLowerCase().includes(q) || (s.placement || "").toLowerCase().includes(q));
       document.getElementById("staffCountBadge").textContent = filtered.length;
 
       const head = document.getElementById("staffTableHead");
       if (head) {
         head.innerHTML = `<th class="py-3 px-4 w-20">${isStaffReorderMode ? "Susun" : "Bil"}</th><th class="py-3 px-4">Nama Staf</th>` +
+          (staffColumns.deptNo ? `<th class="py-3 px-4">No. Jabatan</th>` : "") +
           (staffColumns.role ? `<th class="py-3 px-4">Jawatan</th>` : "") +
+          (staffColumns.placement ? `<th class="py-3 px-4">Penempatan</th>` : "") +
           (staffColumns.phone ? `<th class="py-3 px-4">No. Tel</th>` : "") +
           (staffColumns.dob ? `<th class="py-3 px-4">Tarikh Lahir</th>` : "") +
           (staffColumns.annualLeaveEntitlement ? `<th class="py-3 px-4 text-center">Cuti (Hari)</th>` : "") +
@@ -1151,7 +1163,9 @@
           <td class="py-3 px-4">
             <button type="button" onclick="openStaffDetailModal(${s.id})" class="font-bold text-indigo-700 hover:underline text-left">${escapeHtml(s.name)}</button>
           </td>
+          ${staffColumns.deptNo ? `<td class="py-3 px-4 text-slate-600 font-mono text-xs">${escapeHtml(s.deptNo || "-")}</td>` : ""}
           ${staffColumns.role ? `<td class="py-3 px-4 text-slate-600">${escapeHtml(s.role || "-")}</td>` : ""}
+          ${staffColumns.placement ? `<td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold whitespace-nowrap">${escapeHtml(s.placement || "-")}</span></td>` : ""}
           ${staffColumns.phone ? `<td class="py-3 px-4 text-slate-600">${escapeHtml(s.phone || "-")}</td>` : ""}
           ${staffColumns.dob ? `<td class="py-3 px-4 text-slate-600">${formatDateMY(s.dob)}</td>` : ""}
           ${staffColumns.annualLeaveEntitlement ? `<td class="py-3 px-4 text-center font-semibold text-slate-700">${s.annualLeaveEntitlement || 25}</td>` : ""}
@@ -1161,6 +1175,7 @@
 
     // ---- Staff Personal, Family & Service Modal ----
     function normalizeStaffObj(st) {
+      if (!st.placement) st.placement = "Markas Rejimen";
       if (!st.spouse) st.spouse = { name: "", icNo: "", phone: "", occupation: "", workPhone: "", differentAddress: false, address: "" };
       if (!Array.isArray(st.children)) st.children = [];
       if (!st.serviceInfo) st.serviceInfo = { appointmentDate: "", confirmationDate: "", unitJoinDate: "", retirementDate: "", salaryIncrementMonth: "Januari", apcYears: [] };
@@ -1212,6 +1227,8 @@
       const val = id => document.getElementById(id)?.value ?? null;
       if (sdActiveTab === "personal") {
         if (val("sdEdName") !== null) sdDraft.name = val("sdEdName").trim() || sdDraft.name;
+        if (val("sdEdDeptNo") !== null) sdDraft.deptNo = val("sdEdDeptNo").trim();
+        if (val("sdEdPlacement") !== null) sdDraft.placement = val("sdEdPlacement");
         if (val("sdEdPhone") !== null) sdDraft.phone = val("sdEdPhone").trim();
         if (val("sdEdDob") !== null) sdDraft.dob = val("sdEdDob");
         if (val("sdEdIc") !== null) sdDraft.icNo = val("sdEdIc").trim();
@@ -1291,7 +1308,7 @@
 
       document.getElementById("sdAvatar").textContent = getInitials(st.name);
       document.getElementById("sdmName").textContent = st.name;
-      document.getElementById("sdmRole").textContent = `${st.role || "Staf"} • Maklumat Peribadi, Keluarga & Perkhidmatan`;
+      document.getElementById("sdmRole").textContent = `${st.role || "Staf"} • ${st.placement || "Markas Rejimen"}`;
 
       const bP = document.getElementById("sdTabBtnPersonal");
       const bS = document.getElementById("sdTabBtnService");
@@ -1315,6 +1332,10 @@
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
               <div><p class="${lbl}">No. Telefon</p><p class="text-sm font-bold text-slate-900">${escapeHtml(st.phone || "-")}</p></div>
               ${waSt ? `<div class="flex gap-1.5"><a href="${waSt}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">WhatsApp</a><a href="tel:${escapeHtml(st.phone)}" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold">Panggil</a></div>` : ""}
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100 flex items-center justify-between gap-2">
+              <div><p class="${lbl}">No. Jabatan &amp; Penempatan</p><p class="text-sm font-bold text-indigo-900">${escapeHtml(st.deptNo || "-")} &bull; ${escapeHtml(st.placement || "Markas Rejimen")}</p></div>
+              <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600"></i>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div class="p-3 rounded-xl border border-slate-200"><p class="${lbl}">Tarikh Lahir</p><p class="font-bold text-slate-900 mt-0.5">${formatDateMY(st.dob)}${age !== null ? ` (${age} thn)` : ""}</p></div>
@@ -1369,10 +1390,17 @@
           body.innerHTML = `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div class="sm:col-span-2"><label class="${lbl}">Nama Staf</label><input id="sdEdName" type="text" value="${escapeHtml(st.name)}" class="${inp}"></div>
+              <div><label class="${lbl}">No. Jabatan</label><input id="sdEdDeptNo" type="text" value="${escapeHtml(st.deptNo || "")}" placeholder="Contoh: JAB-001" class="${inp} font-mono"></div>
+              <div>
+                <label class="${lbl}">Penempatan</label>
+                <select id="sdEdPlacement" class="${inp} font-semibold">
+                  ${PLACEMENT_OPTIONS.map(p => `<option value="${p}" ${(st.placement || "Markas Rejimen") === p ? "selected" : ""}>${p}</option>`).join("")}
+                </select>
+              </div>
               <div><label class="${lbl}">No. Telefon</label><input id="sdEdPhone" type="text" value="${escapeHtml(st.phone || "")}" class="${inp}"></div>
               <div><label class="${lbl}">Tarikh Lahir</label><input id="sdEdDob" type="date" value="${escapeHtml(st.dob || "")}" class="${inp}"></div>
               <div><label class="${lbl}">No. IC</label><input id="sdEdIc" type="text" value="${escapeHtml(st.icNo || "")}" class="${inp} font-mono"></div>
-              <div><label class="${lbl}">E-mel</label><input id="sdEdEmail" type="email" value="${escapeHtml(st.email || "")}" class="${inp}"></div>
+              <div class="sm:col-span-2"><label class="${lbl}">E-mel</label><input id="sdEdEmail" type="email" value="${escapeHtml(st.email || "")}" class="${inp}"></div>
               <div class="sm:col-span-2"><label class="${lbl}">Alamat</label><textarea id="sdEdAddress" rows="2" class="${inp}">${escapeHtml(st.address || "")}</textarea></div>
             </div>
 
@@ -1476,7 +1504,9 @@
       staffList.push({
         id: Date.now(),
         name,
+        deptNo: document.getElementById("newStaffDeptNo").value.trim(),
         role: document.getElementById("newStaffRole").value.trim() || "Staf",
+        placement: document.getElementById("newStaffPlacement").value || "Markas Rejimen",
         phone: document.getElementById("newStaffPhone").value.trim(),
         dob: document.getElementById("newStaffDob").value,
         annualLeaveEntitlement: 25
