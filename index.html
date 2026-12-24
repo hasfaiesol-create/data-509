@@ -67,6 +67,7 @@
               <button type="button" onclick="navigateToModule('leave'); toggleHeaderMenu(true)" class="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center gap-2.5"><i data-lucide="calendar-heart" class="w-4 h-4 text-amber-600"></i> Maklumat Cuti</button>
               <button type="button" onclick="navigateToModule('course'); toggleHeaderMenu(true)" class="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center gap-2.5"><i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-600"></i> Maklumat Kursus &amp; HRMIS</button>
               <button type="button" onclick="navigateToModule('driver'); toggleHeaderMenu(true)" class="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center gap-2.5"><i data-lucide="car" class="w-4 h-4 text-sky-600"></i> Jadual Tugas &amp; Pemandu</button>
+              <button type="button" onclick="navigateToModule('activity'); toggleHeaderMenu(true)" class="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center gap-2.5"><i data-lucide="calendar-check-2" class="w-4 h-4 text-violet-600"></i> Aktiviti &amp; Kehadiran</button>
               <button type="button" onclick="navigateToModule('backup'); toggleHeaderMenu(true)" class="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center gap-2.5"><i data-lucide="database" class="w-4 h-4 text-cyan-600"></i> Eksport &amp; Firebase</button>
               <div class="my-1 border-t border-slate-100"></div>
               <button type="button" onclick="openMenuSettings(); toggleHeaderMenu(true)" class="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center gap-2.5 text-slate-600"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Tetapan Menu Hub</button>
@@ -83,61 +84,15 @@
     <!-- ===================== MODULE: HUB ===================== -->
     <section id="module-hub" class="space-y-5 fade-in">
       <div class="bg-white rounded-3xl border border-indigo-100 shadow-sm p-3 sm:p-4 space-y-2.5">
-        <button type="button" onclick="navigateToModule('staff')" class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition text-left">
-          <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center flex-shrink-0"><i data-lucide="contact-2" class="w-5 h-5"></i></div>
-            <div><p class="font-bold text-slate-900 text-sm sm:text-base">Maklumat Staff</p><p class="text-xs text-slate-500">Lihat profil &amp; butiran staf</p></div>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-indigo-500"></i>
-        </button>
+        <div id="coreHubMenusContainer" class="space-y-2.5"></div>
 
-        <button type="button" onclick="navigateToModule('leave')" class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-amber-300 hover:bg-amber-50/40 transition text-left">
-          <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0"><i data-lucide="calendar-heart" class="w-5 h-5"></i></div>
-            <div><p class="font-bold text-slate-900 text-sm sm:text-base">Maklumat Cuti</p><p class="text-xs text-slate-500">Pemohon, cuti hari ini &amp; MC</p></div>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-        </button>
+        <!-- Dynamic Custom Hub Menus -->
+        <div id="customHubMenusContainer" class="space-y-2.5"></div>
 
-        <button type="button" onclick="navigateToModule('course')" class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/40 transition text-left">
-          <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center flex-shrink-0"><i data-lucide="graduation-cap" class="w-5 h-5"></i></div>
-            <div><p class="font-bold text-slate-900 text-sm sm:text-base">Maklumat Kursus &amp; HRMIS</p><p class="text-xs text-slate-500">Status HRMIS, EPSA &amp; lajur custom</p></div>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-        </button>
-
-        <button type="button" onclick="navigateToModule('driver')" class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-sky-300 hover:bg-sky-50/40 transition text-left">
-          <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-sky-500 text-white flex items-center justify-center flex-shrink-0"><i data-lucide="car" class="w-5 h-5"></i></div>
-            <div><p class="font-bold text-slate-900 text-sm sm:text-base">Rekod Duty Pemandu</p><p class="text-xs text-slate-500">Kalendar penuh tugas pemandu</p></div>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-        </button>
-      </div>
-
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <button type="button" onclick="navigateToModule('staff')" class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between shadow-sm hover:border-indigo-300 transition text-left">
-          <div>
-            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Jumlah Staf</p>
-            <p id="kpiTotalStaff" class="text-3xl font-extrabold text-slate-900 mt-1">19</p>
-            <p class="text-xs text-slate-400 mt-0.5">Klik untuk lihat / urus staf</p>
-          </div>
-          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center"><i data-lucide="users" class="w-6 h-6"></i></div>
-        </button>
-
-        <button type="button" onclick="navigateToModule('leave')" class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between shadow-sm hover:border-emerald-300 transition text-left">
-          <div>
-            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Bertugas vs Bercuti</p>
-            <p class="text-3xl font-extrabold mt-1">
-              <span id="kpiOnDuty" class="text-emerald-600">19</span>
-              <span class="text-slate-300 mx-1">/</span>
-              <span id="kpiOnLeave" class="text-amber-500">0</span>
-            </p>
-            <p class="text-xs text-slate-400 mt-0.5">Status semasa hari ini</p>
-          </div>
-          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="user-check" class="w-6 h-6"></i></div>
+        <!-- Button to Add Custom Menu (Admin Only) -->
+        <button id="addCustomMenuBtn" type="button" onclick="openAddCustomMenuModal()" class="hidden w-full flex items-center justify-center gap-2 p-3 rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-600 hover:text-indigo-700 text-xs sm:text-sm font-bold transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Tambah Menu</span>
         </button>
       </div>
 
@@ -295,7 +250,7 @@
             <span id="staffCountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">0</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input id="staffSearchInput" type="text" oninput="renderStaffTable()" placeholder="Cari nama staf..." class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-medium w-44 sm:w-56">
+            <input id="staffSearchInput" type="text" oninput="renderStaffTable()" placeholder="Cari nama / no. jabatan..." class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-medium w-44 sm:w-56">
             <button type="button" id="toggleStaffReorderBtn" onclick="toggleStaffReorderMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
               <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> Susun Bil
             </button>
@@ -308,14 +263,9 @@
           </div>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[540px]">
+          <table class="w-full text-left border-collapse min-w-[600px]">
             <thead>
-              <tr id="staffTableHead" class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
-                <th class="py-3 px-4 w-12">Bil</th>
-                <th class="py-3 px-4">Nama Staf</th>
-                <th class="py-3 px-4">Jawatan</th>
-                <th class="py-3 px-4">No. Tel</th>
-              </tr>
+              <tr id="staffTableHead" class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200"></tr>
             </thead>
             <tbody id="staffTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
@@ -333,7 +283,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Maklumat &amp; Rekod Cuti Staf</h2>
-            <p class="text-xs text-slate-500">Klik mana-mana <strong>nama staf</strong> dalam jadual di bawah untuk lihat baki cuti, jumlah cuti dipohon &amp; penapis bulan.</p>
+            <p class="text-xs text-slate-500">Klik mana-mana <strong>nama staf</strong> dalam jadual di bawah untuk lihat baki cuti &amp; jumlah cuti dipohon.</p>
           </div>
           <span id="leaveCountBadge" class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">0 Rekod</span>
         </div>
@@ -344,14 +294,13 @@
             <select id="leaveStaffSelect" class="w-full mt-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold"></select>
           </div>
           <div>
-            <label class="text-[11px] font-bold text-slate-600 uppercase">Jenis Cuti</label>
-            <select id="leaveTypeSelect" class="w-full mt-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
-              <option value="Cuti Rehat">Cuti Rehat</option>
-              <option value="MC / Cuti Sakit">MC / Cuti Sakit</option>
-              <option value="Cuti Ganti">Cuti Ganti</option>
-              <option value="Cuti Kecemasan">Cuti Kecemasan</option>
-              <option value="Lain-lain">Lain-lain</option>
-            </select>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[11px] font-bold text-slate-600 uppercase">Jenis Cuti</label>
+              <button type="button" onclick="openLeaveTypesModal()" class="text-[10px] font-bold text-amber-700 hover:text-amber-800 hover:underline flex items-center gap-0.5">
+                <i data-lucide="plus-circle" class="w-3 h-3"></i> Urus Senarai
+              </button>
+            </div>
+            <select id="leaveTypeSelect" class="w-full mt-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold"></select>
           </div>
           <div>
             <label class="text-[11px] font-bold text-slate-600 uppercase">Tarikh Mula</label>
@@ -374,7 +323,7 @@
           </div>
         </div>
 
-        <!-- Penapis Mengikut Bulan -->
+        <!-- Penapis Mengikut Bulan & Individu -->
         <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">
           <div class="flex items-center gap-2">
             <i data-lucide="filter" class="w-4 h-4 text-amber-600"></i>
@@ -483,6 +432,93 @@
       </div>
     </section>
 
+    <!-- ===================== MODULE: ACTIVITY & ATTENDANCE ===================== -->
+    <section id="module-activity" class="hidden space-y-4 fade-in">
+      <button type="button" onclick="navigateToModule('hub')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali ke Muka Depan Hub
+      </button>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i data-lucide="calendar-check-2" class="w-5 h-5 text-violet-600"></i> Rekod Aktiviti &amp; Kehadiran</h2>
+            <p class="text-xs text-slate-500">Urus tajuk aktiviti, tarikh, masa, anjuran, kehadiran staf &amp; nama custom.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="toggleActivityCalBtn" onclick="toggleActivityCalendar()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs font-bold transition">
+              <i data-lucide="eye-off" class="w-3.5 h-3.5"></i> Sembunyi Kalendar
+            </button>
+            <span id="activityCountBadge" class="px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200 text-xs font-bold">0 Aktiviti</span>
+          </div>
+        </div>
+
+        <!-- Collapsible Calendar -->
+        <div id="activityCalWrapper" class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+          <div class="px-4 py-3 bg-violet-50/70 border-b border-violet-100 flex items-center justify-between gap-2">
+            <button type="button" onclick="changeActivityCalMonth(-1)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">&larr;</button>
+            <h3 id="activityCalMonthLabel" class="font-extrabold text-sm text-violet-900">Disember 2026</h3>
+            <button type="button" onclick="changeActivityCalMonth(1)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">&rarr;</button>
+          </div>
+          <div class="grid grid-cols-7 bg-slate-50/70 border-b border-slate-200 text-center text-[10px] font-bold text-slate-500 uppercase py-2">
+            <div>Ahd</div><div>Isn</div><div>Sel</div><div>Rab</div><div>Kha</div><div>Jum</div><div>Sab</div>
+          </div>
+          <div id="activityCalGrid" class="grid grid-cols-7 gap-px bg-slate-200 text-xs"></div>
+        </div>
+
+        <!-- Add Activity Form -->
+        <div class="p-4 rounded-2xl bg-violet-50/40 border border-violet-200 space-y-3">
+          <p class="text-xs font-extrabold text-violet-900 uppercase tracking-wide flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-violet-600"></i> Tambah Aktiviti Baharu
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="sm:col-span-2">
+              <label class="text-[11px] font-bold text-slate-600 uppercase">Tajuk Aktiviti</label>
+              <input id="actTitleInput" type="text" placeholder="Contoh: Perbarisan Bulanan / Gotong-Royong" class="w-full mt-1 px-3 py-2 bg-white border border-slate-300 rounded-xl font-semibold">
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 uppercase">Tarikh</label>
+              <input id="actDateInput" type="date" class="w-full mt-1 px-3 py-2 bg-white border border-slate-300 rounded-xl font-semibold">
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 uppercase">Masa</label>
+              <input id="actTimeInput" type="text" placeholder="Contoh: 08:00 - 12:00" class="w-full mt-1 px-3 py-2 bg-white border border-slate-300 rounded-xl font-semibold">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-[11px] font-bold text-slate-600 uppercase">Anjuran</label>
+              <input id="actOrgInput" type="text" placeholder="Contoh: Markas Rejimen / Pejabat Tadbir" class="w-full mt-1 px-3 py-2 bg-white border border-slate-300 rounded-xl font-semibold">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-[11px] font-bold text-slate-600 uppercase">Detail / Catatan (Pilihan)</label>
+              <input id="actDetailsInput" type="text" placeholder="Lokasi, pakaian, atau maklumat tambahan" class="w-full mt-1 px-3 py-2 bg-white border border-slate-300 rounded-xl">
+            </div>
+          </div>
+
+          <!-- Attendance Picker -->
+          <div class="pt-2 border-t border-violet-200/70 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-[11px] font-bold text-slate-700 uppercase">Kehadiran Staf (Tick nama yang hadir)</p>
+              <button type="button" onclick="toggleSelectAllActivityStaff()" class="text-[11px] font-bold text-violet-700 hover:underline">Pilih / Nyahpilih Semua</button>
+            </div>
+            <div id="actStaffChecklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 max-h-48 overflow-y-auto p-2 rounded-xl bg-white border border-violet-100"></div>
+
+            <!-- Custom Attendees -->
+            <div class="flex flex-wrap gap-2 pt-1">
+              <input id="actCustomNameInput" type="text" placeholder="Tambah nama custom (jika tiada dalam senarai)..." class="flex-1 min-w-[200px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-medium">
+              <button type="button" onclick="addActivityCustomAttendee()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">+ Tambah Nama</button>
+            </div>
+            <div id="actCustomNamesChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="addActivityRecord()" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-sm transition">+ Simpan Aktiviti</button>
+          </div>
+        </div>
+
+        <!-- Activity List -->
+        <div id="activityListContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
     <!-- ===================== MODULE: BACKUP / FIREBASE ===================== -->
     <section id="module-backup" class="hidden space-y-4 fade-in">
       <button type="button" onclick="navigateToModule('hub')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
@@ -526,6 +562,57 @@
     </div>
   </div>
 
+  <!-- MODAL: Add Staff -->
+  <div id="addStaffModal" class="fixed inset-0 z-[90] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">Tambah Staf Baharu</h3>
+        <button type="button" onclick="document.getElementById('addStaffModal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 uppercase">Nama Penuh</label>
+          <input id="newStaffName" type="text" placeholder="Contoh: Ahmad Bin Ali" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl font-semibold">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 uppercase">No. Jabatan</label>
+            <input id="newStaffDeptNo" type="text" placeholder="11-1122" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl font-mono">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 uppercase">No. Telefon</label>
+            <input id="newStaffPhone" type="text" placeholder="012-..." class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 uppercase">Jawatan</label>
+            <select id="newStaffRole" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold">
+              <option value="Kerani">Kerani</option>
+              <option value="Pembantu Perkhidmatan">Pembantu Perkhidmatan</option>
+              <option value="Pembantu Awam (Pemandu)">Pembantu Awam (Pemandu)</option>
+              <option value="Pembantu Awam (Pembersihan)">Pembantu Awam (Pembersihan)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 uppercase">Penempatan</label>
+            <select id="newStaffPlacement" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold">
+              <option value="Markas Rejimen">Markas Rejimen</option>
+              <option value="Batalion 1">Batalion 1</option>
+              <option value="Batalion 2">Batalion 2</option>
+              <option value="Batalion 3">Batalion 3</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 uppercase">Tarikh Lahir</label>
+          <input id="newStaffDob" type="date" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+        <button type="button" onclick="saveNewStaff()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-sm transition">+ Simpan Staf</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: HRMIS & EPSA Custom Columns -->
   <div id="hrmisColumnsModal" class="fixed inset-0 z-[90] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
@@ -558,31 +645,60 @@
     </div>
   </div>
 
-  <!-- MODAL: Add Staff -->
-  <div id="addStaffModal" class="fixed inset-0 z-[90] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- MODAL: Add Custom Menu -->
+  <div id="addCustomMenuModal" class="fixed inset-0 z-[90] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <h3 class="font-bold text-sm">Tambah Staf Baharu</h3>
-        <button type="button" onclick="document.getElementById('addStaffModal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <h3 class="font-bold text-sm">Tambah Menu Tambahan</h3>
+        <button type="button" onclick="document.getElementById('addCustomMenuModal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-3 text-xs">
-        <input id="newStaffName" type="text" placeholder="Nama Penuh Staf" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-        <input id="newStaffDeptNo" type="text" placeholder="No. Jabatan (Contoh: JAB-001)" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-        <select id="newStaffRole" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold text-slate-700">
-          <option value="Kerani">Kerani</option>
-          <option value="Pembantu Perkhidmatan">Pembantu Perkhidmatan</option>
-          <option value="Pembantu Awam (Pemandu)">Pembantu Awam (Pemandu)</option>
-          <option value="Pembantu Awam (Pembersihan)">Pembantu Awam (Pembersihan)</option>
-        </select>
-        <select id="newStaffPlacement" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold text-slate-700">
-          <option value="Markas Rejimen">Markas Rejimen</option>
-          <option value="Batalion 1">Batalion 1</option>
-          <option value="Batalion 2">Batalion 2</option>
-          <option value="Batalion 3">Batalion 3</option>
-        </select>
-        <input id="newStaffPhone" type="text" placeholder="No. Telefon" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-        <input id="newStaffDob" type="date" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-        <button type="button" onclick="saveNewStaff()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Simpan Staf</button>
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 uppercase">Nama Menu</label>
+          <input id="newCustomMenuTitle" type="text" placeholder="Contoh: Portal HRMIS / Google Drive" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl font-semibold">
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 uppercase">Penerangan Ringkas</label>
+          <input id="newCustomMenuDesc" type="text" placeholder="Contoh: Pautan pantas sistem rasmi" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 uppercase">Pautan URL (Pilihan)</label>
+          <input id="newCustomMenuUrl" type="url" placeholder="https://..." class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 uppercase">Warna Ikon</label>
+          <select id="newCustomMenuColor" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold">
+            <option value="indigo">Indigo</option>
+            <option value="emerald">Hijau (Emerald)</option>
+            <option value="amber">Kuning (Amber)</option>
+            <option value="sky">Biru (Sky)</option>
+            <option value="rose">Merah Jambu (Rose)</option>
+            <option value="violet">Ungu (Violet)</option>
+          </select>
+        </div>
+        <button type="button" onclick="saveNewCustomMenu()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-sm transition">+ Simpan Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit Core Menu Title & Description -->
+  <div id="editCoreMenuModal" class="fixed inset-0 z-[90] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">Ubah Tajuk Menu</h3>
+        <button type="button" onclick="document.getElementById('editCoreMenuModal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <input id="editCoreMenuKey" type="hidden">
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 uppercase">Tajuk Menu</label>
+          <input id="editCoreMenuTitle" type="text" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl font-semibold">
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 uppercase">Penerangan Ringkas</label>
+          <input id="editCoreMenuDesc" type="text" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+        <button type="button" onclick="saveCoreMenuEdit()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-sm transition">Simpan Perubahan</button>
       </div>
     </div>
   </div>
@@ -612,22 +728,39 @@
             <p id="sdmRole" class="text-[11px] text-slate-300 truncate">-</p>
           </div>
         </div>
-        <button type="button" onclick="closeStaffDetailModal()" class="text-slate-400 hover:text-white flex-shrink-0 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeStaffDetailModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition flex-shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-
-      <!-- Tabs Bar -->
       <div class="bg-slate-50 border-b border-slate-200 px-4 pt-2 flex items-center gap-1.5 flex-shrink-0">
         <button type="button" id="sdTabBtnPersonal" onclick="switchStaffDetailTab('personal')" class="px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 transition flex items-center gap-1.5">
-          <i data-lucide="user" class="w-3.5 h-3.5"></i><span>Maklumat Peribadi &amp; Keluarga</span>
+          <i data-lucide="user" class="w-3.5 h-3.5"></i> Maklumat Peribadi
         </button>
         <button type="button" id="sdTabBtnService" onclick="switchStaffDetailTab('service')" class="px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 transition flex items-center gap-1.5">
-          <i data-lucide="briefcase" class="w-3.5 h-3.5"></i><span>Maklumat Perkhidmatan</span>
+          <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Maklumat Perkhidmatan
         </button>
       </div>
-
-      <div id="sdmBody" class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs flex-1 bg-white"></div>
-
+      <div id="sdmBody" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1 text-xs bg-white"></div>
       <div id="sdmFooter" class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Leave Types Management -->
+  <div id="leaveTypesModal" class="fixed inset-0 z-[90] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">Urus Senarai Jenis Cuti</h3>
+        <button type="button" onclick="document.getElementById('leaveTypesModal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-slate-500">Tambah atau padam pilihan <strong>Jenis Cuti</strong> yang dipaparkan dalam borang cuti.</p>
+        <div class="flex gap-2">
+          <input id="newLeaveTypeInput" type="text" placeholder="Contoh: Cuti Tanpa Rekod / Bersalin" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs font-medium">
+          <button type="button" onclick="addLeaveType()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm transition">+ Tambah</button>
+        </div>
+        <div id="leaveTypesList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <button type="button" onclick="document.getElementById('leaveTypesModal').classList.add('hidden')" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl">Selesai</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -664,50 +797,64 @@
       { key: "hrmisEgl", label: "MyHRMIS eGL" },
       { key: "epsa", label: "Kursus EPSA" }
     ];
+    const DEFAULT_LEAVE_TYPES = [
+      "Cuti Rehat",
+      "MC / Cuti Sakit",
+      "Cuti Ganti",
+      "Cuti Kecemasan",
+      "Lain-lain"
+    ];
+    const DEFAULT_CORE_MENUS = [
+      { key: "staff", title: "Maklumat Staff", desc: "Lihat profil & butiran staf", icon: "contact-2", bg: "bg-indigo-600", hover: "hover:border-indigo-300 hover:bg-indigo-50/40" },
+      { key: "leave", title: "Maklumat Cuti", desc: "Pemohon, cuti hari ini & MC", icon: "calendar-heart", bg: "bg-amber-500", hover: "hover:border-amber-300 hover:bg-amber-50/40" },
+      { key: "course", title: "Maklumat Kursus & HRMIS", desc: "Status HRMIS, EPSA & lajur custom", icon: "graduation-cap", bg: "bg-emerald-600", hover: "hover:border-emerald-300 hover:bg-emerald-50/40" },
+      { key: "driver", title: "Rekod Duty Pemandu", desc: "Kalendar penuh tugas pemandu", icon: "car", bg: "bg-sky-500", hover: "hover:border-sky-300 hover:bg-sky-50/40" },
+      { key: "activity", title: "Aktiviti & Kehadiran", desc: "Rekod program, kehadiran staf & kalendar", icon: "calendar-check-2", bg: "bg-violet-600", hover: "hover:border-violet-300 hover:bg-violet-50/40" }
+    ];
 
     const DEFAULT_STAFF_LIST = [
-      { id: 1, name: "Shamsuddin Bin Ghazali", role: "Kerani", placement: "Markas Rejimen", phone: "012-4015091", dob: "1985-12-19", annualLeaveEntitlement: 25 },
-      { id: 2, name: "Mohd Nashry Amzar Bin Mat Ruslan", role: "Kerani", placement: "Markas Rejimen", phone: "013-4025092", dob: "1992-05-10", annualLeaveEntitlement: 20 },
-      { id: 3, name: "Norazila Binti Ahmad", role: "Pembantu Tadbir", placement: "Markas Rejimen", phone: "019-4035093", dob: "1988-12-08", annualLeaveEntitlement: 25 },
-      { id: 4, name: "Rosli Bin Ismail", role: "Pemandu", placement: "Batalion 1", phone: "017-4045094", dob: "1981-03-14", annualLeaveEntitlement: 25 },
-      { id: 5, name: "Azhar Bin Hassan", role: "Pemandu", placement: "Batalion 1", phone: "012-4055095", dob: "1986-07-22", annualLeaveEntitlement: 25 },
-      { id: 6, name: "Siti Hajar Binti Yusof", role: "Pembantu Tadbir", placement: "Batalion 1", phone: "013-4065096", dob: "1994-12-27", annualLeaveEntitlement: 20 },
-      { id: 7, name: "Kamarudin Bin Omar", role: "Pekerja Awam", placement: "Batalion 2", phone: "019-4075097", dob: "1979-09-03", annualLeaveEntitlement: 25 },
-      { id: 8, name: "Zulkifli Bin Hamid", role: "Pemandu", placement: "Batalion 2", phone: "016-4085098", dob: "1983-11-11", annualLeaveEntitlement: 25 },
-      { id: 9, name: "Farah Wahida Binti Zainal", role: "Kerani", placement: "Batalion 2", phone: "011-4095099", dob: "1996-02-18", annualLeaveEntitlement: 20 },
-      { id: 10, name: "Halim Bin Bakar", role: "Pekerja Awam", placement: "Batalion 3", phone: "017-4105010", dob: "1980-08-29", annualLeaveEntitlement: 25 },
-      { id: 11, name: "Salina Binti Mohamed", role: "Pembantu Tadbir", placement: "Markas Rejimen", phone: "012-4115011", dob: "1989-12-02", annualLeaveEntitlement: 25 },
-      { id: 12, name: "Firdaus Bin Rahman", role: "Kerani", placement: "Batalion 1", phone: "013-4125012", dob: "1993-04-06", annualLeaveEntitlement: 20 },
-      { id: 13, name: "Nordin Bin Karim", role: "Pemandu", placement: "Batalion 2", phone: "019-4135013", dob: "1984-06-15", annualLeaveEntitlement: 25 },
-      { id: 14, name: "Aminah Binti Salleh", role: "Pekerja Awam", placement: "Batalion 3", phone: "014-4145014", dob: "1982-10-21", annualLeaveEntitlement: 25 },
-      { id: 15, name: "Rizal Bin Alias", role: "Kerani", placement: "Markas Rejimen", phone: "012-4155015", dob: "1991-01-30", annualLeaveEntitlement: 20 },
-      { id: 16, name: "Syafiq Bin Zakaria", role: "Pemandu", placement: "Batalion 3", phone: "018-4165016", dob: "1995-07-07", annualLeaveEntitlement: 20 },
-      { id: 17, name: "Haslina Binti Idris", role: "Pembantu Tadbir", placement: "Batalion 1", phone: "019-4175017", dob: "1987-03-25", annualLeaveEntitlement: 25 },
-      { id: 18, name: "Mahmud Bin Razak", role: "Pekerja Awam", placement: "Batalion 2", phone: "017-4185018", dob: "1978-05-19", annualLeaveEntitlement: 25 },
-      { id: 19, name: "Aisyah Binti Mansor", role: "Kerani", placement: "Batalion 3", phone: "013-4195019", dob: "1997-09-12", annualLeaveEntitlement: 20 }
+      { id: 1, name: "Shamsuddin Bin Ghazali", deptNo: "11-1122", role: "Kerani", placement: "Markas Rejimen", phone: "012-401 5091", dob: "1985-12-19", annualLeaveEntitlement: 25 },
+      { id: 2, name: "Mohd Nashry Amzar Bin Mat Ruslan", deptNo: "", role: "Kerani", placement: "Markas Rejimen", phone: "", dob: "", annualLeaveEntitlement: 25 },
+      { id: 3, name: "Norazila Binti Ahmad", deptNo: "", role: "Pembantu Perkhidmatan", placement: "Markas Rejimen", phone: "", dob: "1988-12-08", annualLeaveEntitlement: 25 },
+      { id: 4, name: "Rosli Bin Ismail", deptNo: "", role: "Pembantu Awam (Pemandu)", placement: "Batalion 1", phone: "", dob: "", annualLeaveEntitlement: 25 },
+      { id: 5, name: "Azhar Bin Hassan", deptNo: "", role: "Pembantu Awam (Pemandu)", placement: "Batalion 1", phone: "", dob: "", annualLeaveEntitlement: 25 },
+      { id: 6, name: "Siti Hajar Binti Yusof", deptNo: "", role: "Pembantu Perkhidmatan", placement: "Markas Rejimen", phone: "", dob: "1994-12-27", annualLeaveEntitlement: 25 },
+      { id: 7, name: "Salina Binti Mohamed", deptNo: "", role: "Pembantu Perkhidmatan", placement: "Markas Rejimen", phone: "", dob: "1989-12-02", annualLeaveEntitlement: 25 }
     ];
+
+    // ---- State ----
+    let staffList = [];
+    let leaveList = [];
+    let driverDutyList = [];
+    let activityList = [];
+    let hrmisColumns = [];
+    let customStaffColumns = [];
+    let customMenus = [];
+    let coreMenuLabels = {};
+    let leaveTypes = [];
+    let staffColumns = { deptNo: true, role: true, placement: true, phone: false, dob: false, annualLeaveEntitlement: false };
+    let menuVisibility = { widgetDriverDutyToday: true, widgetLeaveToday: true, widgetBirthday: true };
 
     let isAdminMode = false;
     let isStaffReorderMode = false;
     let editingStaffRowId = null;
-    let sdStaffId = null;
-    let sdActiveTab = "personal";
-    let sdIsEdit = false;
-    let sdDraft = null;
-    let staffList = [];
-    let leaveList = [];
-    let driverDutyList = [];
-    let hrmisColumns = DEFAULT_HRMIS_COLUMNS.map(c => ({ ...c }));
-    let customStaffColumns = [];
-    let staffColumns = { deptNo: true, role: true, placement: true, phone: true, dob: false, annualLeaveEntitlement: false };
-    let menuVisibility = { widgetDriverDutyToday: true, widgetLeaveToday: true, widgetBirthday: true };
-    let driverCalDate = new Date();
+
     let driverWidgetRange = "today";
     let leaveWidgetRange = "today";
+    let birthdayWidgetMonth = String(new Date().getMonth() + 1).padStart(2, "0");
     let leaveMonthFilter = String(new Date().getMonth() + 1).padStart(2, "0");
     let leaveStaffFilter = "all";
-    let birthdayWidgetMonth = String(new Date().getMonth() + 1).padStart(2, "0");
+    let driverCalDate = new Date();
+    let activityCalDate = new Date();
+    let isActivityCalVisible = true;
+    let actTempCustomNames = [];
+    let sdIsEdit = false;
+    let sdDraft = null;
+    let sdStaffId = null;
+    let sdActiveTab = "personal";
 
+    // ---- Utility Helpers ----
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
     function escapeHtml(s) {
       return String(s ?? "")
         .replace(/&/g, "&amp;")
@@ -715,86 +862,56 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
-
-    function setLeaveMonthFilter(monthVal) {
-      leaveMonthFilter = monthVal || String(new Date().getMonth() + 1).padStart(2, "0");
-      renderLeaveTable();
-      if (window.lucide) lucide.createIcons();
+    function formatDateMY(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "-";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
     }
-
-    function setLeaveStaffFilter(staffVal) {
-      leaveStaffFilter = staffVal || "all";
-      renderLeaveTable();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderLeaveTable() {
-      document.getElementById("leaveCountBadge").textContent = `${leaveList.length} Rekod`;
-      const sel = document.getElementById("leaveMonthFilterSelect");
-      if (sel && sel.value !== leaveMonthFilter) sel.value = leaveMonthFilter;
-
-      const staffSel = document.getElementById("leaveStaffFilterSelect");
-      if (staffSel) {
-        staffSel.innerHTML = `<option value="all">Semua Staf</option>` +
-          staffList.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join("");
-        staffSel.value = leaveStaffFilter;
-      }
-
-      const filteredLeaves = leaveList
-        .filter(l => {
-          if (leaveStaffFilter !== "all" && String(l.staffId) !== String(leaveStaffFilter)) return false;
-          if (leaveMonthFilter === "all") return true;
-          const startM = (l.startDate || "").slice(5, 7);
-          const endM = (l.endDate || "").slice(5, 7);
-          return startM === leaveMonthFilter || endM === leaveMonthFilter;
-        })
-        .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
-
-      const filteredBadge = document.getElementById("leaveFilteredCountBadge");
-      if (filteredBadge) filteredBadge.textContent = `${filteredLeaves.length} Rekod`;
-
-      document.getElementById("leaveTableBody").innerHTML = filteredLeaves.length
-        ? filteredLeaves.map(l => {
-            const st = staffList.find(s => s.id === l.staffId);
-            const days = countDaysInclusive(l.startDate, l.endDate);
-            const docHtml = l.attachment
-              ? `<a href="${l.attachment.dataUrl}" download="${escapeHtml(l.attachment.name)}" class="text-indigo-600 font-bold hover:underline">📎 Lihat</a>`
-              : `<label class="text-amber-700 font-bold cursor-pointer hover:underline">📎 Lampir<input type="file" accept="image/*,.pdf" onchange="attachDocToExistingLeave(${l.id}, event)" class="hidden"></label>`;
-            return `<tr class="hover:bg-slate-50">
-              <td class="py-3 px-4"><button type="button" onclick="openStaffLeaveDetail(${l.staffId})" class="font-bold text-indigo-700 hover:underline text-left">${escapeHtml(st?.name || "-")}</button></td>
-              <td class="py-3 px-4 text-xs font-semibold">${escapeHtml(l.type)}</td>
-              <td class="py-3 px-4 text-xs">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} <span class="font-bold text-amber-700">(${days} hari)</span></td>
-              <td class="py-3 px-4 text-xs">${docHtml}</td>
-              <td class="py-3 px-4 text-right"><button type="button" onclick="deleteLeaveRecord(${l.id})" class="text-rose-600 text-xs font-bold hover:underline">Padam</button></td>
-            </tr>`;
-          }).join("")
-        : `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs italic">Tiada rekod cuti bagi bulan yang dipilih.</td></tr>`;
-    }
-
-    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
-    function getInitials(name) {
-      const p = String(name || "").trim().split(/\s+/).filter(Boolean);
-      if (!p.length) return "ST";
-      return p.length === 1 ? p[0].slice(0,2).toUpperCase() : (p[0][0] + p[p.length-1][0]).toUpperCase();
+    function dayNameMY(iso) {
+      if (!iso) return "";
+      const days = ["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
+      const dt = new Date(iso + "T00:00:00");
+      return isNaN(dt) ? "" : days[dt.getDay()];
     }
     function calculateAge(dob) {
       if (!dob || !/^\d{4}-\d{2}-\d{2}$/.test(dob)) return null;
       const now = new Date();
       const [by, bm, bd] = dob.split("-").map(Number);
       let age = now.getFullYear() - by;
-      const md = (now.getMonth() + 1) - bm;
-      if (md < 0 || (md === 0 && now.getDate() < bd)) age -= 1;
+      const mDiff = (now.getMonth() + 1) - bm;
+      if (mDiff < 0 || (mDiff === 0 && now.getDate() < bd)) age -= 1;
       return age >= 0 ? age : null;
+    }
+    function getInitials(name) {
+      const p = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (!p.length) return "ST";
+      if (p.length === 1) return p[0].slice(0, 2).toUpperCase();
+      return (p[0][0] + p[p.length - 1][0]).toUpperCase();
     }
     function buildWaUrl(phone, msg = "") {
       const d = String(phone || "").replace(/\D/g, "");
       if (!d) return "";
-      const norm = d.startsWith("60") ? d : (d.startsWith("0") ? "6" + d : d);
-      return msg ? `https://wa.me/${norm}?text=${encodeURIComponent(msg)}` : `https://wa.me/${norm}`;
+      const norm = d.startsWith("60") ? d : d.startsWith("0") ? "6" + d : d;
+      return `https://wa.me/${norm}${msg ? "?text=" + encodeURIComponent(msg) : ""}`;
     }
-
+    function countDaysInclusive(s, e) {
+      if (!s) return 0;
+      const a = new Date(s + "T00:00:00");
+      const b = new Date((e || s) + "T00:00:00");
+      if (isNaN(a) || isNaN(b) || b < a) return 1;
+      return Math.round((b - a) / 86400000) + 1;
+    }
+    function getWeekRange(offsetWeeks = 0) {
+      const now = new Date();
+      const day = now.getDay();
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day + offsetWeeks * 7);
+      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+      const toIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      return { start: toIso(start), end: toIso(end) };
+    }
     function showToast(title, message) {
       const el = document.getElementById("toastNotification");
+      if (!el) return;
       document.getElementById("toastTitle").textContent = title;
       document.getElementById("toastMessage").textContent = message;
       el.classList.remove("hidden", "translate-y-2", "opacity-0");
@@ -805,89 +922,87 @@
       }, 2600);
     }
 
+    // ---- Storage & Firebase ----
     function loadData() {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (raw && raw.years && raw.years["2026"]) {
-          const b = raw.years["2026"];
-          staffList = Array.isArray(b.staffList) && b.staffList.length ? b.staffList : DEFAULT_STAFF_LIST.map(s => ({ ...s }));
-          leaveList = Array.isArray(b.leaveList) ? b.leaveList : [];
-          driverDutyList = Array.isArray(b.driverDutyList) ? b.driverDutyList : [];
-          hrmisColumns = Array.isArray(b.hrmisColumns) && b.hrmisColumns.length ? b.hrmisColumns : DEFAULT_HRMIS_COLUMNS.map(c => ({ ...c }));
-          customStaffColumns = Array.isArray(b.customStaffColumns) ? b.customStaffColumns : [];
-          if (b.staffColumns) staffColumns = { ...staffColumns, ...b.staffColumns };
-          menuVisibility = { ...menuVisibility, ...(b.menuVisibility || {}) };
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const data = JSON.parse(raw);
+          staffList = Array.isArray(data.staffList) && data.staffList.length ? data.staffList : clone(DEFAULT_STAFF_LIST);
+          leaveList = Array.isArray(data.leaveList) ? data.leaveList : [];
+          driverDutyList = Array.isArray(data.driverDutyList) ? data.driverDutyList : [];
+          activityList = Array.isArray(data.activityList) ? data.activityList : [];
+          hrmisColumns = Array.isArray(data.hrmisColumns) && data.hrmisColumns.length ? data.hrmisColumns : clone(DEFAULT_HRMIS_COLUMNS);
+          customStaffColumns = Array.isArray(data.customStaffColumns) ? data.customStaffColumns : [];
+          customMenus = Array.isArray(data.customMenus) ? data.customMenus : [];
+          coreMenuLabels = (data.coreMenuLabels && typeof data.coreMenuLabels === "object") ? data.coreMenuLabels : {};
+          leaveTypes = Array.isArray(data.leaveTypes) && data.leaveTypes.length ? data.leaveTypes : clone(DEFAULT_LEAVE_TYPES);
+          if (data.staffColumns) staffColumns = { ...staffColumns, ...data.staffColumns };
+          if (data.menuVisibility) menuVisibility = { ...menuVisibility, ...data.menuVisibility };
           return;
         }
-      } catch {}
-      staffList = DEFAULT_STAFF_LIST.map(s => ({ ...s }));
+      } catch (e) { console.warn(e); }
+      staffList = clone(DEFAULT_STAFF_LIST);
+      leaveList = [];
+      driverDutyList = [];
+      activityList = [];
+      hrmisColumns = clone(DEFAULT_HRMIS_COLUMNS);
+      customStaffColumns = [];
+      customMenus = [];
+      coreMenuLabels = {};
+      leaveTypes = clone(DEFAULT_LEAVE_TYPES);
     }
 
     function saveData(autoPush = false) {
-      const payload = {
-        years: {
-          "2026": {
-            staffList,
-            leaveList,
-            driverDutyList,
-            hrmisColumns,
-            customStaffColumns,
-            staffColumns,
-            menuVisibility
-          }
-        },
-        updatedAt: new Date().toISOString()
-      };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (e) {
-        console.warn("Gagal simpan ke localStorage:", e);
-      }
+      const payload = { staffList, leaveList, driverDutyList, activityList, hrmisColumns, customStaffColumns, customMenus, coreMenuLabels, leaveTypes, staffColumns, menuVisibility, updatedAt: new Date().toISOString() };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (e) { console.warn(e); }
       if (autoPush) pushToFirebase(false);
     }
 
-    function pushToFirebase(showFeedback = true) {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      fetch(FIREBASE_URL, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: raw
-      })
-        .then(r => {
-          if (showFeedback) showToast(r.ok ? "Berjaya" : "Ralat", r.ok ? "Data telah dihantar ke Firebase." : "Gagal hantar ke Firebase.");
-        })
-        .catch(() => {
-          if (showFeedback) showToast("Ralat", "Tidak dapat menyambung ke Firebase.");
-        });
+    async function pushToFirebase(notify = true) {
+      const payload = { staffList, leaveList, driverDutyList, activityList, hrmisColumns, customStaffColumns, customMenus, coreMenuLabels, leaveTypes, staffColumns, menuVisibility, updatedAt: new Date().toISOString() };
+      try {
+        const res = await fetch(FIREBASE_URL, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (notify) showToast("Berjaya", "Data telah dihantar ke Firebase.");
+      } catch (e) {
+        if (notify) showToast("Ralat Firebase", "Gagal menghantar data ke Firebase.");
+      }
     }
 
-    function pullFromFirebase() {
-      fetch(FIREBASE_URL)
-        .then(r => r.json())
-        .then(data => {
-          if (data && data.years && data.years["2026"]) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-            loadData();
-            renderAll();
-            showToast("Berjaya", "Data terkini ditarik dari Firebase.");
-          } else {
-            showToast("Info", "Tiada data dijumpai di Firebase.");
-          }
-        })
-        .catch(() => showToast("Ralat", "Gagal tarik data dari Firebase."));
+    async function pullFromFirebase() {
+      try {
+        const res = await fetch(FIREBASE_URL);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data) return showToast("Info", "Tiada data di Firebase.");
+        if (Array.isArray(data.staffList)) staffList = data.staffList;
+        if (Array.isArray(data.leaveList)) leaveList = data.leaveList;
+        if (Array.isArray(data.driverDutyList)) driverDutyList = data.driverDutyList;
+        if (Array.isArray(data.activityList)) activityList = data.activityList;
+        if (Array.isArray(data.hrmisColumns) && data.hrmisColumns.length) hrmisColumns = data.hrmisColumns;
+        if (Array.isArray(data.customStaffColumns)) customStaffColumns = data.customStaffColumns;
+        if (Array.isArray(data.customMenus)) customMenus = data.customMenus;
+        if (data.coreMenuLabels && typeof data.coreMenuLabels === "object") coreMenuLabels = data.coreMenuLabels;
+        if (Array.isArray(data.leaveTypes) && data.leaveTypes.length) leaveTypes = data.leaveTypes;
+        if (data.staffColumns) staffColumns = { ...staffColumns, ...data.staffColumns };
+        if (data.menuVisibility) menuVisibility = { ...menuVisibility, ...data.menuVisibility };
+        saveData(false);
+        renderAll();
+        showToast("Berjaya", `Data ditarik (${staffList.length} staf).`);
+      } catch (e) {
+        showToast("Ralat Firebase", "Gagal menarik data dari Firebase.");
+      }
     }
 
     function exportJsonBackup() {
-      const raw = localStorage.getItem(STORAGE_KEY) || JSON.stringify({ years: { "2026": { staffList, leaveList, driverDutyList, hrmisColumns, customStaffColumns, staffColumns, menuVisibility } } });
-      const blob = new Blob([raw], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
+      const payload = { staffList, leaveList, driverDutyList, activityList, hrmisColumns, customStaffColumns, customMenus, coreMenuLabels, leaveTypes, staffColumns, menuVisibility, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `portal509-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.href = URL.createObjectURL(blob);
+      a.download = `portal-509-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      URL.revokeObjectURL(url);
-      showToast("Berjaya", "Fail sandaran JSON telah dimuat turun.");
+      showToast("Dieksport", "Fail sandaran JSON telah dimuat turun.");
     }
 
     function importJsonBackup(event) {
@@ -896,16 +1011,426 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-          loadData();
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.staffList)) staffList = data.staffList;
+          if (Array.isArray(data.leaveList)) leaveList = data.leaveList;
+          if (Array.isArray(data.driverDutyList)) driverDutyList = data.driverDutyList;
+          if (Array.isArray(data.activityList)) activityList = data.activityList;
+          if (Array.isArray(data.hrmisColumns) && data.hrmisColumns.length) hrmisColumns = data.hrmisColumns;
+          if (Array.isArray(data.customStaffColumns)) customStaffColumns = data.customStaffColumns;
+          if (Array.isArray(data.customMenus)) customMenus = data.customMenus;
+          if (data.coreMenuLabels && typeof data.coreMenuLabels === "object") coreMenuLabels = data.coreMenuLabels;
+          if (Array.isArray(data.leaveTypes) && data.leaveTypes.length) leaveTypes = data.leaveTypes;
+          if (data.staffColumns) staffColumns = { ...staffColumns, ...data.staffColumns };
+          if (data.menuVisibility) menuVisibility = { ...menuVisibility, ...data.menuVisibility };
+          saveData(true);
           renderAll();
-          showToast("Berjaya", "Data berjaya diimport daripada JSON.");
-        } catch {
-          showToast("Ralat", "Format fail JSON tidak sah.");
+          showToast("Berjaya", "Sandaran JSON telah dipulihkan.");
+        } catch (e) {
+          showToast("Ralat", "Fail JSON tidak sah.");
         }
       };
       reader.readAsText(file);
+    }
+
+    // ---- Navigation & Admin ----
+    function navigateToModule(mod) {
+      const map = {
+        hub: "Muka Depan Hub",
+        staff: "Maklumat Staff",
+        leave: "Maklumat Cuti",
+        course: "Maklumat Kursus & HRMIS",
+        driver: "Jadual Tugas & Pemandu",
+        activity: "Aktiviti & Kehadiran",
+        backup: "Eksport & Firebase"
+      };
+      ["hub","staff","leave","course","driver","activity","backup"].forEach(m => {
+        const el = document.getElementById("module-" + m);
+        if (el) el.classList.toggle("hidden", m !== mod);
+      });
+      const badge = document.getElementById("headerModuleBadge");
+      if (badge) badge.textContent = map[mod] || "Hub";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleHeaderMenu(forceClose = false) {
+      const dd = document.getElementById("headerMenuDropdown");
+      if (!dd) return;
+      if (forceClose) dd.classList.add("hidden");
+      else dd.classList.toggle("hidden");
+    }
+
+    // ---- Custom Hub Menus ----
+    function openAddCustomMenuModal() {
+      if (!isAdminMode) return handleAdminToggle();
+      document.getElementById("newCustomMenuTitle").value = "";
+      document.getElementById("newCustomMenuDesc").value = "";
+      document.getElementById("newCustomMenuUrl").value = "";
+      document.getElementById("addCustomMenuModal").classList.remove("hidden");
+    }
+    function saveNewCustomMenu() {
+      if (!isAdminMode) return handleAdminToggle();
+      const title = (document.getElementById("newCustomMenuTitle").value || "").trim();
+      if (!title) return showToast("Ralat", "Sila masukkan nama menu.");
+      const desc = (document.getElementById("newCustomMenuDesc").value || "").trim();
+      const url = (document.getElementById("newCustomMenuUrl").value || "").trim();
+      const color = document.getElementById("newCustomMenuColor").value || "indigo";
+      customMenus.push({ id: Date.now(), title, desc, url, color, hidden: false });
+      document.getElementById("addCustomMenuModal").classList.add("hidden");
+      saveData(true);
+      renderCustomHubMenus();
+      if (window.lucide) lucide.createIcons();
+      showToast("Berjaya", `Menu "${title}" telah ditambah.`);
+    }
+    function toggleCustomMenuVisibility(id) {
+      const m = customMenus.find(x => x.id === id);
+      if (!m) return;
+      m.hidden = !m.hidden;
+      saveData(true);
+      renderCustomHubMenus();
+      if (window.lucide) lucide.createIcons();
+    }
+    function deleteCustomMenu(id) {
+      if (!isAdminMode) return handleAdminToggle();
+      customMenus = customMenus.filter(x => x.id !== id);
+      saveData(true);
+      renderCustomHubMenus();
+      if (window.lucide) lucide.createIcons();
+      showToast("Dipadam", "Menu tambahan telah dipadam.");
+    }
+    function renderCustomHubMenus() {
+      const box = document.getElementById("customHubMenusContainer");
+      if (!box) return;
+      const colorMap = {
+        indigo: "bg-indigo-600",
+        emerald: "bg-emerald-600",
+        amber: "bg-amber-500",
+        sky: "bg-sky-500",
+        rose: "bg-rose-500",
+        violet: "bg-violet-600"
+      };
+      const visible = customMenus.filter(m => !m.hidden);
+      box.innerHTML = visible.map(m => `
+        <div class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 transition gap-2">
+          ${m.url
+            ? `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="flex items-center gap-3.5 flex-1 min-w-0">`
+            : `<div class="flex items-center gap-3.5 flex-1 min-w-0">`}
+            <div class="w-11 h-11 rounded-2xl ${colorMap[m.color] || "bg-indigo-600"} text-white flex items-center justify-center flex-shrink-0"><i data-lucide="link" class="w-5 h-5"></i></div>
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(m.title)}</p>
+              <p class="text-xs text-slate-500 truncate">${escapeHtml(m.desc || m.url || "Menu tambahan")}</p>
+            </div>
+          ${m.url ? `</a>` : `</div>`}
+          <div class="flex items-center gap-1 flex-shrink-0">
+            ${isAdminMode ? `
+              <button type="button" onclick="toggleCustomMenuVisibility(${m.id})" title="Sembunyi" class="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700"><i data-lucide="eye-off" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="deleteCustomMenu(${m.id})" title="Padam" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </div>
+        </div>`).join("");
+    }
+
+    // ---- Course & HRMIS Module ----
+    function renderCourseModule() {
+      const head = document.getElementById("hrmisTableHead");
+      const body = document.getElementById("hrmisTableBody");
+      if (!head || !body) return;
+      head.innerHTML = `<th class="py-3 px-4">Nama Staf</th>` +
+        hrmisColumns.map(c => `<th class="py-3 px-3 text-center">${escapeHtml(c.label)}</th>`).join("");
+      const cycle = ["Belum", "Dalam Proses", "Selesai"];
+      const clsMap = {
+        "Selesai": "bg-emerald-50 text-emerald-700 border-emerald-200",
+        "Dalam Proses": "bg-amber-50 text-amber-700 border-amber-200",
+        "Belum": "bg-slate-100 text-slate-600 border-slate-200"
+      };
+      let totalCells = 0, doneCells = 0;
+      body.innerHTML = staffList.map(s => {
+        if (!s.hrmis) s.hrmis = {};
+        return `<tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(s.name)}</td>
+          ${hrmisColumns.map(c => {
+            totalCells++;
+            const val = s.hrmis[c.key] || "Belum";
+            if (val === "Selesai") doneCells++;
+            return `<td class="py-3 px-3 text-center">
+              <button type="button" onclick="cycleHrmisStatus(${s.id},'${c.key}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${clsMap[val] || clsMap.Belum}">${val}</button>
+            </td>`;
+          }).join("")}
+        </tr>`;
+      }).join("");
+      const pct = totalCells ? Math.round((doneCells / totalCells) * 100) : 0;
+      const badge = document.getElementById("hrmisSummaryBadge");
+      if (badge) badge.textContent = `${pct}% Lengkap`;
+    }
+    function cycleHrmisStatus(staffId, key) {
+      if (!isAdminMode) return handleAdminToggle();
+      const s = staffList.find(x => x.id === staffId);
+      if (!s) return;
+      if (!s.hrmis) s.hrmis = {};
+      const order = ["Belum", "Dalam Proses", "Selesai"];
+      const cur = s.hrmis[key] || "Belum";
+      s.hrmis[key] = order[(order.indexOf(cur) + 1) % order.length];
+      saveData(true);
+      renderCourseModule();
+    }
+    function openHrmisColumnsModal() {
+      if (!isAdminMode) return handleAdminToggle();
+      renderHrmisColumnsList();
+      document.getElementById("hrmisColumnsModal").classList.remove("hidden");
+    }
+    function closeHrmisColumnsModal() {
+      document.getElementById("hrmisColumnsModal").classList.add("hidden");
+    }
+    function renderHrmisColumnsList() {
+      const box = document.getElementById("hrmisColumnsList");
+      if (!box) return;
+      box.innerHTML = hrmisColumns.map((c, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+          <span class="text-xs font-bold text-slate-800">${escapeHtml(c.label)}</span>
+          ${hrmisColumns.length > 1 ? `<button type="button" onclick="deleteHrmisColumn(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Padam</button>` : ""}
+        </div>`).join("");
+    }
+    function addHrmisColumn() {
+      const inp = document.getElementById("newHrmisColLabel");
+      const label = (inp?.value || "").trim();
+      if (!label) return;
+      hrmisColumns.push({ key: "hrmis_" + Date.now(), label });
+      inp.value = "";
+      saveData(true);
+      renderHrmisColumnsList();
+      renderCourseModule();
+    }
+    function deleteHrmisColumn(idx) {
+      hrmisColumns.splice(idx, 1);
+      saveData(true);
+      renderHrmisColumnsList();
+      renderCourseModule();
+    }
+
+    // ---- Driver Module ----
+    function changeDriverCalMonth(delta) {
+      driverCalDate = new Date(driverCalDate.getFullYear(), driverCalDate.getMonth() + delta, 1);
+      renderDriverModule();
+    }
+    function addDriverDuty() {
+      if (!isAdminMode) return handleAdminToggle();
+      const staffId = Number(document.getElementById("dutyStaffSelect")?.value);
+      const date = document.getElementById("dutyDateInput")?.value;
+      if (!staffId || !date) return;
+      driverDutyList.push({ id: Date.now(), staffId, date });
+      saveData(true);
+      renderDriverModule();
+      renderHubWidgets();
+      showToast("Berjaya", "Rekod duti pemandu ditambah.");
+    }
+    function deleteDriverDuty(id) {
+      if (!isAdminMode) return handleAdminToggle();
+      driverDutyList = driverDutyList.filter(d => d.id !== id);
+      saveData(true);
+      renderDriverModule();
+      renderHubWidgets();
+    }
+    function renderDriverModule() {
+      const lbl = document.getElementById("driverCalMonthLabel");
+      const grid = document.getElementById("driverCalGrid");
+      const monthNames = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
+      const yr = driverCalDate.getFullYear();
+      const mo = driverCalDate.getMonth();
+      if (lbl) lbl.textContent = `${monthNames[mo]} ${yr}`;
+      if (grid) {
+        const firstDay = new Date(yr, mo, 1).getDay();
+        const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+        let html = "";
+        for (let i = 0; i < firstDay; i++) html += `<div class="bg-slate-50 min-h-[54px] p-1"></div>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${yr}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const items = driverDutyList.filter(x => x.date === iso);
+          html += `<div class="bg-white min-h-[54px] p-1">
+            <div class="text-[10px] font-bold text-slate-500">${d}</div>
+            ${items.map(x => {
+              const st = staffList.find(s => s.id === x.staffId);
+              return `<div class="mt-0.5 px-1 py-0.5 rounded bg-sky-100 text-sky-800 text-[9px] font-bold truncate">${escapeHtml(st ? st.name.split(" ")[0] : "-")}</div>`;
+            }).join("")}
+          </div>`;
+        }
+        grid.innerHTML = html;
+      }
+      const listBox = document.getElementById("driverDutyListContainer");
+      if (listBox) {
+        const sorted = [...driverDutyList].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        listBox.innerHTML = sorted.length ? sorted.map(d => {
+          const st = staffList.find(s => s.id === d.staffId);
+          return `<div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <div><p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p><p class="text-xs text-sky-700 font-semibold">${formatDateMY(d.date)}</p></div>
+            <button type="button" onclick="deleteDriverDuty(${d.id})" class="text-xs font-bold text-rose-600 hover:underline">Padam</button>
+          </div>`;
+        }).join("") : `<p class="text-xs text-slate-400 italic text-center py-4">Tiada rekod duti pemandu.</p>`;
+      }
+    }
+
+    // ---- Activity & Attendance Module ----
+    function toggleActivityCalendar() {
+      isActivityCalVisible = !isActivityCalVisible;
+      const wrap = document.getElementById("activityCalWrapper");
+      const btn = document.getElementById("toggleActivityCalBtn");
+      if (wrap) wrap.classList.toggle("hidden", !isActivityCalVisible);
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${isActivityCalVisible ? "eye-off" : "eye"}" class="w-3.5 h-3.5"></i> ${isActivityCalVisible ? "Sembunyi Kalendar" : "Papar Kalendar"}`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function changeActivityCalMonth(delta) {
+      activityCalDate = new Date(activityCalDate.getFullYear(), activityCalDate.getMonth() + delta, 1);
+      renderActivityCalendar();
+    }
+
+    function renderActivityCalendar() {
+      const lbl = document.getElementById("activityCalMonthLabel");
+      const grid = document.getElementById("activityCalGrid");
+      if (!lbl || !grid) return;
+      const monthNames = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
+      const yr = activityCalDate.getFullYear();
+      const mo = activityCalDate.getMonth();
+      lbl.textContent = `${monthNames[mo]} ${yr}`;
+
+      const firstDay = new Date(yr, mo, 1).getDay();
+      const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      let html = "";
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="bg-slate-50 min-h-[58px] p-1"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${yr}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const items = activityList.filter(a => a.date === iso);
+        const isToday = iso === todayIso;
+        html += `<div class="bg-white min-h-[58px] p-1 ${isToday ? "ring-2 ring-inset ring-violet-500" : ""}">
+          <div class="text-[10px] font-bold ${isToday ? "text-violet-700" : "text-slate-500"}">${d}</div>
+          <div class="space-y-0.5 mt-0.5">
+            ${items.map(a => `<div title="${escapeHtml(a.title)}" class="px-1 py-0.5 rounded bg-violet-100 text-violet-800 text-[9px] font-bold truncate">${escapeHtml(a.title)}</div>`).join("")}
+          </div>
+        </div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderActivityStaffChecklist() {
+      const box = document.getElementById("actStaffChecklist");
+      if (!box) return;
+      box.innerHTML = staffList.map(s => `
+        <label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-violet-50 cursor-pointer text-xs">
+          <input type="checkbox" value="${s.id}" class="act-staff-cb w-4 h-4 accent-violet-600 rounded">
+          <span class="truncate font-medium text-slate-800">${escapeHtml(s.name)}</span>
+        </label>`).join("");
+    }
+
+    function toggleSelectAllActivityStaff() {
+      const cbs = Array.from(document.querySelectorAll(".act-staff-cb"));
+      const allChecked = cbs.length && cbs.every(cb => cb.checked);
+      cbs.forEach(cb => cb.checked = !allChecked);
+    }
+
+    function addActivityCustomAttendee() {
+      const inp = document.getElementById("actCustomNameInput");
+      const name = (inp?.value || "").trim();
+      if (!name) return;
+      if (!actTempCustomNames.includes(name)) actTempCustomNames.push(name);
+      inp.value = "";
+      renderActivityCustomChips();
+    }
+
+    function removeActivityCustomAttendee(idx) {
+      actTempCustomNames.splice(idx, 1);
+      renderActivityCustomChips();
+    }
+
+    function renderActivityCustomChips() {
+      const box = document.getElementById("actCustomNamesChips");
+      if (!box) return;
+      box.innerHTML = actTempCustomNames.map((n, idx) => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">
+          ${escapeHtml(n)}
+          <button type="button" onclick="removeActivityCustomAttendee(${idx})" class="hover:text-rose-600">&times;</button>
+        </span>`).join("");
+    }
+
+    function addActivityRecord() {
+      if (!isAdminMode) return handleAdminToggle();
+      const title = (document.getElementById("actTitleInput")?.value || "").trim();
+      const date = document.getElementById("actDateInput")?.value || "";
+      const time = (document.getElementById("actTimeInput")?.value || "").trim();
+      const organizer = (document.getElementById("actOrgInput")?.value || "").trim();
+      const details = (document.getElementById("actDetailsInput")?.value || "").trim();
+      if (!title || !date) return showToast("Ralat", "Sila masukkan Tajuk Aktiviti dan Tarikh.");
+
+      const attendees = Array.from(document.querySelectorAll(".act-staff-cb:checked")).map(cb => {
+        const st = staffList.find(s => String(s.id) === String(cb.value));
+        return st ? st.name : null;
+      }).filter(Boolean);
+
+      const customAttendees = [...actTempCustomNames];
+      activityList.push({ id: Date.now(), title, date, time, organizer, details, attendees, customAttendees });
+
+      document.getElementById("actTitleInput").value = "";
+      document.getElementById("actTimeInput").value = "";
+      document.getElementById("actOrgInput").value = "";
+      document.getElementById("actDetailsInput").value = "";
+      document.querySelectorAll(".act-staff-cb").forEach(cb => cb.checked = false);
+      actTempCustomNames = [];
+      renderActivityCustomChips();
+
+      saveData(true);
+      renderActivityModule();
+      if (window.lucide) lucide.createIcons();
+      showToast("Berjaya", `Aktiviti "${title}" telah disimpan.`);
+    }
+
+    function deleteActivityRecord(id) {
+      if (!isAdminMode) return handleAdminToggle();
+      activityList = activityList.filter(a => a.id !== id);
+      saveData(true);
+      renderActivityModule();
+      if (window.lucide) lucide.createIcons();
+      showToast("Dipadam", "Rekod aktiviti telah dipadam.");
+    }
+
+    function renderActivityModule() {
+      const badge = document.getElementById("activityCountBadge");
+      if (badge) badge.textContent = `${activityList.length} Aktiviti`;
+      renderActivityStaffChecklist();
+      renderActivityCalendar();
+
+      const box = document.getElementById("activityListContainer");
+      if (!box) return;
+      const sorted = [...activityList].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      box.innerHTML = sorted.length ? sorted.map(a => {
+        const allNames = [...(a.attendees || []), ...(a.customAttendees || [])];
+        return `<div class="p-4 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="font-extrabold text-sm text-slate-900">${escapeHtml(a.title)}</h4>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 mt-1">
+                <span class="font-semibold text-violet-700">${formatDateMY(a.date)}</span>
+                ${a.time ? `<span>&bull; ${escapeHtml(a.time)}</span>` : ""}
+                ${a.organizer ? `<span>&bull; Anjuran: <strong>${escapeHtml(a.organizer)}</strong></span>` : ""}
+              </div>
+              ${a.details ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(a.details)}</p>` : ""}
+            </div>
+            ${isAdminMode ? `<button type="button" onclick="deleteActivityRecord(${a.id})" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex-shrink-0"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
+          </div>
+          <div class="pt-2 border-t border-slate-100">
+            <p class="text-[10px] font-bold text-slate-500 uppercase mb-1.5">Kehadiran (${allNames.length} Orang)</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${allNames.length
+                ? allNames.map(n => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(n)}</span>`).join("")
+                : `<span class="text-xs text-slate-400 italic">Tiada kehadiran ditanda.</span>`}
+            </div>
+          </div>
+        </div>`;
+      }).join("") : `<div class="p-6 text-center text-xs text-slate-400 italic border border-dashed border-slate-200 rounded-2xl">Tiada rekod aktiviti lagi. Tambah aktiviti baharu di atas.</div>`;
     }
 
     function handleAdminToggle() {
@@ -913,13 +1438,9 @@
         isAdminMode = false;
         isStaffReorderMode = false;
         editingStaffRowId = null;
-        const btn = document.getElementById("adminToggleBtn");
-        if (btn) {
-          btn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold transition";
-          btn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Mod Admin</span>`;
-        }
+        updateAdminBtn();
         renderAll();
-        showToast("Mod Admin Ditutup", "Kembali ke mod lihat sahaja.");
+        showToast("Mod Admin Dikunci", "Paparan kembali ke mod lihat sahaja.");
       } else {
         document.getElementById("adminPinInput").value = "";
         document.getElementById("adminPinModal").classList.remove("hidden");
@@ -928,350 +1449,108 @@
     }
 
     function submitAdminPin() {
-      const val = (document.getElementById("adminPinInput")?.value || "").trim();
+      const val = (document.getElementById("adminPinInput").value || "").trim();
       if (val === ADMIN_PIN) {
         isAdminMode = true;
         document.getElementById("adminPinModal").classList.add("hidden");
-        const btn = document.getElementById("adminToggleBtn");
-        if (btn) {
-          btn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-500 text-white text-xs font-bold transition";
-          btn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Admin Aktif</span>`;
-        }
-        if (window.lucide) lucide.createIcons();
-        showToast("Berjaya", "Mod Admin diaktifkan.");
+        updateAdminBtn();
+        showToast("Mod Admin Aktif", "Anda kini boleh menambah & menyunting rekod.");
       } else {
-        showToast("Ralat", "PIN tidak sah.");
+        showToast("Akses Ditolak", "PIN Admin tidak tepat.");
       }
     }
 
-    function startInlineStaffEdit(staffId) {
-      if (!isAdminMode) return handleAdminToggle();
-      editingStaffRowId = staffId;
-      renderStaffTable();
+    function updateAdminBtn() {
+      const btn = document.getElementById("adminToggleBtn");
+      if (!btn) return;
+      btn.className = isAdminMode
+        ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-500 text-white text-xs font-bold transition"
+        : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold transition";
+      btn.innerHTML = `<i data-lucide="${isAdminMode ? "unlock" : "lock"}" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">${isAdminMode ? "Admin Aktif" : "Mod Admin"}</span>`;
+      const addMenuBtn = document.getElementById("addCustomMenuBtn");
+      if (addMenuBtn) addMenuBtn.classList.toggle("hidden", !isAdminMode);
+      renderCoreHubMenus();
+      renderCustomHubMenus();
       if (window.lucide) lucide.createIcons();
     }
 
-    function cancelInlineStaffEdit() {
-      editingStaffRowId = null;
-      renderStaffTable();
-      if (window.lucide) lucide.createIcons();
+    function openEditCoreMenuModal(key) {
+      if (!isAdminMode) return handleAdminToggle();
+      const base = DEFAULT_CORE_MENUS.find(m => m.key === key);
+      if (!base) return;
+      const cur = coreMenuLabels[key] || {};
+      document.getElementById("editCoreMenuKey").value = key;
+      document.getElementById("editCoreMenuTitle").value = cur.title || base.title;
+      document.getElementById("editCoreMenuDesc").value = cur.desc || base.desc;
+      document.getElementById("editCoreMenuModal").classList.remove("hidden");
     }
 
-    function saveInlineStaffEdit(staffId) {
+    function saveCoreMenuEdit() {
       if (!isAdminMode) return handleAdminToggle();
-      const st = staffList.find(s => s.id === staffId);
-      if (!st) return;
-      const g = (id) => document.getElementById(id)?.value;
-
-      const nameVal = g(`inName_${staffId}`);
-      if (nameVal !== undefined) st.name = nameVal.trim() || st.name;
-      if (g(`inDeptNo_${staffId}`) !== undefined) st.deptNo = g(`inDeptNo_${staffId}`).trim();
-      if (g(`inRole_${staffId}`) !== undefined) st.role = g(`inRole_${staffId}`);
-      if (g(`inPlacement_${staffId}`) !== undefined) st.placement = g(`inPlacement_${staffId}`);
-      if (g(`inPhone_${staffId}`) !== undefined) st.phone = g(`inPhone_${staffId}`).trim();
-      if (g(`inDob_${staffId}`) !== undefined) st.dob = g(`inDob_${staffId}`);
-      if (g(`inLeave_${staffId}`) !== undefined) st.annualLeaveEntitlement = Number(g(`inLeave_${staffId}`)) || 25;
-      customStaffColumns.forEach(c => {
-        const cv = g(`inCustom_${c.key}_${staffId}`);
-        if (cv !== undefined) st[c.key] = cv.trim();
-      });
-
-      editingStaffRowId = null;
+      const key = document.getElementById("editCoreMenuKey").value;
+      const title = (document.getElementById("editCoreMenuTitle").value || "").trim();
+      const desc = (document.getElementById("editCoreMenuDesc").value || "").trim();
+      if (!key || !title) return showToast("Ralat", "Tajuk menu tidak boleh kosong.");
+      coreMenuLabels[key] = { title, desc };
+      document.getElementById("editCoreMenuModal").classList.add("hidden");
       saveData(true);
-      renderStaffTable();
-      renderHubWidgets();
-      showToast("Disimpan", `Maklumat ${st.name} berjaya dikemas kini.`);
+      renderCoreHubMenus();
+      if (window.lucide) lucide.createIcons();
+      showToast("Berjaya", `Tajuk menu dikemas kini kepada "${title}".`);
     }
 
-    function renderStaffTable() {
-      const q = (document.getElementById("staffSearchInput")?.value || "").toLowerCase();
-      const filtered = staffList
-        .map((s, realIdx) => ({ s, realIdx }))
-        .filter(({ s }) => s.name.toLowerCase().includes(q) || (s.deptNo || "").toLowerCase().includes(q) || (s.role || "").toLowerCase().includes(q) || (s.placement || "").toLowerCase().includes(q));
-      document.getElementById("staffCountBadge").textContent = filtered.length;
-
-      const head = document.getElementById("staffTableHead");
-      if (head) {
-        head.innerHTML = `<th class="py-3 px-4 w-20">${isStaffReorderMode ? "Susun" : "Bil"}</th><th class="py-3 px-4">Nama Staf</th>` +
-          (staffColumns.deptNo ? `<th class="py-3 px-4">No. Jabatan</th>` : "") +
-          (staffColumns.role ? `<th class="py-3 px-4">Jawatan</th>` : "") +
-          (staffColumns.placement ? `<th class="py-3 px-4">Penempatan</th>` : "") +
-          (staffColumns.phone ? `<th class="py-3 px-4">No. Tel</th>` : "") +
-          (staffColumns.dob ? `<th class="py-3 px-4">Tarikh Lahir</th>` : "") +
-          (staffColumns.annualLeaveEntitlement ? `<th class="py-3 px-4 text-center">Cuti (Hari)</th>` : "") +
-          customStaffColumns.filter(c => staffColumns[c.key]).map(c => `<th class="py-3 px-4">${escapeHtml(c.label)}</th>`).join("") +
-          `<th class="py-3 px-4 text-center w-24">Edit</th>`;
-      }
-
-      document.getElementById("staffTableBody").innerHTML = filtered.map(({ s, realIdx }, i) => {
-        const isEditing = editingStaffRowId === s.id;
-        const smInp = "w-full px-2 py-1 border border-indigo-300 bg-white rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-300";
-        return `
-        <tr class="${isEditing ? "bg-indigo-50/60" : "hover:bg-slate-50"}">
-          <td class="py-3 px-4 text-slate-400 font-semibold">
-            ${isStaffReorderMode && !q ? `
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="moveStaffRow(${realIdx}, -1)" ${realIdx === 0 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 disabled:opacity-30 text-[10px]">&#9650;</button>
-                <button type="button" onclick="moveStaffRow(${realIdx}, 1)" ${realIdx === staffList.length - 1 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 disabled:opacity-30 text-[10px]">&#9660;</button>
-              </div>
-            ` : (i + 1)}
-          </td>
-          <td class="py-3 px-4">
-            ${isEditing
-              ? `<input id="inName_${s.id}" type="text" value="${escapeHtml(s.name)}" class="${smInp} min-w-[140px]">`
-              : `<button type="button" onclick="openStaffDetailModal(${s.id})" class="font-bold text-indigo-700 hover:underline text-left">${escapeHtml(s.name)}</button>`}
-          </td>
-          ${staffColumns.deptNo ? `<td class="py-3 px-4 text-slate-600 font-mono text-xs">${isEditing ? `<input id="inDeptNo_${s.id}" type="text" value="${escapeHtml(s.deptNo || "")}" class="${smInp} font-mono min-w-[90px]">` : escapeHtml(s.deptNo || "-")}</td>` : ""}
-          ${staffColumns.role ? `<td class="py-3 px-4 text-slate-600">${isEditing ? `<select id="inRole_${s.id}" class="${smInp} min-w-[140px]">${ROLE_OPTIONS.map(r => `<option value="${r}" ${s.role === r ? "selected" : ""}>${r}</option>`).join("")}</select>` : escapeHtml(s.role || "-")}</td>` : ""}
-          ${staffColumns.placement ? `<td class="py-3 px-4">${isEditing ? `<select id="inPlacement_${s.id}" class="${smInp} min-w-[125px]">${PLACEMENT_OPTIONS.map(p => `<option value="${p}" ${(s.placement || "Markas Rejimen") === p ? "selected" : ""}>${p}</option>`).join("")}</select>` : `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold whitespace-nowrap">${escapeHtml(s.placement || "-")}</span>`}</td>` : ""}
-          ${staffColumns.phone ? `<td class="py-3 px-4 text-slate-600">${isEditing ? `<input id="inPhone_${s.id}" type="text" value="${escapeHtml(s.phone || "")}" class="${smInp} min-w-[110px]">` : escapeHtml(s.phone || "-")}</td>` : ""}
-          ${staffColumns.dob ? `<td class="py-3 px-4 text-slate-600">${isEditing ? `<input id="inDob_${s.id}" type="date" value="${escapeHtml(s.dob || "")}" class="${smInp}">` : formatDateMY(s.dob)}</td>` : ""}
-          ${staffColumns.annualLeaveEntitlement ? `<td class="py-3 px-4 text-center font-semibold text-slate-700">${isEditing ? `<input id="inLeave_${s.id}" type="number" value="${s.annualLeaveEntitlement || 25}" class="${smInp} text-center w-16">` : (s.annualLeaveEntitlement || 25)}</td>` : ""}
-          ${customStaffColumns.filter(c => staffColumns[c.key]).map(c => `<td class="py-3 px-4 text-slate-600">${isEditing ? `<input id="inCustom_${c.key}_${s.id}" type="text" value="${escapeHtml(s[c.key] || "")}" class="${smInp} min-w-[100px]">` : escapeHtml(s[c.key] || "-")}</td>`).join("")}
-          <td class="py-3 px-4 text-center">
-            ${isEditing ? `
-              <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="saveInlineStaffEdit(${s.id})" title="Simpan" class="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center justify-center transition">
-                  <i data-lucide="check" class="w-4 h-4"></i>
-                </button>
-                <button type="button" onclick="cancelInlineStaffEdit()" title="Batal" class="w-8 h-8 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 inline-flex items-center justify-center transition">
-                  <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-              </div>
-            ` : `
-              <button type="button" onclick="startInlineStaffEdit(${s.id})" title="Edit terus ${escapeHtml(s.name)}" class="w-8 h-8 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 inline-flex items-center justify-center transition">
+    function renderCoreHubMenus() {
+      const box = document.getElementById("coreHubMenusContainer");
+      if (!box) return;
+      box.innerHTML = DEFAULT_CORE_MENUS.map(m => {
+        const cur = coreMenuLabels[m.key] || {};
+        const title = cur.title || m.title;
+        const desc = cur.desc || m.desc;
+        return `<div class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 ${m.hover} transition gap-2">
+          <button type="button" onclick="navigateToModule('${m.key}')" class="flex items-center gap-3.5 flex-1 text-left min-w-0">
+            <div class="w-11 h-11 rounded-2xl ${m.bg} text-white flex items-center justify-center flex-shrink-0"><i data-lucide="${m.icon}" class="w-5 h-5"></i></div>
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(title)}</p>
+              <p class="text-xs text-slate-500 truncate">${escapeHtml(desc)}</p>
+            </div>
+          </button>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            ${isAdminMode ? `
+              <button type="button" onclick="openEditCoreMenuModal('${m.key}')" title="Ubah tajuk menu" class="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 transition">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-              </button>
-            `}
-          </td>
-        </tr>`;
+              </button>` : ""}
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </div>
+        </div>`;
       }).join("");
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function toggleHeaderMenu(forceClose = false) {
-      const el = document.getElementById("headerMenuDropdown");
-      if (forceClose) el.classList.add("hidden");
-      else el.classList.toggle("hidden");
-    }
-
-    function navigateToModule(mod) {
-      const map = {
-        hub: "Muka Depan Hub",
-        staff: "Maklumat Staff",
-        leave: "Maklumat Cuti",
-        course: "Kursus & HRMIS",
-        driver: "Jadual Pemandu",
-        backup: "Eksport & Firebase"
-      };
-      ["hub","staff","leave","course","driver","backup"].forEach(id => {
-        document.getElementById(`module-${id}`)?.classList.toggle("hidden", id !== mod);
-      });
-      document.getElementById("headerModuleBadge").textContent = map[mod] || "Hub";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      renderAll();
-    }
-
-    // ---- Hub Widgets ----
-    function formatDateMY(iso) {
-      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "-";
-      const [y, m, d] = iso.split("-");
-      return `${d}/${m}/${y}`;
-    }
-    function countDaysInclusive(s, e) {
-      const d1 = new Date(s + "T00:00:00");
-      const d2 = new Date(e + "T00:00:00");
-      return Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
-    }
-    function dayNameMY(iso) {
-      const names = ["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
-      return names[new Date(iso + "T00:00:00").getDay()];
-    }
-
-    function setDriverWidgetRange(range) {
-      driverWidgetRange = range;
-      renderHubWidgets();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function setLeaveWidgetRange(range) {
-      leaveWidgetRange = range;
-      renderHubWidgets();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function setBirthdayWidgetMonth(monthVal) {
-      birthdayWidgetMonth = monthVal || String(new Date().getMonth() + 1).padStart(2, "0");
-      renderHubWidgets();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderHubWidgets() {
-      const todayIso = new Date().toISOString().slice(0, 10);
-      const now = new Date();
-      const day = now.getDay();
-      const diffToThisMon = day === 0 ? -6 : 1 - day;
-      const thisMon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToThisMon);
-      const thisSun = new Date(thisMon.getFullYear(), thisMon.getMonth(), thisMon.getDate() + 6);
-      const thisMonIso = thisMon.toISOString().slice(0, 10);
-      const thisSunIso = thisSun.toISOString().slice(0, 10);
-
-      const diffToNextMon = day === 0 ? 1 : 8 - day;
-      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToNextMon);
-      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
-      const monIso = mon.toISOString().slice(0, 10);
-      const sunIso = sun.toISOString().slice(0, 10);
-
-      const onLeaveToday = leaveList.filter(l => l.startDate <= todayIso && l.endDate >= todayIso);
-      document.getElementById("kpiTotalStaff").textContent = staffList.length;
-      document.getElementById("kpiOnLeave").textContent = onLeaveToday.length;
-      document.getElementById("kpiOnDuty").textContent = Math.max(0, staffList.length - onLeaveToday.length);
-
-      const tabActive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-600 text-white transition";
-      const tabInactive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
-      const tToday = document.getElementById("drvTabToday");
-      const tThis = document.getElementById("drvTabThisWeek");
-      const tNext = document.getElementById("drvTabNextWeek");
-      if (tToday) tToday.className = driverWidgetRange === "today" ? tabActive : tabInactive;
-      if (tThis) tThis.className = driverWidgetRange === "thisWeek" ? tabActive : tabInactive;
-      if (tNext) tNext.className = driverWidgetRange === "nextWeek" ? tabActive : tabInactive;
-
-      let filteredDuties = [];
-      let subLabel = "Senarai pemandu yang bertugas hari ini";
-      let emptyLabel = "Tiada duti pemandu direkodkan hari ini.";
-      if (driverWidgetRange === "thisWeek") {
-        filteredDuties = driverDutyList.filter(d => d.date >= thisMonIso && d.date <= thisSunIso).sort((a, b) => a.date.localeCompare(b.date));
-        subLabel = `Minggu ini (${formatDateMY(thisMonIso)} – ${formatDateMY(thisSunIso)})`;
-        emptyLabel = "Tiada duti pemandu direkodkan minggu ini.";
-      } else if (driverWidgetRange === "nextWeek") {
-        filteredDuties = driverDutyList.filter(d => d.date >= monIso && d.date <= sunIso).sort((a, b) => a.date.localeCompare(b.date));
-        subLabel = `Minggu depan (${formatDateMY(monIso)} – ${formatDateMY(sunIso)})`;
-        emptyLabel = "Tiada duti pemandu direkodkan minggu depan.";
-      } else {
-        filteredDuties = driverDutyList.filter(d => d.date === todayIso);
-      }
-
-      const subEl = document.getElementById("subDriverDutyWidget");
-      if (subEl) subEl.textContent = subLabel;
-
-      const drvBadgeEl = document.getElementById("badgeDriverDutyToday");
-      if (drvBadgeEl) drvBadgeEl.textContent = filteredDuties.length;
-      const drvListEl = document.getElementById("listDriverDutyToday");
-      if (drvListEl) {
-        drvListEl.innerHTML = filteredDuties.length
-          ? filteredDuties.map(d => {
-              const st = staffList.find(s => s.id === d.staffId);
-              return `<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2 mt-1.5 not-italic">
-                <div>
-                  <p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p>
-                  <p class="text-[11px] text-sky-700 font-semibold">${dayNameMY(d.date)}, ${formatDateMY(d.date)}</p>
-                </div>
-                <span class="px-2 py-0.5 rounded-full bg-white border border-sky-200 text-sky-800 font-bold text-[10px]">Bertugas</span>
-              </div>`;
-            }).join("")
-          : emptyLabel;
-      }
-
-      const lTabActive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-white transition";
-      const lTabInactive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
-      const ltToday = document.getElementById("leaveTabToday");
-      const ltThis = document.getElementById("leaveTabThisWeek");
-      const ltNext = document.getElementById("leaveTabNextWeek");
-      if (ltToday) ltToday.className = leaveWidgetRange === "today" ? lTabActive : lTabInactive;
-      if (ltThis) ltThis.className = leaveWidgetRange === "thisWeek" ? lTabActive : lTabInactive;
-      if (ltNext) ltNext.className = leaveWidgetRange === "nextWeek" ? lTabActive : lTabInactive;
-
-      let filteredLeaves = [];
-      let leaveTitle = "Maklumat Cuti Hari Ini";
-      let leaveSub = "Rekod cuti / MC semasa";
-      let leaveEmpty = "Semua staf bertugas hari ini.";
-      if (leaveWidgetRange === "thisWeek") {
-        filteredLeaves = leaveList.filter(l => l.startDate <= thisSunIso && l.endDate >= thisMonIso).sort((a, b) => a.startDate.localeCompare(b.startDate));
-        leaveTitle = "Maklumat Cuti Minggu Ini";
-        leaveSub = `Minggu ini (${formatDateMY(thisMonIso)} – ${formatDateMY(thisSunIso)})`;
-        leaveEmpty = "Tiada staf bercuti minggu ini.";
-      } else if (leaveWidgetRange === "nextWeek") {
-        filteredLeaves = leaveList.filter(l => l.startDate <= sunIso && l.endDate >= monIso).sort((a, b) => a.startDate.localeCompare(b.startDate));
-        leaveTitle = "Maklumat Cuti Minggu Depan";
-        leaveSub = `Minggu depan (${formatDateMY(monIso)} – ${formatDateMY(sunIso)})`;
-        leaveEmpty = "Tiada staf bercuti minggu hadapan.";
-      } else {
-        filteredLeaves = onLeaveToday;
-      }
-
-      const lTitleEl = document.getElementById("titleLeaveWidget");
-      if (lTitleEl) lTitleEl.innerHTML = `<i data-lucide="calendar-off" class="w-4 h-4 text-amber-500"></i> ${leaveTitle}`;
-      const lSubEl = document.getElementById("subLeaveWidget");
-      if (lSubEl) lSubEl.textContent = leaveSub;
-
-      document.getElementById("badgeLeaveToday").textContent = filteredLeaves.length;
-      document.getElementById("listLeaveToday").innerHTML = filteredLeaves.length
-        ? filteredLeaves.map(l => {
-            const st = staffList.find(s => s.id === l.staffId);
-            const days = countDaysInclusive(l.startDate, l.endDate);
-            const dayLabel = l.startDate === l.endDate ? dayNameMY(l.startDate) : `${dayNameMY(l.startDate)} – ${dayNameMY(l.endDate)}`;
-            const dateLabel = l.startDate === l.endDate ? formatDateMY(l.startDate) : `${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)}`;
-            return `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 mt-1.5 not-italic">
-              <div>
-                <p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p>
-                <p class="text-[11px] text-amber-800">${dateLabel} &bull; <strong>${dayLabel} (${days} hari)</strong></p>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-800 font-bold text-[10px]">${escapeHtml(l.type)}</span>
-            </div>`;
-          }).join("")
-        : leaveEmpty;
-
-      const curMonth = String(now.getMonth() + 1).padStart(2, "0");
-      const monthNamesMY = {
-        "01": "Januari", "02": "Februari", "03": "Mac", "04": "April",
-        "05": "Mei", "06": "Jun", "07": "Julai", "08": "Ogos",
-        "09": "September", "10": "Oktober", "11": "November", "12": "Disember"
-      };
-      const selectedBMonth = birthdayWidgetMonth || curMonth;
-      const bSel = document.getElementById("birthdayMonthSelect");
-      if (bSel && bSel.value !== selectedBMonth) bSel.value = selectedBMonth;
-
-      const bdays = staffList
-        .filter(s => {
-          const m = (s.dob || "").slice(5, 7);
-          return selectedBMonth === "all" ? Boolean(m) : m === selectedBMonth;
-        })
-        .sort((a, b) => (a.dob || "").slice(5).localeCompare((b.dob || "").slice(5)));
-
-      const bSub = document.getElementById("subBirthdayWidget");
-      if (bSub) {
-        bSub.textContent = selectedBMonth === "all"
-          ? "Senarai hari lahir staf sepanjang tahun"
-          : `Senarai staf yang menyambut hari lahir (${monthNamesMY[selectedBMonth] || "Bulan Ini"})`;
-      }
-
-      document.getElementById("badgeBirthday").textContent = bdays.length;
-      document.getElementById("listBirthday").innerHTML = bdays.length
-        ? bdays.map(s => `<div class="flex items-center justify-between p-2 rounded-xl bg-rose-50/60 border border-rose-100">
-            <span class="font-bold text-slate-900">${escapeHtml(s.name)}</span>
-            <span class="text-rose-700 font-semibold">${formatDateMY(s.dob)}</span>
-          </div>`).join("")
-        : `<p class="text-slate-400 italic">Tiada hari lahir pada bulan yang dipilih.</p>`;
-      ["widgetDriverDutyToday","widgetLeaveToday","widgetBirthday"].forEach(id => {
-        document.getElementById(id)?.classList.toggle("hidden", menuVisibility[id] === false);
-      });
     }
 
     function openMenuSettings() {
       const items = [
-        { key: "widgetDriverDutyToday", label: "Duti Pemandu" },
-        { key: "widgetLeaveToday", label: "Maklumat Cuti Hari Ini" },
-        { key: "widgetBirthday", label: "Hari Lahir" }
+        { key: "widgetDriverDutyToday", label: "Kad Duti Pemandu" },
+        { key: "widgetLeaveToday", label: "Kad Maklumat Cuti" },
+        { key: "widgetBirthday", label: "Kad Hari Lahir" }
       ];
-      document.getElementById("menuSettingsList").innerHTML = items.map(i => `
+      let html = items.map(i => `
         <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
           <span class="text-xs font-bold text-slate-800">${i.label}</span>
           <input type="checkbox" ${menuVisibility[i.key] !== false ? "checked" : ""} onchange="menuVisibility['${i.key}']=this.checked; saveData(true); renderHubWidgets();" class="w-4 h-4 accent-indigo-600">
         </label>`).join("");
+
+      if (customMenus.length) {
+        html += `<div class="pt-2 border-t border-slate-200"><p class="text-[11px] font-bold text-slate-500 uppercase mb-2">Menu Tambahan (Papar / Sembunyi)</p><div class="space-y-2">` +
+          customMenus.map(m => `
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white cursor-pointer">
+              <span class="text-xs font-bold text-slate-800 truncate pr-2">${escapeHtml(m.title)}</span>
+              <input type="checkbox" ${!m.hidden ? "checked" : ""} onchange="toggleCustomMenuVisibility(${m.id})" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>`).join("") +
+          `</div></div>`;
+      }
+      document.getElementById("menuSettingsList").innerHTML = html;
       document.getElementById("menuSettingsModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
     }
 
-    // ---- Staff ----
     function toggleStaffReorderMode() {
       if (!isAdminMode) return handleAdminToggle();
       isStaffReorderMode = !isStaffReorderMode;
@@ -1363,18 +1642,6 @@
       sdActiveTab = "personal";
       sdIsEdit = false;
       sdDraft = null;
-      document.getElementById("staffDetailModal").classList.remove("hidden");
-      renderStaffDetailModal();
-    }
-
-    function openStaffDetailModalEdit(staffId) {
-      if (!isAdminMode) return handleAdminToggle();
-      const st = staffList.find(s => s.id === staffId);
-      if (!st) return;
-      sdStaffId = staffId;
-      sdActiveTab = "personal";
-      sdDraft = clone(normalizeStaffObj(st));
-      sdIsEdit = true;
       document.getElementById("staffDetailModal").classList.remove("hidden");
       renderStaffDetailModal();
     }
@@ -1693,7 +1960,7 @@
         id: Date.now(),
         name,
         deptNo: document.getElementById("newStaffDeptNo").value.trim(),
-        role: document.getElementById("newStaffRole").value.trim() || "Staf",
+        role: document.getElementById("newStaffRole").value.trim() || "Kerani",
         placement: document.getElementById("newStaffPlacement").value || "Markas Rejimen",
         phone: document.getElementById("newStaffPhone").value.trim(),
         dob: document.getElementById("newStaffDob").value,
@@ -1712,232 +1979,413 @@
       if (lSel) lSel.innerHTML = opts;
       const dSel = document.getElementById("dutyStaffSelect");
       if (dSel) dSel.innerHTML = opts;
+
+      const lfSel = document.getElementById("leaveStaffFilterSelect");
+      if (lfSel) {
+        lfSel.innerHTML = `<option value="all">Semua Staf</option>` + opts;
+        lfSel.value = leaveStaffFilter;
+      }
+
+      const ltSel = document.getElementById("leaveTypeSelect");
+      if (ltSel) {
+        const curVal = ltSel.value;
+        ltSel.innerHTML = leaveTypes.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        if (curVal && leaveTypes.includes(curVal)) ltSel.value = curVal;
+      }
     }
+
+    function setLeaveMonthFilter(m) { leaveMonthFilter = m; renderLeaveTable(); }
+    function setLeaveStaffFilter(sid) { leaveStaffFilter = sid; renderLeaveTable(); }
+
     function addLeaveRecord() {
       if (!isAdminMode) return handleAdminToggle();
-      const staffId = Number(document.getElementById("leaveStaffSelect").value);
-      const type = document.getElementById("leaveTypeSelect").value;
-      const startDate = document.getElementById("leaveStartInput").value;
-      const endDate = document.getElementById("leaveEndInput").value || startDate;
-      const notes = document.getElementById("leaveNotesInput").value.trim();
-      if (!startDate) return showToast("Ralat", "Sila pilih tarikh mula.");
+      const staffId = Number(document.getElementById("leaveStaffSelect")?.value);
+      const type = document.getElementById("leaveTypeSelect")?.value || "Cuti Rehat";
+      const startDate = document.getElementById("leaveStartInput")?.value;
+      const endDate = document.getElementById("leaveEndInput")?.value || startDate;
+      const notes = (document.getElementById("leaveNotesInput")?.value || "").trim();
+      const file = document.getElementById("leaveFileInput")?.files?.[0];
+      if (!staffId || !startDate) return showToast("Ralat", "Sila pilih staf dan tarikh mula.");
 
-      const fileInp = document.getElementById("leaveFileInput");
-      const file = fileInp?.files?.[0];
-      const finalize = (attachment) => {
-        leaveList.push({ id: Date.now(), staffId, type, startDate, endDate, notes, attachment: attachment || null });
+      const finish = (attachment = null) => {
+        leaveList.push({ id: Date.now(), staffId, type, startDate, endDate, notes, attachment });
         document.getElementById("leaveNotesInput").value = "";
-        if (fileInp) fileInp.value = "";
+        document.getElementById("leaveFileInput").value = "";
         saveData(true);
-        renderAll();
+        renderLeaveTable();
+        renderHubWidgets();
         showToast("Berjaya", "Rekod cuti telah disimpan.");
       };
+
       if (file) {
-        if (file.size > 1024 * 1024) return showToast("Ralat", "Saiz fail melebihi 1MB.");
         const reader = new FileReader();
-        reader.onload = () => finalize({ name: file.name, dataUrl: reader.result });
+        reader.onload = () => finish({ name: file.name, dataUrl: reader.result });
         reader.readAsDataURL(file);
-      } else finalize(null);
+      } else {
+        finish(null);
+      }
     }
-    function deleteLeaveRecord(id) {
-      if (!isAdminMode) return handleAdminToggle();
-      leaveList = leaveList.filter(l => l.id !== id);
-      saveData(true);
-      renderAll();
-      showToast("Dipadam", "Rekod cuti dipadam.");
-    }
-    function attachDocToExistingLeave(id, event) {
+
+    function attachDocToExistingLeave(leaveId, event) {
       if (!isAdminMode) return handleAdminToggle();
       const file = event.target.files?.[0];
       if (!file) return;
-      if (file.size > 1024 * 1024) return showToast("Ralat", "Saiz fail melebihi 1MB.");
+      const l = leaveList.find(x => x.id === leaveId);
+      if (!l) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const rec = leaveList.find(l => l.id === id);
-        if (rec) {
-          rec.attachment = { name: file.name, dataUrl: reader.result };
-          saveData(true);
-          renderAll();
-          showToast("Berjaya", "Dokumen telah dilampirkan.");
-        }
+        l.attachment = { name: file.name, dataUrl: reader.result };
+        saveData(true);
+        renderLeaveTable();
+        showToast("Berjaya", "Dokumen telah dilampirkan.");
       };
       reader.readAsDataURL(file);
     }
+
+    function deleteLeaveRecord(id) {
+      if (!isAdminMode) return handleAdminToggle();
+      leaveList = leaveList.filter(x => x.id !== id);
+      saveData(true);
+      renderLeaveTable();
+      renderHubWidgets();
+      showToast("Dipadam", "Rekod cuti telah dipadam.");
+    }
+
     function openStaffLeaveDetail(staffId) {
       const st = staffList.find(s => s.id === staffId);
       if (!st) return;
-      const recs = leaveList.filter(l => l.staffId === staffId);
-      const totalDays = recs.reduce((sum, r) => sum + countDaysInclusive(r.startDate, r.endDate), 0);
-      const ent = st.annualLeaveEntitlement || 25;
-      const bal = Math.max(0, ent - totalDays);
+      const recs = leaveList.filter(l => l.staffId === staffId).sort((a, b) => (b.startDate || "").localeCompare(a.startDate || ""));
+      const ent = Number(st.annualLeaveEntitlement || 25);
+      const used = recs.filter(r => r.type === "Cuti Rehat").reduce((sum, r) => sum + countDaysInclusive(r.startDate, r.endDate), 0);
+      const bal = ent - used;
       document.getElementById("sldName").textContent = st.name;
       document.getElementById("sldBody").innerHTML = `
         <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[10px] font-bold text-slate-500 uppercase">Kelayakan</p><p class="text-xl font-extrabold">${ent}</p></div>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><p class="text-[10px] font-bold text-amber-700 uppercase">Dipohon</p><p class="text-xl font-extrabold text-amber-700">${totalDays}</p></div>
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><p class="text-[10px] font-bold text-emerald-700 uppercase">Baki</p><p class="text-xl font-extrabold text-emerald-700">${bal}</p></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[10px] font-bold text-slate-500 uppercase">Kelayakan</p><p class="text-lg font-extrabold text-slate-900">${ent}</p></div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><p class="text-[10px] font-bold text-amber-700 uppercase">Dipohon (CR)</p><p class="text-lg font-extrabold text-amber-700">${used}</p></div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><p class="text-[10px] font-bold text-emerald-700 uppercase">Baki CR</p><p class="text-lg font-extrabold text-emerald-700">${bal}</p></div>
         </div>
-        <div class="space-y-2">${recs.length ? recs.map(r => `
-          <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between">
-            <div><p class="font-bold text-slate-900">${escapeHtml(r.type)}</p><p class="text-slate-500">${formatDateMY(r.startDate)} – ${formatDateMY(r.endDate)} (${countDaysInclusive(r.startDate, r.endDate)} hari)</p></div>
-            ${r.attachment ? `<a href="${r.attachment.dataUrl}" download="${escapeHtml(r.attachment.name)}" class="text-indigo-600 font-bold">📎 Lihat</a>` : ""}
-          </div>`).join("") : `<p class="text-slate-400 italic text-center py-4">Tiada rekod cuti untuk staf ini.</p>`}
+        <div class="space-y-2">
+          ${recs.length ? recs.map(r => `<div class="p-3 rounded-xl border border-slate-200 flex justify-between items-center"><div><p class="font-bold text-slate-900">${escapeHtml(r.type)}</p><p class="text-[11px] text-slate-500">${formatDateMY(r.startDate)} – ${formatDateMY(r.endDate)}</p></div><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold">${countDaysInclusive(r.startDate, r.endDate)} hari</span></div>`).join("") : `<p class="text-slate-400 italic text-center py-4">Tiada rekod cuti bagi staf ini.</p>`}
         </div>`;
       document.getElementById("staffLeaveDetailModal").classList.remove("hidden");
     }
 
-    // ---- Course & HRMIS ----
-    function openHrmisColumnsModal() {
+    function renderLeaveTable() {
+      const badge = document.getElementById("leaveCountBadge");
+      if (badge) badge.textContent = `${leaveList.length} Rekod`;
+
+      const mSel = document.getElementById("leaveMonthFilterSelect");
+      if (mSel && mSel.value !== leaveMonthFilter) mSel.value = leaveMonthFilter;
+
+      const filtered = leaveList.filter(l => {
+        const matchStaff = leaveStaffFilter === "all" || String(l.staffId) === String(leaveStaffFilter);
+        const matchMonth = leaveMonthFilter === "all" || (l.startDate && l.startDate.slice(5, 7) === leaveMonthFilter);
+        return matchStaff && matchMonth;
+      }).sort((a, b) => (b.startDate || "").localeCompare(a.startDate || ""));
+
+      const fBadge = document.getElementById("leaveFilteredCountBadge");
+      if (fBadge) fBadge.textContent = `${filtered.length} Rekod`;
+
+      const body = document.getElementById("leaveTableBody");
+      if (!body) return;
+      body.innerHTML = filtered.length ? filtered.map(l => {
+        const st = staffList.find(s => s.id === l.staffId);
+        const days = countDaysInclusive(l.startDate, l.endDate);
+        return `<tr class="hover:bg-slate-50">
+          <td class="py-3 px-4"><button type="button" onclick="openStaffLeaveDetail(${l.staffId})" class="font-bold text-indigo-700 hover:underline text-left">${escapeHtml(st?.name || "-")}</button></td>
+          <td class="py-3 px-4 text-xs"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold">${escapeHtml(l.type)}</span></td>
+          <td class="py-3 px-4 text-xs">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} <strong class="text-slate-700">(${days} hari)</strong></td>
+          <td class="py-3 px-4 text-xs">${l.attachment
+            ? `<a href="${l.attachment.dataUrl}" download="${escapeHtml(l.attachment.name)}" class="text-indigo-600 font-bold hover:underline">📎 Lihat</a>`
+            : `<label class="text-slate-400 hover:text-indigo-600 cursor-pointer font-semibold">+ Lampir<input type="file" accept="image/*,.pdf" onchange="attachDocToExistingLeave(${l.id},event)" class="hidden"></label>`}</td>
+          <td class="py-3 px-4 text-right"><button type="button" onclick="deleteLeaveRecord(${l.id})" class="text-rose-600 text-xs font-bold hover:underline">Padam</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400 italic">Tiada rekod cuti bagi tapisan ini.</td></tr>`;
+    }
+
+    function openLeaveTypesModal() {
       if (!isAdminMode) return handleAdminToggle();
-      renderHrmisColumnsList();
-      document.getElementById("hrmisColumnsModal").classList.remove("hidden");
+      renderLeaveTypesList();
+      document.getElementById("leaveTypesModal").classList.remove("hidden");
       if (window.lucide) lucide.createIcons();
     }
-    function closeHrmisColumnsModal() { document.getElementById("hrmisColumnsModal").classList.add("hidden"); }
-    function renderHrmisColumnsList() {
-      document.getElementById("hrmisColumnsList").innerHTML = hrmisColumns.map((col, idx) => `
-        <div class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50">
-          <input type="text" value="${escapeHtml(col.label)}" onchange="renameHrmisColumn(${idx}, this.value)" class="flex-1 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold">
-          ${hrmisColumns.length > 1
-            ? `<button type="button" onclick="deleteHrmisColumn(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Padam</button>`
-            : `<span class="text-[10px] text-slate-400 font-semibold px-1">Min 1</span>`}
+
+    function renderLeaveTypesList() {
+      const box = document.getElementById("leaveTypesList");
+      if (!box) return;
+      box.innerHTML = leaveTypes.map((t, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+          <span class="text-xs font-bold text-slate-800">${escapeHtml(t)}</span>
+          ${leaveTypes.length > 1
+            ? `<button type="button" onclick="deleteLeaveType(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold">Padam</button>`
+            : `<span class="text-[10px] text-slate-400 font-semibold">Min 1</span>`}
         </div>`).join("");
     }
-    function addHrmisColumn() {
-      const inp = document.getElementById("newHrmisColLabel");
-      const label = (inp?.value || "").trim();
-      if (!label) return showToast("Ralat", "Sila masukkan nama lajur baharu.");
-      hrmisColumns.push({ key: "hrmisCustom_" + Date.now(), label });
+
+    function addLeaveType() {
+      if (!isAdminMode) return handleAdminToggle();
+      const inp = document.getElementById("newLeaveTypeInput");
+      const val = (inp?.value || "").trim();
+      if (!val) return showToast("Ralat", "Sila masukkan nama jenis cuti baharu.");
+      if (leaveTypes.some(t => t.toLowerCase() === val.toLowerCase())) {
+        return showToast("Info", "Jenis cuti ini sudah wujud dalam senarai.");
+      }
+      leaveTypes.push(val);
       inp.value = "";
       saveData(true);
-      renderHrmisColumnsList();
-      renderCourseModule();
-      showToast("Ditambah", `Lajur "${label}" telah ditambah.`);
+      renderLeaveTypesList();
+      populateStaffSelects();
+      showToast("Ditambah", `Jenis cuti "${val}" telah ditambah.`);
     }
-    function renameHrmisColumn(idx, newLabel) {
-      const clean = String(newLabel || "").trim();
-      if (!clean || !hrmisColumns[idx]) return;
-      hrmisColumns[idx].label = clean;
+
+    function deleteLeaveType(idx) {
+      if (!isAdminMode) return handleAdminToggle();
+      if (leaveTypes.length <= 1) return showToast("Info", "Sekurang-kurangnya 1 jenis cuti mesti kekal.");
+      const removed = leaveTypes.splice(idx, 1)[0];
       saveData(true);
-      renderCourseModule();
-      showToast("Dikemas Kini", `Nama lajur ditukar kepada "${clean}".`);
+      renderLeaveTypesList();
+      populateStaffSelects();
+      showToast("Dipadam", `Jenis cuti "${removed}" telah dipadam.`);
     }
-    function deleteHrmisColumn(idx) {
-      if (hrmisColumns.length <= 1) return;
-      const removed = hrmisColumns.splice(idx, 1)[0];
-      saveData(true);
-      renderHrmisColumnsList();
-      renderCourseModule();
-      showToast("Dipadam", `Lajur "${removed.label}" telah dipadam.`);
+
+    // ---- Hub Widgets ----
+    function setDriverWidgetRange(r) {
+      driverWidgetRange = r;
+      renderHubWidgets();
     }
-    function hrmisBadgeClass(st) {
-      if (st === "Selesai") return "bg-emerald-50 text-emerald-700 border-emerald-200";
-      if (st === "Dalam Proses") return "bg-amber-50 text-amber-700 border-amber-200";
-      return "bg-rose-50 text-rose-700 border-rose-200";
+    function setLeaveWidgetRange(r) {
+      leaveWidgetRange = r;
+      renderHubWidgets();
     }
-    function cycleHrmisStatus(staffId, key) {
+    function setBirthdayWidgetMonth(m) {
+      birthdayWidgetMonth = m;
+      renderHubWidgets();
+    }
+
+    function renderHubWidgets() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const thisWeek = getWeekRange(0);
+      const nextWeek = getWeekRange(1);
+      const monthNames = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
+
+      // Toggle visibility
+      ["widgetDriverDutyToday", "widgetLeaveToday", "widgetBirthday"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", menuVisibility[id] === false);
+      });
+
+      // 1) Duti Pemandu Widget
+      const setTabCls = (id, active, activeColor) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = active
+          ? `px-2.5 py-1 rounded-full text-[11px] font-bold ${activeColor} text-white transition`
+          : "px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+      };
+      setTabCls("drvTabToday", driverWidgetRange === "today", "bg-sky-600");
+      setTabCls("drvTabThisWeek", driverWidgetRange === "thisWeek", "bg-sky-600");
+      setTabCls("drvTabNextWeek", driverWidgetRange === "nextWeek", "bg-sky-600");
+
+      const drvFiltered = driverDutyList.filter(d => {
+        if (driverWidgetRange === "today") return d.date === todayIso;
+        if (driverWidgetRange === "thisWeek") return d.date >= thisWeek.start && d.date <= thisWeek.end;
+        return d.date >= nextWeek.start && d.date <= nextWeek.end;
+      }).sort((a, b) => a.date.localeCompare(b.date));
+
+      const bDrv = document.getElementById("badgeDriverDutyToday");
+      if (bDrv) bDrv.textContent = drvFiltered.length;
+      const lDrv = document.getElementById("listDriverDutyToday");
+      if (lDrv) {
+        lDrv.className = drvFiltered.length ? "space-y-1.5 text-xs" : "text-xs text-slate-500 italic";
+        lDrv.innerHTML = drvFiltered.length
+          ? drvFiltered.map(d => {
+              const st = staffList.find(s => s.id === d.staffId);
+              return `<div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between gap-2">
+                <div><p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p><p class="text-[11px] text-sky-700 font-semibold">${dayNameMY(d.date)}, ${formatDateMY(d.date)}</p></div>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-sky-200 text-sky-700 text-[10px] font-bold">Bertugas</span>
+              </div>`;
+            }).join("")
+          : "Tiada duti pemandu direkodkan bagi tempoh ini.";
+      }
+
+      // 2) Maklumat Cuti Widget
+      setTabCls("leaveTabToday", leaveWidgetRange === "today", "bg-amber-500");
+      setTabCls("leaveTabThisWeek", leaveWidgetRange === "thisWeek", "bg-amber-500");
+      setTabCls("leaveTabNextWeek", leaveWidgetRange === "nextWeek", "bg-amber-500");
+
+      const tLeave = document.getElementById("titleLeaveWidget");
+      const sLeave = document.getElementById("subLeaveWidget");
+      if (tLeave) {
+        tLeave.innerHTML = `<i data-lucide="calendar-off" class="w-4 h-4 text-amber-500"></i> ${
+          leaveWidgetRange === "today" ? "Maklumat Cuti Hari Ini" :
+          leaveWidgetRange === "thisWeek" ? "Maklumat Cuti Minggu Ini" :
+          "Maklumat Cuti Minggu Depan"
+        }`;
+      }
+      if (sLeave) {
+        sLeave.textContent = leaveWidgetRange === "today" ? "Rekod cuti / MC semasa" :
+          leaveWidgetRange === "thisWeek" ? `${formatDateMY(thisWeek.start)} – ${formatDateMY(thisWeek.end)}` :
+          `${formatDateMY(nextWeek.start)} – ${formatDateMY(nextWeek.end)}`;
+      }
+
+      const lvFiltered = leaveList.filter(l => {
+        const s = l.startDate || "";
+        const e = l.endDate || s;
+        if (leaveWidgetRange === "today") return s <= todayIso && e >= todayIso;
+        if (leaveWidgetRange === "thisWeek") return s <= thisWeek.end && e >= thisWeek.start;
+        return s <= nextWeek.end && e >= nextWeek.start;
+      }).sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
+
+      const bLv = document.getElementById("badgeLeaveToday");
+      if (bLv) bLv.textContent = lvFiltered.length;
+      const lLv = document.getElementById("listLeaveToday");
+      if (lLv) {
+        lLv.className = lvFiltered.length ? "space-y-1.5 text-xs" : "text-xs text-slate-500 italic";
+        lLv.innerHTML = lvFiltered.length
+          ? lvFiltered.map(l => {
+              const st = staffList.find(s => s.id === l.staffId);
+              return `<div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100 flex items-center justify-between gap-2">
+                <div><p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p><p class="text-[11px] text-amber-700 font-semibold">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)}</p></div>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-700 text-[10px] font-bold">${escapeHtml(l.type)}</span>
+              </div>`;
+            }).join("")
+          : (leaveWidgetRange === "today" ? "Semua staf bertugas hari ini." : "Tiada staf bercuti bagi tempoh ini.");
+      }
+
+      // 3) Hari Lahir Widget
+      const bSel = document.getElementById("birthdayMonthSelect");
+      if (bSel && bSel.value !== birthdayWidgetMonth) bSel.value = birthdayWidgetMonth;
+      const bdays = staffList.filter(s => {
+        if (!s.dob || !/^\d{4}-\d{2}-\d{2}$/.test(s.dob)) return false;
+        return birthdayWidgetMonth === "all" || s.dob.slice(5, 7) === birthdayWidgetMonth;
+      });
+      const bBday = document.getElementById("badgeBirthday");
+      if (bBday) bBday.textContent = bdays.length;
+      const lBday = document.getElementById("listBirthday");
+      if (lBday) {
+        lBday.innerHTML = bdays.length
+          ? bdays.map(s => `<div class="px-3 py-2 rounded-xl bg-rose-50/60 border border-rose-100 flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">${escapeHtml(s.name)}</span>
+              <span class="text-rose-700 font-bold text-[11px]">${formatDateMY(s.dob)}</span>
+            </div>`).join("")
+          : `<p class="text-slate-500 italic">Tiada hari lahir staf pada ${birthdayWidgetMonth === "all" ? "senarai ini" : monthNames[Number(birthdayWidgetMonth) - 1]}.</p>`;
+      }
+      renderCoreHubMenus();
+      renderCustomHubMenus();
+    }
+
+    // ---- Staff Table (Inline Edit + Detail Modal) ----
+    function startInlineStaffEdit(staffId) {
+      if (!isAdminMode) return handleAdminToggle();
+      editingStaffRowId = staffId;
+      renderStaffTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function cancelInlineStaffEdit() {
+      editingStaffRowId = null;
+      renderStaffTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function saveInlineStaffEdit(staffId) {
       if (!isAdminMode) return handleAdminToggle();
       const st = staffList.find(s => s.id === staffId);
       if (!st) return;
-      const order = ["Belum", "Dalam Proses", "Selesai"];
-      st[key] = order[(order.indexOf(st[key] || "Belum") + 1) % order.length];
+      const val = id => document.getElementById(id)?.value ?? null;
+      if (val(`inlName_${staffId}`) !== null) st.name = val(`inlName_${staffId}`).trim() || st.name;
+      if (val(`inlDeptNo_${staffId}`) !== null) st.deptNo = val(`inlDeptNo_${staffId}`).trim();
+      if (val(`inlRole_${staffId}`) !== null) st.role = val(`inlRole_${staffId}`);
+      if (val(`inlPlacement_${staffId}`) !== null) st.placement = val(`inlPlacement_${staffId}`);
+      if (val(`inlPhone_${staffId}`) !== null) st.phone = val(`inlPhone_${staffId}`).trim();
+      if (val(`inlDob_${staffId}`) !== null) st.dob = val(`inlDob_${staffId}`);
+      if (val(`inlLeaveEnt_${staffId}`) !== null) st.annualLeaveEntitlement = Number(val(`inlLeaveEnt_${staffId}`)) || 25;
+      customStaffColumns.forEach(c => {
+        if (val(`inlCustom_${staffId}_${c.key}`) !== null) st[c.key] = val(`inlCustom_${staffId}_${c.key}`).trim();
+      });
+      editingStaffRowId = null;
       saveData(true);
-      renderCourseModule();
-    }
-    function renderCourseModule() {
-      const total = staffList.length;
-      const hrmisDone = staffList.filter(s => hrmisColumns.every(c => (s[c.key] || "Belum") === "Selesai")).length;
-      const pct = total ? Math.round((hrmisDone / total) * 100) : 0;
-      document.getElementById("hrmisSummaryBadge").textContent = `${pct}% Lengkap (${hrmisDone}/${total})`;
-      document.getElementById("hrmisTableHead").innerHTML = `<th class="py-3 px-4">Nama Staf</th>` +
-        hrmisColumns.map(c => `<th class="py-3 px-4 text-center">${escapeHtml(c.label)}</th>`).join("");
-      document.getElementById("hrmisTableBody").innerHTML = staffList.map(s => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(s.name)}</td>
-          ${hrmisColumns.map(c => {
-            const val = s[c.key] || "Belum";
-            return `<td class="py-3 px-4 text-center"><button type="button" onclick="cycleHrmisStatus(${s.id},'${c.key}')" class="px-2.5 py-1 rounded-full border text-xs font-bold ${hrmisBadgeClass(val)}">${escapeHtml(val)}</button></td>`;
-          }).join("")}
-        </tr>`).join("");
+      renderAll();
+      showToast("Disimpan", `Maklumat ${st.name} telah dikemas kini.`);
     }
 
-    // ---- Driver Duty ----
-    function changeDriverCalMonth(delta) {
-      driverCalDate = new Date(driverCalDate.getFullYear(), driverCalDate.getMonth() + delta, 1);
-      renderDriverModule();
-    }
-    function selectDriverCalDate(iso) {
-      const inp = document.getElementById("dutyDateInput");
-      if (inp) inp.value = iso;
-      showToast("Tarikh Dipilih", `Tarikh duti diset kepada ${formatDateMY(iso)}.`);
-    }
-    function deleteDriverDuty(id) {
-      if (!isAdminMode) return handleAdminToggle();
-      driverDutyList = driverDutyList.filter(d => d.id !== id);
-      saveData(true);
-      renderDriverModule();
-      renderHubWidgets();
-      showToast("Dipadam", "Rekod duti pemandu dipadam.");
-    }
-    function addDriverDuty() {
-      if (!isAdminMode) return handleAdminToggle();
-      const staffId = Number(document.getElementById("dutyStaffSelect").value);
-      const date = document.getElementById("dutyDateInput").value;
-      if (!date) return showToast("Ralat", "Sila pilih tarikh duti.");
-      driverDutyList.push({ id: Date.now(), staffId, date });
-      saveData(true);
-      renderDriverModule();
-      renderHubWidgets();
-      showToast("Berjaya", "Rekod duti pemandu ditambah.");
-    }
-    function renderDriverModule() {
-      const monthNames = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
-      const y = driverCalDate.getFullYear();
-      const m = driverCalDate.getMonth();
-      const label = document.getElementById("driverCalMonthLabel");
-      if (label) label.textContent = `${monthNames[m]} ${y}`;
+    function renderStaffTable() {
+      const q = (document.getElementById("staffSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = staffList.filter(s =>
+        !q ||
+        (s.name || "").toLowerCase().includes(q) ||
+        (s.deptNo || "").toLowerCase().includes(q) ||
+        (s.role || "").toLowerCase().includes(q)
+      );
+      const badge = document.getElementById("staffCountBadge");
+      if (badge) badge.textContent = filtered.length;
 
-      const grid = document.getElementById("driverCalGrid");
-      if (grid) {
-        const firstDay = new Date(y, m, 1).getDay();
-        const daysInMonth = new Date(y, m + 1, 0).getDate();
-        const todayIso = new Date().toISOString().slice(0, 10);
-        let cells = "";
-        for (let i = 0; i < firstDay; i++) cells += `<div class="bg-slate-50/70 min-h-[54px] sm:min-h-[68px]"></div>`;
-        for (let d = 1; d <= daysInMonth; d++) {
-          const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-          const duties = driverDutyList.filter(x => x.date === iso);
-          const isToday = iso === todayIso;
-          cells += `<button type="button" onclick="selectDriverCalDate('${iso}')" class="bg-white hover:bg-sky-50/70 p-1 sm:p-1.5 min-h-[54px] sm:min-h-[68px] text-left flex flex-col justify-between transition">
-            <div class="flex items-center justify-between w-full">
-              <span class="text-[11px] font-bold ${isToday ? "w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center" : "text-slate-700"}">${d}</span>
-              ${duties.length ? `<span class="px-1.5 py-0.2 rounded-full bg-sky-100 text-sky-800 text-[9px] font-extrabold">${duties.length}</span>` : ""}
-            </div>
-            <div class="space-y-0.5 mt-1 w-full overflow-hidden">
-              ${duties.slice(0, 2).map(x => {
-                const st = staffList.find(s => s.id === x.staffId);
-                return `<div class="text-[9px] font-semibold bg-sky-50 text-sky-800 rounded px-1 truncate">${escapeHtml((st?.name || "-").split(" ")[0])}</div>`;
-              }).join("")}
-            </div>
-          </button>`;
-        }
-        grid.innerHTML = cells;
+      const cols = [];
+      if (staffColumns.deptNo) cols.push({ key: "deptNo", label: "No. Jabatan" });
+      if (staffColumns.role) cols.push({ key: "role", label: "Jawatan" });
+      if (staffColumns.placement) cols.push({ key: "placement", label: "Penempatan" });
+      if (staffColumns.phone) cols.push({ key: "phone", label: "No. Telefon" });
+      if (staffColumns.dob) cols.push({ key: "dob", label: "Tarikh Lahir" });
+      if (staffColumns.annualLeaveEntitlement) cols.push({ key: "annualLeaveEntitlement", label: "Kelayakan Cuti" });
+      customStaffColumns.forEach(c => { if (staffColumns[c.key]) cols.push({ key: c.key, label: c.label, isCustom: true }); });
+
+      const head = document.getElementById("staffTableHead");
+      if (head) {
+        head.innerHTML = `<th class="py-3 px-3 w-12 text-center">Bil</th><th class="py-3 px-4">Nama Staf</th>` +
+          cols.map(c => `<th class="py-3 px-3">${escapeHtml(c.label)}</th>`).join("") +
+          `<th class="py-3 px-3 text-right w-20">Edit</th>`;
       }
 
-      const box = document.getElementById("driverDutyListContainer");
-      const sorted = [...driverDutyList].sort((a, b) => a.date.localeCompare(b.date));
-      box.innerHTML = sorted.length
-        ? sorted.map(d => {
-            const st = staffList.find(s => s.id === d.staffId);
-            return `<div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p>
-                <p class="text-[11px] text-sky-700 font-semibold">${dayNameMY(d.date)}, ${formatDateMY(d.date)}</p>
-              </div>
-              <button type="button" onclick="deleteDriverDuty(${d.id})" class="text-rose-600 text-xs font-bold hover:underline">Padam</button>
-            </div>`;
-          }).join("")
-        : `<p class="text-xs text-slate-400 italic text-center py-4">Tiada rekod duti pemandu.</p>`;
+      const body = document.getElementById("staffTableBody");
+      if (!body) return;
+      body.innerHTML = filtered.length ? filtered.map((s, idx) => {
+        const realIdx = staffList.findIndex(x => x.id === s.id);
+        const isEditing = editingStaffRowId === s.id;
+        if (isEditing) {
+          const inp = "w-full px-2 py-1 border border-indigo-300 bg-white rounded-lg text-xs font-medium";
+          return `<tr class="bg-indigo-50/40">
+            <td class="py-2.5 px-3 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-2.5 px-3"><input id="inlName_${s.id}" type="text" value="${escapeHtml(s.name)}" class="${inp} min-w-[150px]"></td>
+            ${cols.map(c => {
+              if (c.key === "deptNo") return `<td class="py-2.5 px-2"><input id="inlDeptNo_${s.id}" type="text" value="${escapeHtml(s.deptNo || "")}" class="${inp} font-mono"></td>`;
+              if (c.key === "role") return `<td class="py-2.5 px-2"><select id="inlRole_${s.id}" class="${inp}">${ROLE_OPTIONS.map(r => `<option value="${r}" ${s.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></td>`;
+              if (c.key === "placement") return `<td class="py-2.5 px-2"><select id="inlPlacement_${s.id}" class="${inp}">${PLACEMENT_OPTIONS.map(p => `<option value="${p}" ${(s.placement || "Markas Rejimen") === p ? "selected" : ""}>${p}</option>`).join("")}</select></td>`;
+              if (c.key === "phone") return `<td class="py-2.5 px-2"><input id="inlPhone_${s.id}" type="text" value="${escapeHtml(s.phone || "")}" class="${inp}"></td>`;
+              if (c.key === "dob") return `<td class="py-2.5 px-2"><input id="inlDob_${s.id}" type="date" value="${escapeHtml(s.dob || "")}" class="${inp}"></td>`;
+              if (c.key === "annualLeaveEntitlement") return `<td class="py-2.5 px-2"><input id="inlLeaveEnt_${s.id}" type="number" value="${s.annualLeaveEntitlement || 25}" class="${inp} w-16"></td>`;
+              return `<td class="py-2.5 px-2"><input id="inlCustom_${s.id}_${c.key}" type="text" value="${escapeHtml(s[c.key] || "")}" class="${inp}"></td>`;
+            }).join("")}
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <button type="button" onclick="saveInlineStaffEdit(${s.id})" title="Simpan" class="p-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 mr-1"><i data-lucide="check" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="cancelInlineStaffEdit()" title="Batal" class="p-1.5 rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </td>
+          </tr>`;
+        }
+        return `<tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-3 text-center text-xs font-bold text-slate-400">
+            ${isStaffReorderMode ? `
+              <div class="inline-flex flex-col gap-0.5">
+                <button type="button" onclick="moveStaffRow(${realIdx},-1)" class="p-0.5 rounded bg-slate-100 hover:bg-amber-200 text-slate-700"><i data-lucide="chevron-up" class="w-3 h-3"></i></button>
+                <button type="button" onclick="moveStaffRow(${realIdx},1)" class="p-0.5 rounded bg-slate-100 hover:bg-amber-200 text-slate-700"><i data-lucide="chevron-down" class="w-3 h-3"></i></button>
+              </div>` : (idx + 1)}
+          </td>
+          <td class="py-3 px-4"><button type="button" onclick="openStaffDetailModal(${s.id})" class="font-bold text-indigo-700 hover:underline text-left">${escapeHtml(s.name)}</button></td>
+          ${cols.map(c => {
+            if (c.key === "deptNo") return `<td class="py-3 px-3 text-xs font-mono text-slate-600">${escapeHtml(s.deptNo || "-")}</td>`;
+            if (c.key === "role") return `<td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(s.role || "-")}</td>`;
+            if (c.key === "placement") return `<td class="py-3 px-3 text-xs"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 font-semibold whitespace-nowrap">${escapeHtml(s.placement || "Markas Rejimen")}</span></td>`;
+            if (c.key === "dob") return `<td class="py-3 px-3 text-xs text-slate-600">${formatDateMY(s.dob)}</td>`;
+            if (c.key === "annualLeaveEntitlement") return `<td class="py-3 px-3 text-xs text-center font-bold">${s.annualLeaveEntitlement || 25}</td>`;
+            return `<td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(s[c.key] || "-")}</td>`;
+          }).join("")}
+          <td class="py-3 px-3 text-right">
+            <button type="button" onclick="startInlineStaffEdit(${s.id})" title="Sunting terus" class="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 transition">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+          </td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="${cols.length + 3}" class="py-6 text-center text-xs text-slate-400 italic">Tiada rekod staf ditemui.</td></tr>`;
     }
 
     function renderAll() {
@@ -1947,6 +2395,7 @@
       renderLeaveTable();
       renderCourseModule();
       renderDriverModule();
+      renderActivityModule();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1956,6 +2405,8 @@
       document.getElementById("leaveStartInput").value = todayIso;
       document.getElementById("leaveEndInput").value = todayIso;
       document.getElementById("dutyDateInput").value = todayIso;
+      const actDate = document.getElementById("actDateInput");
+      if (actDate) actDate.value = todayIso;
       renderAll();
     };
   </script>
