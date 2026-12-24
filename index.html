@@ -474,7 +474,7 @@
         <button type="button" onclick="document.getElementById('adminPinModal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-3">
-        <p class="text-xs text-slate-500">Masukkan PIN Admin (default: <code class="font-bold text-slate-800">1234</code>).</p>
+        <p class="text-xs text-slate-500">Masukkan PIN Admin untuk mengaktifkan mod suntingan.</p>
         <input id="adminPinInput" type="password" inputmode="numeric" placeholder="****" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-center font-bold tracking-widest text-base">
         <button type="button" onclick="submitAdminPin()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Sahkan PIN</button>
       </div>
@@ -791,7 +791,7 @@
         updateAdminBtn();
         showToast("Berjaya", "Mod Admin kini aktif.");
       } else {
-        showToast("Salah", "PIN Admin tidak sah (default: 1234).");
+        showToast("Salah", "PIN Admin tidak sah.");
       }
     }
 
