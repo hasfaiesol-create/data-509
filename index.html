@@ -1126,15 +1126,29 @@
       if (nwRangeEl) nwRangeEl.textContent = `${formatDobMY(nwStartIso)} – ${formatDobMY(nwEndIso)}`;
       if (nwBadge) nwBadge.textContent = String(nextWeekLeaves.length);
       if (nwContainer) {
+        const getMalayDayName = (iso) => {
+          if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+          const [y, m, d] = iso.split("-").map(Number);
+          return new Date(y, m - 1, d).toLocaleDateString("ms-MY", { weekday: "long" });
+        };
+        const countDaysInclusive = (startIso, endIso) => {
+          const [sy, sm, sd] = startIso.split("-").map(Number);
+          const [ey, em, ed] = endIso.split("-").map(Number);
+          const diffMs = new Date(ey, em - 1, ed) - new Date(sy, sm - 1, sd);
+          return Math.max(1, Math.round(diffMs / 86400000) + 1);
+        };
         nwContainer.innerHTML = nextWeekLeaves.length
           ? nextWeekLeaves.map(l => {
               const s = l.startDate || l.date || "";
               const e = l.endDate || s;
               const dateLabel = s === e ? formatDobMY(s) : `${formatDobMY(s)} – ${formatDobMY(e)}`;
+              const dayLabel = s === e ? getMalayDayName(s) : `${getMalayDayName(s)} – ${getMalayDayName(e)}`;
+              const totalDays = countDaysInclusive(s, e);
               return `<div class="p-2.5 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <p class="font-semibold text-orange-950 truncate">${escapeHtml(l.name || "Staf")}</p>
                   <p class="text-[10px] text-orange-700 font-mono">${escapeHtml(dateLabel)}</p>
+                  <p class="text-[10px] font-semibold text-orange-800/90 mt-0.5">${escapeHtml(dayLabel)} &bull; ${totalDays} hari</p>
                 </div>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-orange-700 border border-orange-200 flex-shrink-0">${escapeHtml(l.type || "Cuti")}</span>
               </div>`;
