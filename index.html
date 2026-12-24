@@ -19,6 +19,21 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* Gaya kad ala-portal mudah alih yang kemas */
+    .hub-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .hub-card:hover {
+      border-color: #c7d2fe;
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+    }
+    .hub-card:active {
+      transform: scale(0.99);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -79,6 +94,7 @@
             <button type="button" onclick="navigateToModule('driver'); toggleHeaderMenu();" class="w-full text-left px-4 py-2 text-xs font-semibold hover:bg-slate-50 flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-emerald-600"></i> Jadual Tugas &amp; Pemandu</button>
             <button type="button" onclick="navigateToModule('backup'); toggleHeaderMenu();" class="w-full text-left px-4 py-2 text-xs font-semibold hover:bg-slate-50 flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-sky-600"></i> Eksport &amp; Firebase</button>
             <div class="border-t border-slate-100 my-1"></div>
+            <button type="button" onclick="recoverLegacyLocalData(); toggleHeaderMenu();" class="w-full text-left px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 flex items-center gap-2"><i data-lucide="history" class="w-4 h-4"></i> Pulihkan Data Lama</button>
             <button type="button" onclick="openMenuSettingsModal(); toggleHeaderMenu();" class="w-full text-left px-4 py-2 text-xs font-semibold hover:bg-slate-50 flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4 text-slate-500"></i> Tetapan Paparan Menu</button>
           </div>
         </div>
@@ -90,63 +106,75 @@
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
 
     <!-- MODULE: HUB -->
-    <section id="module-hub" class="space-y-5 fade-in max-w-2xl mx-auto">
-      <!-- Vertical Menu Cards (Asal) -->
-      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3.5 space-y-3">
-        <button type="button" onclick="navigateToModule('staff')" class="w-full text-left flex items-center gap-4 p-3.5 rounded-xl bg-slate-50/80 hover:bg-indigo-50/60 border border-slate-200/70 transition">
-          <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-            <i data-lucide="contact" class="w-6 h-6"></i>
+    <section id="module-hub" class="space-y-4 fade-in max-w-xl mx-auto">
+      <!-- Vertical Menu Cards (Gaya Portal Mobile Bersih) -->
+      <div class="hub-card p-3.5 space-y-2.5">
+        <button type="button" onclick="navigateToModule('staff')" class="w-full text-left flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/90 hover:bg-indigo-50/80 border border-slate-200/70 transition group">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+              <i data-lucide="contact" class="w-6 h-6"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">Maklumat Staff</h3>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">Lihat profil &amp; butiran staf</p>
+            </div>
           </div>
-          <div class="min-w-0">
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Maklumat Staff</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Lihat profil &amp; butiran staf</p>
-          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-indigo-600 flex-shrink-0"></i>
         </button>
 
-        <button type="button" onclick="navigateToModule('hub')" class="w-full text-left flex items-center gap-4 p-3.5 rounded-xl bg-slate-50/80 hover:bg-amber-50/60 border border-slate-200/70 transition">
-          <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-            <i data-lucide="calendar-heart" class="w-6 h-6"></i>
+        <button type="button" onclick="navigateToModule('hub')" class="w-full text-left flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/90 hover:bg-amber-50/80 border border-slate-200/70 transition group">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+              <i data-lucide="calendar-heart" class="w-6 h-6"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">Maklumat Cuti</h3>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">Pemohon, cuti hari ini &amp; MC</p>
+            </div>
           </div>
-          <div class="min-w-0">
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Maklumat Cuti</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Pemohon, cuti hari ini &amp; MC</p>
-          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-amber-600 flex-shrink-0"></i>
         </button>
 
-        <button type="button" onclick="navigateToModule('backup')" class="w-full text-left flex items-center gap-4 p-3.5 rounded-xl bg-slate-50/80 hover:bg-emerald-50/60 border border-slate-200/70 transition">
-          <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+        <button type="button" onclick="navigateToModule('backup')" class="w-full text-left flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/90 hover:bg-emerald-50/80 border border-slate-200/70 transition group">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+              <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">Maklumat Kursus</h3>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">Status EPSA &amp; rekod latihan</p>
+            </div>
           </div>
-          <div class="min-w-0">
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Maklumat Kursus</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Status EPSA &amp; rekod latihan</p>
-          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-emerald-600 flex-shrink-0"></i>
         </button>
 
-        <button type="button" onclick="navigateToModule('driver')" class="w-full text-left flex items-center gap-4 p-3.5 rounded-xl bg-slate-50/80 hover:bg-sky-50/60 border border-slate-200/70 transition">
-          <div class="w-12 h-12 rounded-xl bg-sky-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-            <i data-lucide="car" class="w-6 h-6"></i>
+        <button type="button" onclick="navigateToModule('driver')" class="w-full text-left flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/90 hover:bg-sky-50/80 border border-slate-200/70 transition group">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-sky-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+              <i data-lucide="car" class="w-6 h-6"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">Rekod Duty Pemandu</h3>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">Kalendar penuh tugas pemandu</p>
+            </div>
           </div>
-          <div class="min-w-0">
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Rekod Duty Pemandu</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Kalendar penuh tugas pemandu</p>
-          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-sky-600 flex-shrink-0"></i>
         </button>
       </div>
 
-      <!-- KPI Cards (Asal) -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center justify-between gap-4 cursor-pointer hover:border-indigo-300 transition" onclick="navigateToModule('staff')">
+      <!-- KPI Cards (Gaya Besar & Jelas) -->
+      <div class="hub-card p-5 flex items-center justify-between gap-4 cursor-pointer" onclick="navigateToModule('staff')">
         <div>
           <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Jumlah Staf</p>
           <p id="kpiTotalStaff" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
           <p class="text-xs text-slate-400 mt-1">Klik untuk lihat / urus staf</p>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0">
           <i data-lucide="users" class="w-6 h-6"></i>
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center justify-between gap-4">
+      <div class="hub-card p-5 flex items-center justify-between gap-4">
         <div>
           <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Bertugas vs Bercuti</p>
           <p class="text-3xl font-extrabold mt-1">
@@ -156,18 +184,18 @@
           </p>
           <span id="kpiSyncStatus" class="hidden">Firebase Sedia</span>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
           <i data-lucide="user-check" class="w-6 h-6"></i>
         </div>
       </div>
 
       <!-- Today's Widgets (Dikekalkan di bawah) -->
-      <div class="space-y-4">
+      <div class="space-y-3.5">
         <!-- Duti Pemandu Hari Ini -->
-        <div id="hubCardDriverToday" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <div id="hubCardDriverToday" class="hub-card p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="font-bold text-slate-900 flex items-center gap-2">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2 text-sm sm:text-base">
                 <i data-lucide="car" class="w-4 h-4 text-emerald-600"></i> Duti Pemandu Hari Ini
               </h2>
               <p id="hubDriverDutyTodayDate" class="text-xs text-slate-500 mt-0.5">-</p>
@@ -179,10 +207,10 @@
         </div>
 
         <!-- Staf Bercuti Hari Ini -->
-        <div id="hubCardLeaveToday" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <div id="hubCardLeaveToday" class="hub-card p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="font-bold text-slate-900 flex items-center gap-2">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2 text-sm sm:text-base">
                 <i data-lucide="calendar-off" class="w-4 h-4 text-amber-600"></i> Staf Bercuti Hari Ini
               </h2>
               <p class="text-xs text-slate-500 mt-0.5">Rekod cuti / MC semasa</p>
@@ -193,10 +221,10 @@
         </div>
 
         <!-- Hari Jadi Bulan Ini -->
-        <div id="hubCardBirthdayMonth" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <div id="hubCardBirthdayMonth" class="hub-card p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="font-bold text-slate-900 flex items-center gap-2">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2 text-sm sm:text-base">
                 <i data-lucide="cake" class="w-4 h-4 text-pink-600"></i> Hari Jadi Bulan Ini
               </h2>
               <p id="hubBirthdayMonthLabel" class="text-xs text-slate-500 mt-0.5">Senarai staf lahir bulan ini</p>
@@ -206,40 +234,173 @@
           <div id="hubBirthdayMonthContainer" class="space-y-2 text-xs text-slate-600"></div>
         </div>
       </div>
-    </section>
 
-    <!-- MODULE: STAFF -->
-    <section id="module-staff" class="hidden space-y-4 fade-in">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <h2 class="text-lg font-extrabold text-slate-900">Maklumat Staff</h2>
-            <span id="quickStaffCountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">0</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btnToggleQuickStaffLock" onclick="toggleQuickStaffTableLock()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
-              <i data-lucide="lock" class="w-3.5 h-3.5"></i> Buka Kunci
-            </button>
-            <button type="button" onclick="openAddStaffModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">
-              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Urus Staf
-            </button>
-            <select id="quickStaffLocationFilter" onchange="renderQuickStaffInfo()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold">
-              <option value="ALL">Semua Penempatan</option>
-              <option value="Markas Rejimen">Markas Rejimen</option>
-              <option value="Batalion 1">Batalion 1</option>
-              <option value="Batalion 2">Batalion 2</option>
-              <option value="Batalion 3">Batalion 3</option>
-            </select>
-            <input id="quickStaffSearch" type="text" oninput="renderQuickStaffInfo()" placeholder="Cari staf / no. pekerja..." class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
-            <button type="button" onclick="openStaffColumnsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
-              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Lajur Custom
-            </button>
+      <!-- Menu Utama Modul Pentadbiran (7 Kad) -->
+      <section id="hubSectionModules" class="hub-card p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Menu Utama Modul Pentadbiran</h2>
+          <p class="text-xs text-slate-500">Pilih mana-mana kad di bawah untuk mengakses sub-modul berkaitan</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <button type="button" onclick="navigateToModule('hub')" class="text-left p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 bg-white transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center"><i data-lucide="calendar-range" class="w-5 h-5"></i></div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Rekod &amp; Baki Cuti</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Pemantauan cuti rehat, MC, cuti ganti &amp; audit Buku Servis vs HRMIS.</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-indigo-600">
+              <span>Rekod &amp; baki</span><span>Buka Modul &rarr;</span>
+            </div>
+          </button>
+
+          <button type="button" onclick="navigateToModule('hub')" class="text-left p-4 rounded-2xl border border-slate-200 hover:border-violet-300 bg-white transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center"><i data-lucide="check-square" class="w-5 h-5"></i></div>
+              <span id="modTaskBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200">0 Aktif</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Pengurusan Task &amp; Tugasan</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Lihat task aktif, tambah tugasan baharu &amp; sejarah selesai.</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-violet-600">
+              <span>Lihat / Tambah / Sejarah</span><span>Buka Modul &rarr;</span>
+            </div>
+          </button>
+
+          <button type="button" onclick="navigateToModule('backup')" class="text-left p-4 rounded-2xl border border-slate-200 hover:border-teal-300 bg-white transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center"><i data-lucide="database" class="w-5 h-5"></i></div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Data HRMIS &amp; EPSA</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Pantau status HRMIS Profil, MyHRMIS eGL &amp; Kursus EPSA.</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-teal-600">
+              <span>Kemas kini terus</span><span>Buka Modul &rarr;</span>
+            </div>
+          </button>
+
+          <button type="button" onclick="navigateToModule('driver')" class="text-left p-4 rounded-2xl border border-slate-200 hover:border-emerald-300 bg-white transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="clipboard-check" class="w-5 h-5"></i></div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Jadual Tugas &amp; Pemandu</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Kalendar penuh bulanan pemandu bertugas.</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-emerald-600">
+              <span>Kalendar bulanan</span><span>Buka Modul &rarr;</span>
+            </div>
+          </button>
+
+          <button type="button" onclick="navigateToModule('staff')" class="text-left p-4 rounded-2xl border border-slate-200 hover:border-amber-300 bg-white transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center"><i data-lucide="users-round" class="w-5 h-5"></i></div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Direktori</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Direktori &amp; Biodata Staf</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Tapis staf, carian pantas, peribadi &amp; perkhidmatan.</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-amber-600">
+              <span>Direktori penuh</span><span>Buka Modul &rarr;</span>
+            </div>
+          </button>
+
+          <button type="button" onclick="navigateToModule('backup')" class="text-left p-4 rounded-2xl border border-slate-200 hover:border-sky-300 bg-white transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center"><i data-lucide="hard-drive-download" class="w-5 h-5"></i></div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Firebase</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Eksport &amp; Sandaran Data</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Firebase Realtime DB, JSON, PIN &amp; reset data.</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-sky-600">
+              <span>Firebase &amp; JSON</span><span>Buka Modul &rarr;</span>
+            </div>
+          </button>
+
+          <button type="button" onclick="document.getElementById('hubCardBirthdayMonth')?.scrollIntoView({ behavior: 'smooth' })" class="text-left p-4 rounded-2xl border border-rose-200 hover:border-rose-300 bg-rose-50/30 transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center"><i data-lucide="cake" class="w-5 h-5"></i></div>
+              <span id="modBirthdayBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">0 Staf</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Hari Jadi Bulan Ini</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Senarai tarikh lahir staf bulan semasa &amp; akan datang.</p>
+            </div>
+            <div class="pt-2 border-t border-rose-100 flex items-center justify-between text-[11px] font-semibold text-rose-600">
+              <span>Senarai bulan ini</span><span>Buka Modul &rarr;</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Peringatan & Tugasan Harian -->
+      <section id="hubSectionDailyReminder" class="hub-card p-5 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="bell-ring" class="w-5 h-5"></i></div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Peringatan &amp; Tugasan Harian</h2>
+            <p class="text-xs text-slate-500">Ringkasan perkara penting hari ini</p>
           </div>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <p class="text-[11px] font-bold text-amber-800 uppercase">Bercuti Hari Ini</p>
+            <p id="reminderLeaveText" class="text-xs sm:text-sm font-semibold text-slate-800 mt-1">0 staf sedang bercuti</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-violet-50/70 border border-violet-200">
+            <p class="text-[11px] font-bold text-violet-800 uppercase">Task Aktif</p>
+            <p id="reminderTaskText" class="text-xs sm:text-sm font-semibold text-slate-800 mt-1">0 tugasan belum selesai</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <p class="text-[11px] font-bold text-emerald-800 uppercase">HRMIS &amp; EPSA</p>
+            <p id="reminderHrmisText" class="text-xs sm:text-sm font-semibold text-slate-800 mt-1">0/0 lengkap sepenuhnya</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- MODULE: STAFF INFO -->
+    <section id="module-staff" class="hidden space-y-4 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-lg font-extrabold text-slate-900">Maklumat Staff</h2>
+          <span id="quickStaffCountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">0</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnToggleQuickStaffLock" onclick="toggleQuickStaffTableLock()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Buka Kunci
+          </button>
+          <button type="button" onclick="openAddStaffModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Staf
+          </button>
+          <button type="button" onclick="openStaffColumnsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition">
+            <i data-lucide="columns-3" class="w-3.5 h-3.5"></i> Lajur Custom
+          </button>
+          <select id="quickStaffLocationFilter" onchange="renderQuickStaffInfo()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+            <option value="ALL">Semua Penempatan</option>
+            <option value="Markas Rejimen">Markas Rejimen</option>
+            <option value="Batalion 1">Batalion 1</option>
+            <option value="Batalion 2">Batalion 2</option>
+            <option value="Batalion 3">Batalion 3</option>
+          </select>
+          <input id="quickStaffSearch" type="search" oninput="renderQuickStaffInfo()" placeholder="Cari nama / no. pekerja..." class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs min-w-[180px]">
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr id="quickStaffTableHead" class="bg-slate-50/70 text-slate-500 text-xs uppercase border-b border-slate-200"></tr>
+              <tr id="quickStaffTableHead" class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200"></tr>
             </thead>
             <tbody id="quickStaffTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
@@ -311,6 +472,9 @@
           </button>
           <button type="button" onclick="pushToFirebase(true)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
             <i data-lucide="upload-cloud" class="w-4 h-4"></i> Hantar ke Firebase
+          </button>
+          <button type="button" onclick="recoverLegacyLocalData()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="history" class="w-4 h-4"></i> Pulihkan Data Lama
           </button>
           <button type="button" onclick="exportJsonBackup()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
             <i data-lucide="file-json" class="w-4 h-4"></i> Eksport JSON
@@ -476,49 +640,79 @@
     } catch {}
 
     const MENU_CONFIG = [
-      { key: "driverToday", label: "Duti Pemandu Hari Ini", default: true },
-      { key: "leaveToday", label: "Staf Bercuti Hari Ini", default: true },
-      { key: "birthdayMonth", label: "Hari Jadi Bulan Ini", default: true }
+      { key: "quickActions", group: "section", elId: "hubSectionQuickTiles", label: "4 Kad Pintas Atas", desc: "Staff, Cuti, Kursus & Duty Pemandu" },
+      { key: "kpi", group: "section", elId: "hubSectionKpi", label: "4 Kad KPI Utama", desc: "Jumlah Staf, Bertugas/Cuti, Hari Cuti & HRMIS" },
+      { key: "driverDutyToday", group: "section", elId: "hubSectionDriverDutyToday", label: "Duti Pemandu Hari Ini", desc: "Pemandu bertugas hari ini" },
+      { key: "leaveToday", group: "section", elId: "hubSectionLeaveToday", label: "Staf Bercuti Hari Ini", desc: "Senarai staf bercuti hari ini" },
+      { key: "birthdayMonth", group: "section", elId: "hubSectionBirthdayMonth", label: "Hari Jadi Bulan Ini", desc: "Senarai staf lahir bulan semasa" },
+      { key: "dailyReminder", group: "section", elId: "hubSectionDailyReminder", label: "Peringatan & Tugasan Harian", desc: "Ringkasan perkara penting hari ini" },
+      { key: "birthday", group: "section", elId: "hubSectionBirthday", label: "Peringatan Tarikh Lahir", desc: "Hari lahir hari ini, 7 hari akan datang & bulan semasa" },
+      { key: "modules", group: "section", elId: "hubSectionModules", label: "Grid Menu Utama Modul Pentadbiran", desc: "7 kad modul utama" }
     ];
 
-    let isAdminMode = false;
-    let isQuickStaffTableUnlocked = false;
-    let activeYear = "2026";
-    let activeDetailStaffId = null;
-    let activeDetailTab = "personal";
-    let isDetailEditMode = false;
-    let detailDraft = null;
-    let selectedDutyDate = "";
+    const defaultMenuVisibility = () => ({ quickActions: true, kpi: true, driverDutyToday: true, leaveToday: true, birthdayMonth: true, dailyReminder: true, birthday: true, modules: true });
+    const defaultSectionOrder = () => ["quickActions", "kpi", "driverDutyToday", "leaveToday", "birthdayMonth", "birthday", "modules", "dailyReminder"];
 
     const DEFAULT_STAFF_LIST = [
-      { id: 1, name: "HASRUL FAIESOL BIN CHE SALIM", role: "Kerani", staffNo: "3-36182", phone: "012-9039617", dob: "1982-05-07", location: "Markas Rejimen" },
-      { id: 2, name: "SHAMSUDDIN BIN GHAZALI", role: "Pembantu Kemahiran", staffNo: "3-33344", phone: "011-11081171", dob: "1971-01-01", location: "Markas Rejimen" },
-      { id: 3, name: "MOHAMMAD HAFIZ BIN MOHAMMAD PAKRI", role: "Pembantu Kemahiran", staffNo: "79/192", phone: "014-3029986", dob: "1994-09-10", location: "Markas Rejimen" },
-      { id: 4, name: "ABDUL AZIZ BIN CHE IK", role: "Pembantu Awam Pemandu", staffNo: "4-19366", phone: "017-4358662", dob: "1970-11-23", location: "Markas Rejimen" },
-      { id: 5, name: "Suhaizar Bin Abu Bakar", role: "Pembantu Awam Pemandu", staffNo: "EM107", phone: "012-467 5097", dob: "", location: "Markas Rejimen" },
-      { id: 6, name: "Mohd Nashry Amzar Bin Mat Ruslan", role: "Pembantu Awam Pemandu", staffNo: "EM112", phone: "017-523 5012", dob: "", location: "Markas Rejimen" },
-      { id: 7, name: "Muhamad Sayuti Bin Sulaiman", role: "Pembantu Awam Pemandu", staffNo: "EM118", phone: "017-589 5018", dob: "", location: "Markas Rejimen" }
+      { id: 1, name: "Shamsuddin Bin Ghazali", role: "Kerani", staffNo: "EM101", phone: "012-401 5091", dob: "1985-12-19", location: "Markas Rejimen", icNo: "851219-07-5123", email: "shamsuddin@aw509.gov.my", address: "Penaga, Pulau Pinang" },
+      { id: 2, name: "Mohammad Hafiz Bin Mohammad Pakri", role: "Kerani", staffNo: "EM102", phone: "013-412 5092", dob: "1990-12-22", location: "Markas Rejimen" },
+      { id: 3, name: "Sham Bin Othman Shah", role: "Pembantu Kemahiran", staffNo: "EM103", phone: "019-423 5093", dob: "1988-12-25", location: "Markas Rejimen" },
+      { id: 4, name: "Abdul Aziz Bin Che Il", role: "Pembantu Awam Pembersihan", staffNo: "EM104", phone: "017-434 5094", dob: "", location: "Markas Rejimen" },
+      { id: 5, name: "Samsurri Bin Kechik", role: "Pembantu Kemahiran", staffNo: "EM105", phone: "016-445 5095", dob: "", location: "Batalion 1" },
+      { id: 6, name: "Azahari Bin Yusoff", role: "Kerani", staffNo: "EM106", phone: "011-2890 5096", dob: "1992-12-29", location: "Batalion 1" },
+      { id: 7, name: "Suhaizar Bin Abu Bakar", role: "Pembantu Awam Pemandu", staffNo: "EM107", phone: "012-467 5097", dob: "", location: "Markas Rejimen" },
+      { id: 8, name: "Muhammad Auzaee Bin Esa", role: "Kerani", staffNo: "EM108", phone: "018-478 5098", dob: "", location: "Batalion 2" },
+      { id: 9, name: "Muhamad Hanif Bin Zainal", role: "Pembantu Awam Pemandu", staffNo: "EM109", phone: "019-489 5099", dob: "1994-01-05", location: "Batalion 2" },
+      { id: 10, name: "Zul Fahmi Bin Ismail", role: "Pembantu Awam Pemandu", staffNo: "EM110", phone: "013-501 5010", dob: "", location: "Batalion 1" },
+      { id: 11, name: "Mohd Safri Bin Md Saad", role: "Pembantu Awam Pemandu", staffNo: "EM111", phone: "012-512 5011", dob: "", location: "Batalion 3" },
+      { id: 12, name: "Mohd Nashry Amzar Bin Mat Ruslan", role: "Pembantu Awam Pemandu", staffNo: "EM112", phone: "017-523 5012", dob: "", location: "Markas Rejimen" },
+      { id: 13, name: "Mohamad Rashiman Bin Mat Ghazali", role: "Pembantu Awam Pemandu", staffNo: "EM113", phone: "016-534 5013", dob: "", location: "Batalion 2" },
+      { id: 14, name: "Mohammad Adzuan Bin Azmi", role: "Pembantu Awam Pemandu", staffNo: "EM114", phone: "019-545 5014", dob: "", location: "Batalion 1" },
+      { id: 15, name: "Suleiman Bin Shahul Hameed", role: "Pembantu Awam Pemandu", staffNo: "EM115", phone: "011-556 5015", dob: "", location: "Batalion 3" },
+      { id: 16, name: "Muhamad Khairi Bin Muhammat Nor", role: "Pembantu Awam Pemandu", staffNo: "EM116", phone: "018-567 5016", dob: "", location: "Batalion 3" },
+      { id: 17, name: "Mohd Muzanim Bin Reselan", role: "Pembantu Awam Pemandu", staffNo: "EM117", phone: "012-578 5017", dob: "", location: "Batalion 2" },
+      { id: 18, name: "Muhamad Sayuti Bin Sulaiman", role: "Pembantu Awam Pemandu", staffNo: "EM118", phone: "017-589 5018", dob: "", location: "Markas Rejimen" },
+      { id: 19, name: "Muhammad Firdaus Bin Abdul Latif", role: "Pembantu Awam Pemandu", staffNo: "EM119", phone: "019-590 5019", dob: "", location: "Batalion 3" }
     ];
 
     function normalizeStaffExtra(s) {
+      const si = s.serviceInfo || {};
       return {
-        icNo: "", email: "", address: "", emergencyName: "", emergencyPhone: "", personalNotes: "",
-        spouse: { name: "", icNo: "", phone: "", occupation: "", workPhone: "", differentAddress: false, address: "" },
-        children: [],
-        serviceInfo: { tarikhLantikan: "", tarikhSah: "", tarikhMasukUnit: "", tarikhBersara: "", kenaikanGajiBulan: "", apcYears: [] },
-        ...s,
-        spouse: { name: "", icNo: "", phone: "", occupation: "", workPhone: "", differentAddress: false, address: "", ...(s.spouse || {}) },
-        children: Array.isArray(s.children) ? s.children : [],
-        serviceInfo: { tarikhLantikan: "", tarikhSah: "", tarikhMasukUnit: "", tarikhBersara: "", kenaikanGajiBulan: "", apcYears: [], ...(s.serviceInfo || {}) }
+        id: s.id,
+        name: s.name || "-",
+        role: normalizeRole(s.role),
+        staffNo: s.staffNo || "",
+        phone: s.phone || "",
+        dob: s.dob || "",
+        location: s.location || "Markas Rejimen",
+        icNo: s.icNo || "",
+        email: s.email || "",
+        address: s.address || "",
+        serviceInfo: {
+          tarikhLantikan: si.tarikhLantikan || "",
+          tarikhSah: si.tarikhSah || "",
+          tarikhMasukUnit: si.tarikhMasukUnit || "",
+          kenaikanGajiBulan: si.kenaikanGajiBulan || "",
+          apcYears: Array.isArray(si.apcYears) ? si.apcYears.map(String) : []
+        }
       };
     }
+
+    let activeYear = "2026";
+    let isAdminMode = false;
+    let isQuickStaffTableUnlocked = false;
+    let activeDetailStaffId = null;
+    let isDetailEditMode = false;
+    let activeDetailTab = "personal";
+    let detailDraft = null;
+    let selectedDutyDate = "";
 
     function makeDefaultBucket(yr = "2026") {
       return {
         staffList: DEFAULT_STAFF_LIST.map(normalizeStaffExtra),
         driverDutyList: [{ id: 1, staffId: 5, date: `${yr}-12-19` }],
         leaveList: [],
-        menuVisibility: Object.fromEntries(MENU_CONFIG.map(m => [m.key, m.default]))
+        menuVisibility: Object.fromEntries(MENU_CONFIG.map(m => [m.key, m.default ?? true]))
       };
     }
 
@@ -527,6 +721,40 @@
     let driverDutyList = [];
     let leaveList = [];
     let menuVisibility = {};
+
+    function extractStaffFromLegacyKey(raw) {
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.years) {
+        const bucket = parsed.years[activeYear] || parsed.years["2026"] || Object.values(parsed.years)[0];
+        if (Array.isArray(bucket?.staffList) && bucket.staffList.length) return bucket;
+      }
+      if (parsed && (parsed[2026] || parsed[2027])) {
+        const bucket = parsed[Number(activeYear)] || parsed[2026] || parsed[2027];
+        if (Array.isArray(bucket?.staffList) && bucket.staffList.length) return bucket;
+      }
+      if (Array.isArray(parsed?.staffList) && parsed.staffList.length) return parsed;
+      return null;
+    }
+
+    function recoverLegacyLocalData() {
+      const candidateKeys = ["portal_509_as_v7", "portal_509_data_v2", "portal_509_data_v1"];
+      for (const k of candidateKeys) {
+        try {
+          const found = extractStaffFromLegacyKey(localStorage.getItem(k));
+          if (found) {
+            staffList = found.staffList.map(normalizeStaffExtra);
+            if (Array.isArray(found.driverDutyList)) driverDutyList = found.driverDutyList;
+            if (Array.isArray(found.leaveList)) leaveList = found.leaveList;
+            saveData(false);
+            refreshAll();
+            showToast("Data Dipulihkan", `${staffList.length} rekod staf dipulihkan daripada ${k}.`);
+            return;
+          }
+        } catch {}
+      }
+      pullFromFirebase(true);
+    }
 
     function loadData() {
       try {
@@ -538,7 +766,7 @@
       } catch {}
       if (!appData.years[activeYear]) appData.years[activeYear] = makeDefaultBucket(activeYear);
       const b = appData.years[activeYear];
-      staffList = (b.staffList || []).map(normalizeStaffExtra);
+      staffList = (b.staffList && b.staffList.length ? b.staffList : DEFAULT_STAFF_LIST).map(normalizeStaffExtra);
       driverDutyList = Array.isArray(b.driverDutyList) ? b.driverDutyList : [];
       leaveList = Array.isArray(b.leaveList) ? b.leaveList : [];
       menuVisibility = { ...Object.fromEntries(MENU_CONFIG.map(m => [m.key, m.default])), ...(b.menuVisibility || {}) };
@@ -776,6 +1004,8 @@
         .sort((a, b) => Number(a.dob.slice(8, 10)) - Number(b.dob.slice(8, 10)));
 
       if (birthBadge) birthBadge.textContent = String(birthdayStaff.length);
+      const modBirthBadge = document.getElementById("modBirthdayBadge");
+      if (modBirthBadge) modBirthBadge.textContent = `${birthdayStaff.length} Staf`;
       if (birthContainer) {
         birthContainer.innerHTML = birthdayStaff.length
           ? birthdayStaff.map(s => {
@@ -789,8 +1019,13 @@
                 <span class="px-2.5 py-1 rounded-lg bg-white border border-pink-200 text-pink-700 font-bold text-[11px] flex-shrink-0">${escapeHtml(dateLabel)}</span>
               </button>`;
             }).join("")
-          : `<p class="italic text-slate-400">Tiada hari jadi staf direkodkan untuk bulan ${escapeHtml(monthName)}.</p>`;
+          : `<p class="italic text-slate-400">Tiada staf lahir pada bulan ${escapeHtml(monthName)}.</p>`;
       }
+
+      const remLeave = document.getElementById("reminderLeaveText");
+      if (remLeave) remLeave.textContent = `${todayLeaves.length} staf sedang bercuti`;
+      const remHrmis = document.getElementById("reminderHrmisText");
+      if (remHrmis) remHrmis.textContent = `${staffList.length}/${staffList.length} sedia semak`;
     }
 
     // Staff Table & Bil Reordering
