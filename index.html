@@ -221,6 +221,20 @@
           <div id="hubLeaveTodayContainer" class="space-y-2 text-xs text-slate-600"></div>
         </div>
 
+        <!-- Staf Bercuti Minggu Depan -->
+        <div id="hubCardLeaveNextWeek" class="hub-card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-slate-900 flex items-center gap-2 text-sm sm:text-base">
+                <i data-lucide="calendar-range" class="w-4 h-4 text-orange-600"></i> Staf Bercuti Minggu Depan
+              </h2>
+              <p id="hubLeaveNextWeekRange" class="text-xs text-slate-500 mt-0.5">Isnin – Ahad minggu hadapan</p>
+            </div>
+            <span id="hubLeaveNextWeekBadge" class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 text-xs font-bold">0</span>
+          </div>
+          <div id="hubLeaveNextWeekContainer" class="space-y-2 text-xs text-slate-600"></div>
+        </div>
+
         <!-- Hari Jadi Bulan Ini -->
         <div id="hubCardBirthdayMonth" class="hub-card p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -371,6 +385,12 @@
 
     <!-- MODULE: STAFF INFO -->
     <section id="module-staff" class="hidden space-y-4 fade-in">
+      <div class="flex items-center">
+        <button type="button" onclick="navigateToModule('hub')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 text-xs font-bold shadow-sm transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Kembali ke Muka Depan Hub</span>
+        </button>
+      </div>
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex items-center gap-2.5">
           <h2 class="text-lg font-extrabold text-slate-900">Maklumat Staff</h2>
@@ -411,6 +431,12 @@
 
     <!-- MODULE: LEAVE (MAKLUMAT CUTI) -->
     <section id="module-leave" class="hidden space-y-4 fade-in">
+      <div class="flex items-center">
+        <button type="button" onclick="navigateToModule('hub')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 text-xs font-bold shadow-sm transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Kembali ke Muka Depan Hub</span>
+        </button>
+      </div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -480,6 +506,12 @@
 
     <!-- MODULE: DRIVER DUTY -->
     <section id="module-driver" class="hidden space-y-4 fade-in">
+      <div class="flex items-center">
+        <button type="button" onclick="navigateToModule('hub')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 text-xs font-bold shadow-sm transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Kembali ke Muka Depan Hub</span>
+        </button>
+      </div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -532,6 +564,12 @@
 
     <!-- MODULE: BACKUP & FIREBASE -->
     <section id="module-backup" class="hidden space-y-4 fade-in">
+      <div class="flex items-center">
+        <button type="button" onclick="navigateToModule('hub')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 text-xs font-bold shadow-sm transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Kembali ke Muka Depan Hub</span>
+        </button>
+      </div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <h2 class="text-lg font-extrabold text-slate-900">Eksport, Sandaran &amp; Firebase</h2>
         <p class="text-xs text-slate-500">URL Firebase Realtime Database anda telah disambungkan secara terbina dalam.</p>
@@ -714,6 +752,7 @@
       { key: "kpi", group: "section", elId: "hubSectionKpi", label: "4 Kad KPI Utama", desc: "Jumlah Staf, Bertugas/Cuti, Hari Cuti & HRMIS" },
       { key: "driverDutyToday", group: "section", elId: "hubSectionDriverDutyToday", label: "Duti Pemandu Hari Ini", desc: "Pemandu bertugas hari ini" },
       { key: "leaveToday", group: "section", elId: "hubSectionLeaveToday", label: "Staf Bercuti Hari Ini", desc: "Senarai staf bercuti hari ini" },
+      { key: "leaveNextWeek", group: "section", elId: "hubCardLeaveNextWeek", label: "Staf Bercuti Minggu Depan", desc: "Senarai staf bercuti sepanjang minggu hadapan", default: true },
       { key: "birthdayMonth", group: "section", elId: "hubSectionBirthdayMonth", label: "Hari Jadi Bulan Ini", desc: "Senarai staf lahir bulan semasa" },
       { key: "dailyReminder", group: "section", elId: "hubSectionDailyReminder", label: "Peringatan & Tugasan Harian", desc: "Ringkasan perkara penting hari ini" },
       { key: "birthday", group: "section", elId: "hubSectionBirthday", label: "Peringatan Tarikh Lahir", desc: "Hari lahir hari ini, 7 hari akan datang & bulan semasa" },
@@ -1061,6 +1100,47 @@
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-amber-700 border border-amber-200 flex-shrink-0">${escapeHtml(l.type || "Cuti")}</span>
           </div>`).join("")
         : `<p class="italic text-slate-400">Semua staf bertugas hari ini.</p>`;
+
+      // Staf Bercuti Minggu Depan (Isnin – Ahad minggu hadapan)
+      const nwCard = document.getElementById("hubCardLeaveNextWeek");
+      const nwRangeEl = document.getElementById("hubLeaveNextWeekRange");
+      const nwBadge = document.getElementById("hubLeaveNextWeekBadge");
+      const nwContainer = document.getElementById("hubLeaveNextWeekContainer");
+      const nowDate = new Date();
+      const dayOfWeek = nowDate.getDay(); // 0=Ahad, 1=Isnin...
+      const daysUntilNextMonday = dayOfWeek === 0 ? 1 : 8 - dayOfWeek;
+      const nextMon = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() + daysUntilNextMonday);
+      const nextSun = new Date(nextMon.getFullYear(), nextMon.getMonth(), nextMon.getDate() + 6);
+      const toIso = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      const nwStartIso = toIso(nextMon);
+      const nwEndIso = toIso(nextSun);
+      const nextWeekLeaves = leaveList
+        .filter(l => {
+          const s = l.startDate || l.date || "";
+          const e = l.endDate || s;
+          return Boolean(s) && s <= nwEndIso && e >= nwStartIso;
+        })
+        .sort((a, b) => (a.startDate || a.date || "").localeCompare(b.startDate || b.date || ""));
+
+      if (nwCard) nwCard.classList.toggle("hidden", menuVisibility.leaveNextWeek === false);
+      if (nwRangeEl) nwRangeEl.textContent = `${formatDobMY(nwStartIso)} – ${formatDobMY(nwEndIso)}`;
+      if (nwBadge) nwBadge.textContent = String(nextWeekLeaves.length);
+      if (nwContainer) {
+        nwContainer.innerHTML = nextWeekLeaves.length
+          ? nextWeekLeaves.map(l => {
+              const s = l.startDate || l.date || "";
+              const e = l.endDate || s;
+              const dateLabel = s === e ? formatDobMY(s) : `${formatDobMY(s)} – ${formatDobMY(e)}`;
+              return `<div class="p-2.5 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-orange-950 truncate">${escapeHtml(l.name || "Staf")}</p>
+                  <p class="text-[10px] text-orange-700 font-mono">${escapeHtml(dateLabel)}</p>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-orange-700 border border-orange-200 flex-shrink-0">${escapeHtml(l.type || "Cuti")}</span>
+              </div>`;
+            }).join("")
+          : `<p class="italic text-slate-400">Tiada staf bercuti dijadualkan minggu depan.</p>`;
+      }
 
       // Hari Jadi Bulan Ini (Nama & Tarikh)
       const currentMonth = my.iso.slice(5, 7); // "MM"
