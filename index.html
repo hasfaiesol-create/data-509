@@ -539,7 +539,12 @@
       <div class="p-5 space-y-3 text-xs">
         <input id="newStaffName" type="text" placeholder="Nama Penuh Staf" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
         <input id="newStaffDeptNo" type="text" placeholder="No. Jabatan (Contoh: JAB-001)" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-        <input id="newStaffRole" type="text" placeholder="Jawatan (Contoh: Kerani / Pemandu)" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+        <select id="newStaffRole" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold text-slate-700">
+          <option value="Kerani">Kerani</option>
+          <option value="Pembantu Perkhidmatan">Pembantu Perkhidmatan</option>
+          <option value="Pembantu Awam (Pemandu)">Pembantu Awam (Pemandu)</option>
+          <option value="Pembantu Awam (Pembersihan)">Pembantu Awam (Pembersihan)</option>
+        </select>
         <select id="newStaffPlacement" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold text-slate-700">
           <option value="Markas Rejimen">Markas Rejimen</option>
           <option value="Batalion 1">Batalion 1</option>
@@ -623,6 +628,7 @@
     const FIREBASE_URL = "https://portal-509-a7244-default-rtdb.asia-southeast1.firebasedatabase.app/portal509.json";
     const ADMIN_PIN = "1234";
     const PLACEMENT_OPTIONS = ["Markas Rejimen", "Batalion 1", "Batalion 2", "Batalion 3"];
+    const ROLE_OPTIONS = ["Kerani", "Pembantu Perkhidmatan", "Pembantu Awam (Pemandu)", "Pembantu Awam (Pembersihan)"];
 
     const DEFAULT_HRMIS_COLUMNS = [
       { key: "hrmisProfile", label: "HRMIS Profil" },
@@ -1228,6 +1234,7 @@
       if (sdActiveTab === "personal") {
         if (val("sdEdName") !== null) sdDraft.name = val("sdEdName").trim() || sdDraft.name;
         if (val("sdEdDeptNo") !== null) sdDraft.deptNo = val("sdEdDeptNo").trim();
+        if (val("sdEdRole") !== null) sdDraft.role = val("sdEdRole");
         if (val("sdEdPlacement") !== null) sdDraft.placement = val("sdEdPlacement");
         if (val("sdEdPhone") !== null) sdDraft.phone = val("sdEdPhone").trim();
         if (val("sdEdDob") !== null) sdDraft.dob = val("sdEdDob");
@@ -1391,6 +1398,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div class="sm:col-span-2"><label class="${lbl}">Nama Staf</label><input id="sdEdName" type="text" value="${escapeHtml(st.name)}" class="${inp}"></div>
               <div><label class="${lbl}">No. Jabatan</label><input id="sdEdDeptNo" type="text" value="${escapeHtml(st.deptNo || "")}" placeholder="Contoh: JAB-001" class="${inp} font-mono"></div>
+              <div>
+                <label class="${lbl}">Jawatan</label>
+                <select id="sdEdRole" class="${inp} font-semibold">
+                  ${ROLE_OPTIONS.map(r => `<option value="${r}" ${st.role === r ? "selected" : ""}>${r}</option>`).join("")}
+                </select>
+              </div>
               <div>
                 <label class="${lbl}">Penempatan</label>
                 <select id="sdEdPlacement" class="${inp} font-semibold">
@@ -1791,5 +1804,3 @@
     };
   </script>
 </body>
-</html>
-```
