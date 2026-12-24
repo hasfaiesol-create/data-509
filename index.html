@@ -374,13 +374,42 @@
           </div>
         </div>
 
+        <!-- Penapis Mengikut Bulan -->
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center gap-2">
+            <i data-lucide="filter" class="w-4 h-4 text-amber-600"></i>
+            <label for="leaveMonthFilterSelect" class="text-xs font-bold text-slate-700">Tapis Senarai Cuti:</label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="leaveStaffFilterSelect" onchange="setLeaveStaffFilter(this.value)" aria-label="Tapis mengikut nama staf" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 max-w-[190px] focus:outline-none focus:ring-2 focus:ring-amber-300">
+              <option value="all">Semua Staf</option>
+            </select>
+            <select id="leaveMonthFilterSelect" onchange="setLeaveMonthFilter(this.value)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-300">
+              <option value="all">Semua Bulan</option>
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Mac</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Jun</option>
+              <option value="07">Julai</option>
+              <option value="08">Ogos</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Disember</option>
+            </select>
+            <span id="leaveFilteredCountBadge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">0 Rekod</span>
+          </div>
+        </div>
+
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[650px]">
             <thead>
               <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
                 <th class="py-3 px-4">Nama Staf</th>
-                <th class="py-3 px-4">Jenis</th>
-                <th class="py-3 px-4">Tarikh</th>
+                <th class="py-3 px-4">Jenis Cuti</th>
+                <th class="py-3 px-4">Tarikh &amp; Jumlah Hari</th>
                 <th class="py-3 px-4">Dokumen</th>
                 <th class="py-3 px-4 text-right">Tindakan</th>
               </tr>
@@ -661,6 +690,10 @@
     let isAdminMode = false;
     let isStaffReorderMode = false;
     let editingStaffRowId = null;
+    let sdStaffId = null;
+    let sdActiveTab = "personal";
+    let sdIsEdit = false;
+    let sdDraft = null;
     let staffList = [];
     let leaveList = [];
     let driverDutyList = [];
@@ -671,17 +704,73 @@
     let driverCalDate = new Date();
     let driverWidgetRange = "today";
     let leaveWidgetRange = "today";
+    let leaveMonthFilter = String(new Date().getMonth() + 1).padStart(2, "0");
+    let leaveStaffFilter = "all";
     let birthdayWidgetMonth = String(new Date().getMonth() + 1).padStart(2, "0");
 
-    // Staff Detail Modal state
-    let sdStaffId = null;
-    let sdActiveTab = "personal";
-    let sdIsEdit = false;
-    let sdDraft = null;
-
     function escapeHtml(s) {
-      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
+
+    function setLeaveMonthFilter(monthVal) {
+      leaveMonthFilter = monthVal || String(new Date().getMonth() + 1).padStart(2, "0");
+      renderLeaveTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setLeaveStaffFilter(staffVal) {
+      leaveStaffFilter = staffVal || "all";
+      renderLeaveTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderLeaveTable() {
+      document.getElementById("leaveCountBadge").textContent = `${leaveList.length} Rekod`;
+      const sel = document.getElementById("leaveMonthFilterSelect");
+      if (sel && sel.value !== leaveMonthFilter) sel.value = leaveMonthFilter;
+
+      const staffSel = document.getElementById("leaveStaffFilterSelect");
+      if (staffSel) {
+        staffSel.innerHTML = `<option value="all">Semua Staf</option>` +
+          staffList.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join("");
+        staffSel.value = leaveStaffFilter;
+      }
+
+      const filteredLeaves = leaveList
+        .filter(l => {
+          if (leaveStaffFilter !== "all" && String(l.staffId) !== String(leaveStaffFilter)) return false;
+          if (leaveMonthFilter === "all") return true;
+          const startM = (l.startDate || "").slice(5, 7);
+          const endM = (l.endDate || "").slice(5, 7);
+          return startM === leaveMonthFilter || endM === leaveMonthFilter;
+        })
+        .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
+
+      const filteredBadge = document.getElementById("leaveFilteredCountBadge");
+      if (filteredBadge) filteredBadge.textContent = `${filteredLeaves.length} Rekod`;
+
+      document.getElementById("leaveTableBody").innerHTML = filteredLeaves.length
+        ? filteredLeaves.map(l => {
+            const st = staffList.find(s => s.id === l.staffId);
+            const days = countDaysInclusive(l.startDate, l.endDate);
+            const docHtml = l.attachment
+              ? `<a href="${l.attachment.dataUrl}" download="${escapeHtml(l.attachment.name)}" class="text-indigo-600 font-bold hover:underline">📎 Lihat</a>`
+              : `<label class="text-amber-700 font-bold cursor-pointer hover:underline">📎 Lampir<input type="file" accept="image/*,.pdf" onchange="attachDocToExistingLeave(${l.id}, event)" class="hidden"></label>`;
+            return `<tr class="hover:bg-slate-50">
+              <td class="py-3 px-4"><button type="button" onclick="openStaffLeaveDetail(${l.staffId})" class="font-bold text-indigo-700 hover:underline text-left">${escapeHtml(st?.name || "-")}</button></td>
+              <td class="py-3 px-4 text-xs font-semibold">${escapeHtml(l.type)}</td>
+              <td class="py-3 px-4 text-xs">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} <span class="font-bold text-amber-700">(${days} hari)</span></td>
+              <td class="py-3 px-4 text-xs">${docHtml}</td>
+              <td class="py-3 px-4 text-right"><button type="button" onclick="deleteLeaveRecord(${l.id})" class="text-rose-600 text-xs font-bold hover:underline">Padam</button></td>
+            </tr>`;
+          }).join("")
+        : `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs italic">Tiada rekod cuti bagi bulan yang dipilih.</td></tr>`;
+    }
+
     function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
     function getInitials(name) {
       const p = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -1038,7 +1127,6 @@
       document.getElementById("kpiOnLeave").textContent = onLeaveToday.length;
       document.getElementById("kpiOnDuty").textContent = Math.max(0, staffList.length - onLeaveToday.length);
 
-      // Update Driver Duty widget tab buttons
       const tabActive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-600 text-white transition";
       const tabInactive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
       const tToday = document.getElementById("drvTabToday");
@@ -1084,7 +1172,6 @@
           : emptyLabel;
       }
 
-      // Update Leave widget tab buttons
       const lTabActive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-white transition";
       const lTabInactive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
       const ltToday = document.getElementById("leaveTabToday");
@@ -1442,7 +1529,6 @@
               <div class="p-3 rounded-xl border border-slate-200"><p class="${lbl}">Alamat</p><p class="text-slate-800 mt-0.5">${escapeHtml(st.address || "-")}</p></div>
             </div>
 
-            <!-- Maklumat Pasangan -->
             <div class="p-3.5 rounded-xl border border-indigo-100 bg-indigo-50/40 space-y-2">
               <p class="text-[11px] font-bold text-indigo-800 uppercase flex items-center gap-1.5"><i data-lucide="heart" class="w-3.5 h-3.5"></i> Maklumat Pasangan (Isteri)</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1455,7 +1541,6 @@
               </div>
             </div>
 
-            <!-- Maklumat Anak -->
             <div class="p-3.5 rounded-xl border border-teal-100 bg-teal-50/40 space-y-2">
               <p class="text-[11px] font-bold text-teal-800 uppercase flex items-center gap-1.5"><i data-lucide="baby" class="w-3.5 h-3.5"></i> Maklumat Anak (${ch.length} Orang)</p>
               ${ch.length ? ch.map((c, idx) => {
@@ -1472,7 +1557,6 @@
               }).join("") : `<p class="text-slate-500 italic">Tiada rekod anak dimasukkan.</p>`}
             </div>
 
-            <!-- Waris Kecemasan -->
             <div class="p-3 rounded-xl border border-rose-100 bg-rose-50/40">
               <p class="text-[10px] font-bold text-rose-700 uppercase">Waris Kecemasan</p>
               <p class="font-semibold text-slate-900 mt-0.5">${escapeHtml(st.emergencyName || "-")} &bull; ${escapeHtml(st.emergencyPhone || "-")}</p>
@@ -1678,25 +1762,6 @@
         }
       };
       reader.readAsDataURL(file);
-    }
-    function renderLeaveTable() {
-      document.getElementById("leaveCountBadge").textContent = `${leaveList.length} Rekod`;
-      document.getElementById("leaveTableBody").innerHTML = leaveList.length
-        ? leaveList.map(l => {
-            const st = staffList.find(s => s.id === l.staffId);
-            const days = countDaysInclusive(l.startDate, l.endDate);
-            const docHtml = l.attachment
-              ? `<a href="${l.attachment.dataUrl}" download="${escapeHtml(l.attachment.name)}" class="text-indigo-600 font-bold hover:underline">📎 Lihat</a>`
-              : `<label class="text-amber-700 font-bold cursor-pointer hover:underline">📎 Lampir<input type="file" accept="image/*,.pdf" onchange="attachDocToExistingLeave(${l.id}, event)" class="hidden"></label>`;
-            return `<tr class="hover:bg-slate-50">
-              <td class="py-3 px-4"><button type="button" onclick="openStaffLeaveDetail(${l.staffId})" class="font-bold text-indigo-700 hover:underline text-left">${escapeHtml(st?.name || "-")}</button></td>
-              <td class="py-3 px-4 text-xs font-semibold">${escapeHtml(l.type)}</td>
-              <td class="py-3 px-4 text-xs">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} (${days} hari)</td>
-              <td class="py-3 px-4 text-xs">${docHtml}</td>
-              <td class="py-3 px-4 text-right"><button type="button" onclick="deleteLeaveRecord(${l.id})" class="text-rose-600 text-xs font-bold hover:underline">Padam</button></td>
-            </tr>`;
-          }).join("")
-        : `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs italic">Tiada rekod cuti dimasukkan lagi.</td></tr>`;
     }
     function openStaffLeaveDetail(staffId) {
       const st = staffList.find(s => s.id === staffId);
