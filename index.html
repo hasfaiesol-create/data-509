@@ -251,6 +251,13 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="staffSearchInput" type="text" oninput="renderStaffTable()" placeholder="Cari nama / no. jabatan..." class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-medium w-44 sm:w-56">
+            <select id="staffPlacementFilter" onchange="renderStaffTable()" aria-label="Tapis mengikut penempatan" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300">
+              <option value="all">Semua Penempatan</option>
+              <option value="Markas Rejimen">Markas Rejimen</option>
+              <option value="Batalion 1">Batalion 1</option>
+              <option value="Batalion 2">Batalion 2</option>
+              <option value="Batalion 3">Batalion 3</option>
+            </select>
             <button type="button" id="toggleStaffReorderBtn" onclick="toggleStaffReorderMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
               <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> Susun Bil
             </button>
@@ -465,11 +472,24 @@
           <div id="activityCalGrid" class="grid grid-cols-7 gap-px bg-slate-200 text-xs"></div>
         </div>
 
-        <!-- Add Activity Form -->
-        <div class="p-4 rounded-2xl bg-violet-50/40 border border-violet-200 space-y-3">
-          <p class="text-xs font-extrabold text-violet-900 uppercase tracking-wide flex items-center gap-1.5">
-            <i data-lucide="plus-circle" class="w-4 h-4 text-violet-600"></i> Tambah Aktiviti Baharu
-          </p>
+        <!-- Collapsible Add Activity Form Toggle -->
+        <div>
+          <button type="button" id="toggleActivityFormBtn" onclick="toggleActivityForm()" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Tambah Aktiviti Baharu</span>
+          </button>
+        </div>
+
+        <!-- Add Activity Form (Hidden by Default) -->
+        <div id="activityFormWrapper" class="hidden p-4 rounded-2xl bg-violet-50/40 border border-violet-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-extrabold text-violet-900 uppercase tracking-wide flex items-center gap-1.5">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-violet-600"></i> Borang Aktiviti Baharu
+            </p>
+            <button type="button" onclick="toggleActivityForm(false)" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1">
+              <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i> Tutup
+            </button>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div class="sm:col-span-2">
               <label class="text-[11px] font-bold text-slate-600 uppercase">Tajuk Aktiviti</label>
@@ -511,6 +531,32 @@
 
           <div class="flex justify-end pt-1">
             <button type="button" onclick="addActivityRecord()" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-sm transition">+ Simpan Aktiviti</button>
+          </div>
+        </div>
+
+        <!-- Penapis Aktiviti Mengikut Bulan -->
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center gap-2">
+            <i data-lucide="filter" class="w-4 h-4 text-violet-600"></i>
+            <label for="activityMonthFilterSelect" class="text-xs font-bold text-slate-700">Tapis Senarai Aktiviti:</label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="activityMonthFilterSelect" onchange="setActivityMonthFilter(this.value)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300">
+              <option value="all">Semua Bulan</option>
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Mac</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Jun</option>
+              <option value="07">Julai</option>
+              <option value="08">Ogos</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Disember</option>
+            </select>
+            <span id="activityFilteredCountBadge" class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">0 Rekod</span>
           </div>
         </div>
 
@@ -681,6 +727,48 @@
     </div>
   </div>
 
+  <!-- MODAL: Preview & Quick Add Driver Duty on Calendar Date -->
+  <div id="driverQuickDutyModal" class="fixed inset-0 z-[90] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="qdModalTitle" class="font-bold text-sm">Pemandu Bertugas</h3>
+          <p id="qdDateLabel" class="text-[11px] text-sky-300 font-semibold mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="document.getElementById('driverQuickDutyModal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <input id="qdDateInput" type="hidden">
+        <div id="qdExistingList" class="space-y-1.5"></div>
+        <div id="qdAdminAddSection" class="pt-3 border-t border-slate-100 space-y-2.5 hidden">
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 uppercase">Tambah Pemandu / Staf</label>
+            <select id="qdStaffSelect" class="w-full mt-1 px-3 py-2 bg-white border border-slate-300 rounded-xl font-semibold"></select>
+          </div>
+          <button type="button" onclick="saveQuickDriverDuty()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-sm transition">+ Tambah Duti</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Preview Activity Details on Calendar Date -->
+  <div id="activityDateDetailModal" class="fixed inset-0 z-[90] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between flex-shrink-0">
+        <div>
+          <h3 class="font-bold text-sm">Detail Aktiviti</h3>
+          <p id="addmDateLabel" class="text-[11px] text-violet-300 font-semibold mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="document.getElementById('activityDateDetailModal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="addmBody" class="p-5 overflow-y-auto space-y-3 text-xs flex-1"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-shrink-0">
+        <button type="button" onclick="document.getElementById('activityDateDetailModal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-semibold">Tutup</button>
+        <button type="button" id="addmAddBtn" onclick="openAddActivityFromDate()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">+ Tambah Aktiviti Tarikh Ini</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Edit Core Menu Title & Description -->
   <div id="editCoreMenuModal" class="fixed inset-0 z-[90] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
@@ -844,6 +932,7 @@
     let birthdayWidgetMonth = String(new Date().getMonth() + 1).padStart(2, "0");
     let leaveMonthFilter = String(new Date().getMonth() + 1).padStart(2, "0");
     let leaveStaffFilter = "all";
+    let activityMonthFilter = String(new Date().getMonth() + 1).padStart(2, "0");
     let driverCalDate = new Date();
     let activityCalDate = new Date();
     let isActivityCalVisible = true;
@@ -1138,7 +1227,6 @@
       if (!head || !body) return;
       head.innerHTML = `<th class="py-3 px-4">Nama Staf</th>` +
         hrmisColumns.map(c => `<th class="py-3 px-3 text-center">${escapeHtml(c.label)}</th>`).join("");
-      const cycle = ["Belum", "Dalam Proses", "Selesai"];
       const clsMap = {
         "Selesai": "bg-emerald-50 text-emerald-700 border-emerald-200",
         "Dalam Proses": "bg-amber-50 text-amber-700 border-amber-200",
@@ -1230,6 +1318,62 @@
       saveData(true);
       renderDriverModule();
       renderHubWidgets();
+      const qdModal = document.getElementById("driverQuickDutyModal");
+      if (qdModal && !qdModal.classList.contains("hidden")) {
+        renderQuickDutyExistingList(document.getElementById("qdDateInput").value);
+      }
+    }
+    function openQuickDriverDutyModal(iso) {
+      const dateInput = document.getElementById("dutyDateInput");
+      if (dateInput) dateInput.value = iso;
+      document.getElementById("qdDateInput").value = iso;
+      document.getElementById("qdDateLabel").textContent = `${dayNameMY(iso)}, ${formatDateMY(iso)}`;
+      const titleEl = document.getElementById("qdModalTitle");
+      if (titleEl) titleEl.textContent = isAdminMode ? "Urus & Tambah Duti Pemandu" : "Pemandu Bertugas";
+      const adminSec = document.getElementById("qdAdminAddSection");
+      if (adminSec) adminSec.classList.toggle("hidden", !isAdminMode);
+      const qdSel = document.getElementById("qdStaffSelect");
+      if (qdSel) {
+        qdSel.innerHTML = staffList.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join("");
+      }
+      renderQuickDutyExistingList(iso);
+      document.getElementById("driverQuickDutyModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+    function renderQuickDutyExistingList(iso) {
+      const box = document.getElementById("qdExistingList");
+      if (!box) return;
+      const items = driverDutyList.filter(d => d.date === iso);
+      box.innerHTML = items.length
+        ? `<p class="text-[10px] font-bold text-slate-500 uppercase">Bertugas pada tarikh ini (${items.length}):</p>` +
+          items.map(d => {
+            const st = staffList.find(s => s.id === d.staffId);
+            const waUrl = st?.phone ? buildWaUrl(st.phone, `Assalamualaikum ${st.name}, makluman tugas pemandu pada ${formatDateMY(iso)}.`) : "";
+            return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-sky-50 border border-sky-100">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 text-xs">${escapeHtml(st?.name || "-")}</p>
+                ${st?.role ? `<p class="text-[10px] text-sky-700 font-semibold">${escapeHtml(st.role)}</p>` : ""}
+                ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition">
+                  <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.79 14.01c-.24.68-1.42 1.31-1.96 1.38-.5.07-1.13.1-1.83-.12-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.97-4.4-.15-.2-1.19-1.58-1.19-3.01 0-1.43.75-2.14 1.02-2.43.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.58.82 2 .89 2.14.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/></svg>
+                  <span>WhatsApp</span>
+                </a>` : ""}
+              </div>
+              ${isAdminMode ? `<button type="button" onclick="deleteDriverDuty(${d.id})" class="text-[11px] font-bold text-rose-600 hover:underline flex-shrink-0">Padam</button>` : ""}
+            </div>`;
+          }).join("")
+        : `<p class="text-xs text-slate-400 italic text-center py-3">Tiada pemandu bertugas pada tarikh ini.</p>`;
+    }
+    function saveQuickDriverDuty() {
+      if (!isAdminMode) return handleAdminToggle();
+      const staffId = Number(document.getElementById("qdStaffSelect")?.value);
+      const date = document.getElementById("qdDateInput")?.value;
+      if (!staffId || !date) return;
+      driverDutyList.push({ id: Date.now(), staffId, date });
+      saveData(true);
+      renderDriverModule();
+      renderHubWidgets();
+      renderQuickDutyExistingList(date);
+      showToast("Berjaya", `Duti ditambah untuk ${formatDateMY(date)}.`);
     }
     function renderDriverModule() {
       const lbl = document.getElementById("driverCalMonthLabel");
@@ -1241,18 +1385,20 @@
       if (grid) {
         const firstDay = new Date(yr, mo, 1).getDay();
         const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+        const todayIso = new Date().toISOString().slice(0, 10);
         let html = "";
-        for (let i = 0; i < firstDay; i++) html += `<div class="bg-slate-50 min-h-[54px] p-1"></div>`;
+        for (let i = 0; i < firstDay; i++) html += `<div class="bg-slate-50 min-h-[68px] sm:min-h-[76px] p-1"></div>`;
         for (let d = 1; d <= daysInMonth; d++) {
           const iso = `${yr}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
           const items = driverDutyList.filter(x => x.date === iso);
-          html += `<div class="bg-white min-h-[54px] p-1">
-            <div class="text-[10px] font-bold text-slate-500">${d}</div>
+          const isToday = iso === todayIso;
+          html += `<button type="button" onclick="openQuickDriverDutyModal('${iso}')" class="${isToday ? "bg-orange-50 ring-2 ring-inset ring-orange-500" : "bg-white hover:bg-sky-50/70 active:bg-sky-100"} min-h-[68px] sm:min-h-[76px] p-1.5 text-left align-top transition focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-400">
+            <div class="inline-flex items-center justify-center ${isToday ? "w-5 h-5 rounded-full bg-orange-500 text-white font-extrabold" : "text-slate-600 font-bold"} text-[11px]">${d}</div>
             ${items.map(x => {
               const st = staffList.find(s => s.id === x.staffId);
-              return `<div class="mt-0.5 px-1 py-0.5 rounded bg-sky-100 text-sky-800 text-[9px] font-bold truncate">${escapeHtml(st ? st.name.split(" ")[0] : "-")}</div>`;
+              return `<div class="mt-0.5 px-1 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold truncate">${escapeHtml(st ? st.name.split(" ")[0] : "-")}</div>`;
             }).join("")}
-          </div>`;
+          </button>`;
         }
         grid.innerHTML = html;
       }
@@ -1262,7 +1408,7 @@
         listBox.innerHTML = sorted.length ? sorted.map(d => {
           const st = staffList.find(s => s.id === d.staffId);
           return `<div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50">
-            <div><p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p><p class="text-xs text-sky-700 font-semibold">${formatDateMY(d.date)}</p></div>
+            <div><p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p><p class="text-xs text-sky-700 font-semibold">${dayNameMY(d.date)}, ${formatDateMY(d.date)}</p></div>
             <button type="button" onclick="deleteDriverDuty(${d.id})" class="text-xs font-bold text-rose-600 hover:underline">Padam</button>
           </div>`;
         }).join("") : `<p class="text-xs text-slate-400 italic text-center py-4">Tiada rekod duti pemandu.</p>`;
@@ -1270,6 +1416,69 @@
     }
 
     // ---- Activity & Attendance Module ----
+    let isActivityFormOpen = false;
+    let selectedActivityDateIso = "";
+
+    function toggleActivityForm(forceState) {
+      isActivityFormOpen = typeof forceState === "boolean" ? forceState : !isActivityFormOpen;
+      const wrap = document.getElementById("activityFormWrapper");
+      const btn = document.getElementById("toggleActivityFormBtn");
+      if (wrap) wrap.classList.toggle("hidden", !isActivityFormOpen);
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${isActivityFormOpen ? "minus-circle" : "plus-circle"}" class="w-4 h-4"></i> <span>${isActivityFormOpen ? "Tutup Borang Aktiviti" : "Tambah Aktiviti Baharu"}</span>`;
+        btn.className = isActivityFormOpen
+          ? "w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition"
+          : "w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-bold shadow-sm transition";
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openActivityDateDetailModal(iso) {
+      selectedActivityDateIso = iso;
+      const lbl = document.getElementById("addmDateLabel");
+      const body = document.getElementById("addmBody");
+      if (lbl) lbl.textContent = `${dayNameMY(iso)}, ${formatDateMY(iso)}`;
+      const items = activityList.filter(a => a.date === iso);
+      if (body) {
+        body.innerHTML = items.length ? items.map(a => {
+          const allNames = [...(a.attendees || []), ...(a.customAttendees || [])];
+          return `<div class="p-3.5 rounded-2xl bg-violet-50/50 border border-violet-200 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-extrabold text-sm text-slate-900">${escapeHtml(a.title)}</h4>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-600 mt-1">
+                  ${a.time ? `<span class="font-semibold text-violet-700">${escapeHtml(a.time)}</span>` : ""}
+                  ${a.organizer ? `<span>&bull; Anjuran: <strong>${escapeHtml(a.organizer)}</strong></span>` : ""}
+                </div>
+                ${a.details ? `<p class="text-xs text-slate-600 mt-1">${escapeHtml(a.details)}</p>` : ""}
+              </div>
+              ${isAdminMode ? `<button type="button" onclick="deleteActivityRecord(${a.id}); openActivityDateDetailModal('${iso}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex-shrink-0"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
+            </div>
+            <div class="pt-2 border-t border-violet-200/60">
+              <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Kehadiran (${allNames.length} Orang)</p>
+              <div class="flex flex-wrap gap-1">
+                ${allNames.length
+                  ? allNames.map(n => `<span class="px-2 py-0.5 rounded-full bg-white border border-violet-200 text-slate-700 text-[10px] font-semibold">${escapeHtml(n)}</span>`).join("")
+                  : `<span class="text-[11px] text-slate-400 italic">Tiada kehadiran ditanda.</span>`}
+              </div>
+            </div>
+          </div>`;
+        }).join("") : `<p class="text-xs text-slate-400 italic text-center py-6">Tiada aktiviti direkodkan pada tarikh ini.</p>`;
+      }
+      const addBtn = document.getElementById("addmAddBtn");
+      if (addBtn) addBtn.classList.toggle("hidden", !isAdminMode);
+      document.getElementById("activityDateDetailModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openAddActivityFromDate() {
+      document.getElementById("activityDateDetailModal").classList.add("hidden");
+      const dateInp = document.getElementById("actDateInput");
+      if (dateInp && selectedActivityDateIso) dateInp.value = selectedActivityDateIso;
+      toggleActivityForm(true);
+      document.getElementById("activityFormWrapper")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function toggleActivityCalendar() {
       isActivityCalVisible = !isActivityCalVisible;
       const wrap = document.getElementById("activityCalWrapper");
@@ -1307,12 +1516,12 @@
         const iso = `${yr}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const items = activityList.filter(a => a.date === iso);
         const isToday = iso === todayIso;
-        html += `<div class="bg-white min-h-[58px] p-1 ${isToday ? "ring-2 ring-inset ring-violet-500" : ""}">
+        html += `<button type="button" onclick="openActivityDateDetailModal('${iso}')" class="bg-white hover:bg-violet-50/70 active:bg-violet-100 min-h-[62px] sm:min-h-[70px] p-1 text-left align-top transition focus:outline-none focus:ring-2 focus:ring-inset focus:ring-violet-400 ${isToday ? "ring-2 ring-inset ring-violet-500" : ""}">
           <div class="text-[10px] font-bold ${isToday ? "text-violet-700" : "text-slate-500"}">${d}</div>
           <div class="space-y-0.5 mt-0.5">
             ${items.map(a => `<div title="${escapeHtml(a.title)}" class="px-1 py-0.5 rounded bg-violet-100 text-violet-800 text-[9px] font-bold truncate">${escapeHtml(a.title)}</div>`).join("")}
           </div>
-        </div>`;
+        </button>`;
       }
       grid.innerHTML = html;
     }
@@ -1381,6 +1590,7 @@
       document.querySelectorAll(".act-staff-cb").forEach(cb => cb.checked = false);
       actTempCustomNames = [];
       renderActivityCustomChips();
+      toggleActivityForm(false);
 
       saveData(true);
       renderActivityModule();
@@ -1397,16 +1607,41 @@
       showToast("Dipadam", "Rekod aktiviti telah dipadam.");
     }
 
+    function toggleActivityAttendance(id) {
+      const list = document.getElementById(`actAttList_${id}`);
+      const btn = document.getElementById(`actAttBtn_${id}`);
+      if (!list || !btn) return;
+      const isHidden = list.classList.toggle("hidden");
+      btn.innerHTML = `<i data-lucide="${isHidden ? "chevron-down" : "chevron-up"}" class="w-4 h-4"></i>`;
+      btn.title = isHidden ? "Papar senarai kehadiran" : "Sembunyi senarai kehadiran";
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setActivityMonthFilter(m) {
+      activityMonthFilter = m;
+      renderActivityModule();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function renderActivityModule() {
       const badge = document.getElementById("activityCountBadge");
       if (badge) badge.textContent = `${activityList.length} Aktiviti`;
       renderActivityStaffChecklist();
       renderActivityCalendar();
 
+      const mSel = document.getElementById("activityMonthFilterSelect");
+      if (mSel && mSel.value !== activityMonthFilter) mSel.value = activityMonthFilter;
+
       const box = document.getElementById("activityListContainer");
       if (!box) return;
-      const sorted = [...activityList].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-      box.innerHTML = sorted.length ? sorted.map(a => {
+      const filtered = activityList.filter(a => {
+        return activityMonthFilter === "all" || (a.date && a.date.slice(5, 7) === activityMonthFilter);
+      }).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      const fBadge = document.getElementById("activityFilteredCountBadge");
+      if (fBadge) fBadge.textContent = `${filtered.length} Rekod`;
+
+      box.innerHTML = filtered.length ? filtered.map(a => {
         const allNames = [...(a.attendees || []), ...(a.customAttendees || [])];
         return `<div class="p-4 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-2.5">
           <div class="flex items-start justify-between gap-2">
@@ -1422,15 +1657,20 @@
             ${isAdminMode ? `<button type="button" onclick="deleteActivityRecord(${a.id})" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex-shrink-0"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
           </div>
           <div class="pt-2 border-t border-slate-100">
-            <p class="text-[10px] font-bold text-slate-500 uppercase mb-1.5">Kehadiran (${allNames.length} Orang)</p>
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[10px] font-bold text-slate-500 uppercase">Kehadiran (${allNames.length} Orang)</p>
+              <button type="button" id="actAttBtn_${a.id}" onclick="toggleActivityAttendance(${a.id})" title="Papar senarai kehadiran" class="p-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 transition">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div id="actAttList_${a.id}" class="hidden flex flex-wrap gap-1.5 mt-2">
               ${allNames.length
                 ? allNames.map(n => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(n)}</span>`).join("")
                 : `<span class="text-xs text-slate-400 italic">Tiada kehadiran ditanda.</span>`}
             </div>
           </div>
         </div>`;
-      }).join("") : `<div class="p-6 text-center text-xs text-slate-400 italic border border-dashed border-slate-200 rounded-2xl">Tiada rekod aktiviti lagi. Tambah aktiviti baharu di atas.</div>`;
+      }).join("") : `<div class="p-6 text-center text-xs text-slate-400 italic border border-dashed border-slate-200 rounded-2xl">Tiada rekod aktiviti bagi bulan yang dipilih.</div>`;
     }
 
     function handleAdminToggle() {
@@ -2312,12 +2552,15 @@
 
     function renderStaffTable() {
       const q = (document.getElementById("staffSearchInput")?.value || "").trim().toLowerCase();
-      const filtered = staffList.filter(s =>
-        !q ||
-        (s.name || "").toLowerCase().includes(q) ||
-        (s.deptNo || "").toLowerCase().includes(q) ||
-        (s.role || "").toLowerCase().includes(q)
-      );
+      const plFilter = document.getElementById("staffPlacementFilter")?.value || "all";
+      const filtered = staffList.filter(s => {
+        const matchQuery = !q ||
+          (s.name || "").toLowerCase().includes(q) ||
+          (s.deptNo || "").toLowerCase().includes(q) ||
+          (s.role || "").toLowerCase().includes(q);
+        const matchPlacement = plFilter === "all" || (s.placement || "Markas Rejimen") === plFilter;
+        return matchQuery && matchPlacement;
+      });
       const badge = document.getElementById("staffCountBadge");
       if (badge) badge.textContent = filtered.length;
 
