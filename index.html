@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -160,34 +159,45 @@
       </div>
 
       <div id="widgetLeaveToday" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div>
-            <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="calendar-off" class="w-4 h-4 text-amber-500"></i> Staf Bercuti Hari Ini</h3>
-            <p class="text-xs text-slate-500">Rekod cuti / MC semasa</p>
+            <h3 id="titleLeaveWidget" class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="calendar-off" class="w-4 h-4 text-amber-500"></i> Maklumat Cuti Hari Ini</h3>
+            <p id="subLeaveWidget" class="text-xs text-slate-500">Rekod cuti / MC semasa</p>
           </div>
           <span id="badgeLeaveToday" class="w-7 h-7 rounded-full bg-amber-50 text-amber-700 text-xs font-extrabold flex items-center justify-center">0</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-2.5">
+          <button type="button" id="leaveTabToday" onclick="setLeaveWidgetRange('today')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-white transition">Hari Ini</button>
+          <button type="button" id="leaveTabThisWeek" onclick="setLeaveWidgetRange('thisWeek')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Minggu Ini</button>
+          <button type="button" id="leaveTabNextWeek" onclick="setLeaveWidgetRange('nextWeek')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Minggu Depan</button>
         </div>
         <div id="listLeaveToday" class="text-xs text-slate-500 italic">Semua staf bertugas hari ini.</div>
       </div>
 
-      <div id="widgetLeaveNextWeek" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <div>
-            <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="calendar-range" class="w-4 h-4 text-orange-500"></i> Staf Bercuti Minggu Depan</h3>
-            <p id="labelNextWeekRange" class="text-xs text-slate-500">-</p>
-          </div>
-          <span id="badgeLeaveNextWeek" class="w-7 h-7 rounded-full bg-orange-50 text-orange-700 text-xs font-extrabold flex items-center justify-center">0</span>
-        </div>
-        <div id="listLeaveNextWeek" class="text-xs text-slate-500 italic">Tiada staf bercuti minggu hadapan.</div>
-      </div>
-
       <div id="widgetBirthday" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div>
-            <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="cake" class="w-4 h-4 text-rose-500"></i> Hari Jadi Bulan Ini</h3>
-            <p class="text-xs text-slate-500">Senarai staf yang menyambut hari lahir</p>
+            <h3 id="titleBirthdayWidget" class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="cake" class="w-4 h-4 text-rose-500"></i> Hari Lahir</h3>
+            <p id="subBirthdayWidget" class="text-xs text-slate-500">Senarai staf yang menyambut hari lahir</p>
           </div>
-          <span id="badgeBirthday" class="w-7 h-7 rounded-full bg-rose-50 text-rose-700 text-xs font-extrabold flex items-center justify-center">0</span>
+          <div class="flex items-center gap-2">
+            <select id="birthdayMonthSelect" onchange="setBirthdayWidgetMonth(this.value)" aria-label="Pilih bulan hari lahir" class="px-2.5 py-1 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rose-300">
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Mac</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Jun</option>
+              <option value="07">Julai</option>
+              <option value="08">Ogos</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Disember</option>
+              <option value="all">Semua Bulan</option>
+            </select>
+            <span id="badgeBirthday" class="w-7 h-7 rounded-full bg-rose-50 text-rose-700 text-xs font-extrabold flex items-center justify-center">0</span>
+          </div>
         </div>
         <div id="listBirthday" class="space-y-1.5 text-xs"></div>
       </div>
@@ -640,11 +650,13 @@
     let leaveList = [];
     let driverDutyList = [];
     let hrmisColumns = DEFAULT_HRMIS_COLUMNS.map(c => ({ ...c }));
-    let staffColumns = { role: true, phone: true, dob: false, annualLeaveEntitlement: false };
     let customStaffColumns = [];
-    let menuVisibility = { widgetDriverDutyToday: true, widgetLeaveToday: true, widgetLeaveNextWeek: true, widgetBirthday: true };
+    let staffColumns = { role: true, phone: true, dob: false, annualLeaveEntitlement: false };
+    let menuVisibility = { widgetDriverDutyToday: true, widgetLeaveToday: true, widgetBirthday: true };
     let driverCalDate = new Date();
     let driverWidgetRange = "today";
+    let leaveWidgetRange = "today";
+    let birthdayWidgetMonth = String(new Date().getMonth() + 1).padStart(2, "0");
 
     // Staff Detail Modal state
     let sdStaffId = null;
@@ -858,6 +870,18 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function setLeaveWidgetRange(range) {
+      leaveWidgetRange = range;
+      renderHubWidgets();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setBirthdayWidgetMonth(monthVal) {
+      birthdayWidgetMonth = monthVal || String(new Date().getMonth() + 1).padStart(2, "0");
+      renderHubWidgets();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function renderHubWidgets() {
       const todayIso = new Date().toISOString().slice(0, 10);
       const now = new Date();
@@ -907,23 +931,60 @@
       const subEl = document.getElementById("subDriverDutyWidget");
       if (subEl) subEl.textContent = subLabel;
 
-      document.getElementById("badgeDriverDutyToday").textContent = filteredDuties.length;
-      document.getElementById("listDriverDutyToday").innerHTML = filteredDuties.length
-        ? filteredDuties.map(d => {
-            const st = staffList.find(s => s.id === d.staffId);
-            return `<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2 mt-1.5 not-italic">
-              <div>
-                <p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p>
-                <p class="text-[11px] text-sky-700 font-semibold mt-0.5">${dayNameMY(d.date)}, ${formatDateMY(d.date)}</p>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-white border border-sky-200 text-sky-800 font-bold text-[10px]">Bertugas</span>
-            </div>`;
-          }).join("")
-        : emptyLabel;
+      const drvBadgeEl = document.getElementById("badgeDriverDutyToday");
+      if (drvBadgeEl) drvBadgeEl.textContent = filteredDuties.length;
+      const drvListEl = document.getElementById("listDriverDutyToday");
+      if (drvListEl) {
+        drvListEl.innerHTML = filteredDuties.length
+          ? filteredDuties.map(d => {
+              const st = staffList.find(s => s.id === d.staffId);
+              return `<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2 mt-1.5 not-italic">
+                <div>
+                  <p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p>
+                  <p class="text-[11px] text-sky-700 font-semibold">${dayNameMY(d.date)}, ${formatDateMY(d.date)}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-sky-200 text-sky-800 font-bold text-[10px]">Bertugas</span>
+              </div>`;
+            }).join("")
+          : emptyLabel;
+      }
 
-      document.getElementById("badgeLeaveToday").textContent = onLeaveToday.length;
-      document.getElementById("listLeaveToday").innerHTML = onLeaveToday.length
-        ? onLeaveToday.map(l => {
+      // Update Leave widget tab buttons
+      const lTabActive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-white transition";
+      const lTabInactive = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+      const ltToday = document.getElementById("leaveTabToday");
+      const ltThis = document.getElementById("leaveTabThisWeek");
+      const ltNext = document.getElementById("leaveTabNextWeek");
+      if (ltToday) ltToday.className = leaveWidgetRange === "today" ? lTabActive : lTabInactive;
+      if (ltThis) ltThis.className = leaveWidgetRange === "thisWeek" ? lTabActive : lTabInactive;
+      if (ltNext) ltNext.className = leaveWidgetRange === "nextWeek" ? lTabActive : lTabInactive;
+
+      let filteredLeaves = [];
+      let leaveTitle = "Maklumat Cuti Hari Ini";
+      let leaveSub = "Rekod cuti / MC semasa";
+      let leaveEmpty = "Semua staf bertugas hari ini.";
+      if (leaveWidgetRange === "thisWeek") {
+        filteredLeaves = leaveList.filter(l => l.startDate <= thisSunIso && l.endDate >= thisMonIso).sort((a, b) => a.startDate.localeCompare(b.startDate));
+        leaveTitle = "Maklumat Cuti Minggu Ini";
+        leaveSub = `Minggu ini (${formatDateMY(thisMonIso)} – ${formatDateMY(thisSunIso)})`;
+        leaveEmpty = "Tiada staf bercuti minggu ini.";
+      } else if (leaveWidgetRange === "nextWeek") {
+        filteredLeaves = leaveList.filter(l => l.startDate <= sunIso && l.endDate >= monIso).sort((a, b) => a.startDate.localeCompare(b.startDate));
+        leaveTitle = "Maklumat Cuti Minggu Depan";
+        leaveSub = `Minggu depan (${formatDateMY(monIso)} – ${formatDateMY(sunIso)})`;
+        leaveEmpty = "Tiada staf bercuti minggu hadapan.";
+      } else {
+        filteredLeaves = onLeaveToday;
+      }
+
+      const lTitleEl = document.getElementById("titleLeaveWidget");
+      if (lTitleEl) lTitleEl.innerHTML = `<i data-lucide="calendar-off" class="w-4 h-4 text-amber-500"></i> ${leaveTitle}`;
+      const lSubEl = document.getElementById("subLeaveWidget");
+      if (lSubEl) lSubEl.textContent = leaveSub;
+
+      document.getElementById("badgeLeaveToday").textContent = filteredLeaves.length;
+      document.getElementById("listLeaveToday").innerHTML = filteredLeaves.length
+        ? filteredLeaves.map(l => {
             const st = staffList.find(s => s.id === l.staffId);
             const days = countDaysInclusive(l.startDate, l.endDate);
             const dayLabel = l.startDate === l.endDate ? dayNameMY(l.startDate) : `${dayNameMY(l.startDate)} – ${dayNameMY(l.endDate)}`;
@@ -936,46 +997,49 @@
               <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-800 font-bold text-[10px]">${escapeHtml(l.type)}</span>
             </div>`;
           }).join("")
-        : "Semua staf bertugas hari ini.";
-
-      document.getElementById("labelNextWeekRange").textContent = `${formatDateMY(monIso)} – ${formatDateMY(sunIso)}`;
-      const nextWeekLeaves = leaveList.filter(l => l.startDate <= sunIso && l.endDate >= monIso);
-      document.getElementById("badgeLeaveNextWeek").textContent = nextWeekLeaves.length;
-      document.getElementById("listLeaveNextWeek").innerHTML = nextWeekLeaves.length
-        ? nextWeekLeaves.map(l => {
-            const st = staffList.find(s => s.id === l.staffId);
-            const days = countDaysInclusive(l.startDate, l.endDate);
-            const dayLabel = l.startDate === l.endDate ? dayNameMY(l.startDate) : `${dayNameMY(l.startDate)} – ${dayNameMY(l.endDate)}`;
-            return `<div class="p-2.5 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-between gap-2 mt-1.5 not-italic">
-              <div>
-                <p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p>
-                <p class="text-[11px] text-orange-800">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} &bull; <strong>${dayLabel} (${days} hari)</strong></p>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-white border border-orange-200 text-orange-800 font-bold text-[10px]">${escapeHtml(l.type)}</span>
-            </div>`;
-          }).join("")
-        : "Tiada staf bercuti minggu hadapan.";
+        : leaveEmpty;
 
       const curMonth = String(now.getMonth() + 1).padStart(2, "0");
-      const bdays = staffList.filter(s => (s.dob || "").slice(5, 7) === curMonth);
+      const monthNamesMY = {
+        "01": "Januari", "02": "Februari", "03": "Mac", "04": "April",
+        "05": "Mei", "06": "Jun", "07": "Julai", "08": "Ogos",
+        "09": "September", "10": "Oktober", "11": "November", "12": "Disember"
+      };
+      const selectedBMonth = birthdayWidgetMonth || curMonth;
+      const bSel = document.getElementById("birthdayMonthSelect");
+      if (bSel && bSel.value !== selectedBMonth) bSel.value = selectedBMonth;
+
+      const bdays = staffList
+        .filter(s => {
+          const m = (s.dob || "").slice(5, 7);
+          return selectedBMonth === "all" ? Boolean(m) : m === selectedBMonth;
+        })
+        .sort((a, b) => (a.dob || "").slice(5).localeCompare((b.dob || "").slice(5)));
+
+      const bSub = document.getElementById("subBirthdayWidget");
+      if (bSub) {
+        bSub.textContent = selectedBMonth === "all"
+          ? "Senarai hari lahir staf sepanjang tahun"
+          : `Senarai staf yang menyambut hari lahir (${monthNamesMY[selectedBMonth] || "Bulan Ini"})`;
+      }
+
       document.getElementById("badgeBirthday").textContent = bdays.length;
       document.getElementById("listBirthday").innerHTML = bdays.length
         ? bdays.map(s => `<div class="flex items-center justify-between p-2 rounded-xl bg-rose-50/60 border border-rose-100">
             <span class="font-bold text-slate-900">${escapeHtml(s.name)}</span>
             <span class="text-rose-700 font-semibold">${formatDateMY(s.dob)}</span>
           </div>`).join("")
-        : `<p class="text-slate-400 italic">Tiada hari jadi bulan ini.</p>`;
-      ["widgetDriverDutyToday","widgetLeaveToday","widgetLeaveNextWeek","widgetBirthday"].forEach(id => {
+        : `<p class="text-slate-400 italic">Tiada hari lahir pada bulan yang dipilih.</p>`;
+      ["widgetDriverDutyToday","widgetLeaveToday","widgetBirthday"].forEach(id => {
         document.getElementById(id)?.classList.toggle("hidden", menuVisibility[id] === false);
       });
     }
 
     function openMenuSettings() {
       const items = [
-        { key: "widgetDriverDutyToday", label: "Duti Pemandu Hari Ini" },
-        { key: "widgetLeaveToday", label: "Staf Bercuti Hari Ini" },
-        { key: "widgetLeaveNextWeek", label: "Staf Bercuti Minggu Depan" },
-        { key: "widgetBirthday", label: "Hari Jadi Bulan Ini" }
+        { key: "widgetDriverDutyToday", label: "Duti Pemandu" },
+        { key: "widgetLeaveToday", label: "Maklumat Cuti Hari Ini" },
+        { key: "widgetBirthday", label: "Hari Lahir" }
       ];
       document.getElementById("menuSettingsList").innerHTML = items.map(i => `
         <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
