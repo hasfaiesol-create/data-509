@@ -660,6 +660,7 @@
 
     let isAdminMode = false;
     let isStaffReorderMode = false;
+    let editingStaffRowId = null;
     let staffList = [];
     let leaveList = [];
     let driverDutyList = [];
@@ -735,71 +736,84 @@
 
     function saveData(autoPush = false) {
       const payload = {
-        activeYear: "2026",
-        years: { "2026": { staffList, leaveList, driverDutyList, hrmisColumns, staffColumns, customStaffColumns, menuVisibility } }
+        years: {
+          "2026": {
+            staffList,
+            leaveList,
+            driverDutyList,
+            hrmisColumns,
+            customStaffColumns,
+            staffColumns,
+            menuVisibility
+          }
+        },
+        updatedAt: new Date().toISOString()
       };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch {}
-      if (autoPush && isAdminMode) pushToFirebase(false);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        console.warn("Gagal simpan ke localStorage:", e);
+      }
+      if (autoPush) pushToFirebase(false);
     }
 
-    async function pushToFirebase(notify = true) {
-      try {
-        const payload = { activeYear: "2026", years: { "2026": { staffList, leaveList, driverDutyList, hrmisColumns, staffColumns, customStaffColumns, menuVisibility } } };
-        const res = await fetch(FIREBASE_URL, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-        if (res.ok && notify) showToast("Firebase", "Data berjaya dihantar ke Firebase.");
-      } catch {
-        if (notify) showToast("Ralat", "Gagal menghantar data ke Firebase.");
-      }
+    function pushToFirebase(showFeedback = true) {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      fetch(FIREBASE_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: raw
+      })
+        .then(r => {
+          if (showFeedback) showToast(r.ok ? "Berjaya" : "Ralat", r.ok ? "Data telah dihantar ke Firebase." : "Gagal hantar ke Firebase.");
+        })
+        .catch(() => {
+          if (showFeedback) showToast("Ralat", "Tidak dapat menyambung ke Firebase.");
+        });
     }
 
-    async function pullFromFirebase() {
-      try {
-        const res = await fetch(FIREBASE_URL);
-        const data = await res.json();
-        const b = data?.years?.["2026"];
-        if (b) {
-          if (Array.isArray(b.staffList) && b.staffList.length) staffList = b.staffList;
-          if (Array.isArray(b.leaveList)) leaveList = b.leaveList;
-          if (Array.isArray(b.driverDutyList)) driverDutyList = b.driverDutyList;
-          if (Array.isArray(b.hrmisColumns) && b.hrmisColumns.length) hrmisColumns = b.hrmisColumns;
-          if (Array.isArray(b.customStaffColumns)) customStaffColumns = b.customStaffColumns;
-          if (b.staffColumns) staffColumns = { ...staffColumns, ...b.staffColumns };
-          saveData(false);
-          renderAll();
-          showToast("Firebase", "Data terkini berjaya ditarik.");
-        } else {
-          showToast("Info", "Tiada data di Firebase.");
-        }
-      } catch {
-        showToast("Ralat", "Gagal menarik data dari Firebase.");
-      }
+    function pullFromFirebase() {
+      fetch(FIREBASE_URL)
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.years && data.years["2026"]) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            loadData();
+            renderAll();
+            showToast("Berjaya", "Data terkini ditarik dari Firebase.");
+          } else {
+            showToast("Info", "Tiada data dijumpai di Firebase.");
+          }
+        })
+        .catch(() => showToast("Ralat", "Gagal tarik data dari Firebase."));
     }
 
     function exportJsonBackup() {
-      const blob = new Blob([JSON.stringify({ staffList, leaveList, driverDutyList, hrmisColumns, staffColumns, customStaffColumns, menuVisibility }, null, 2)], { type: "application/json" });
+      const raw = localStorage.getItem(STORAGE_KEY) || JSON.stringify({ years: { "2026": { staffList, leaveList, driverDutyList, hrmisColumns, customStaffColumns, staffColumns, menuVisibility } } });
+      const blob = new Blob([raw], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "portal-509-backup.json";
+      a.href = url;
+      a.download = `portal509-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      showToast("Dieksport", "Fail JSON sandaran telah dimuat turun.");
+      URL.revokeObjectURL(url);
+      showToast("Berjaya", "Fail sandaran JSON telah dimuat turun.");
     }
 
-    function importJsonBackup(e) {
-      const file = e.target.files?.[0];
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const d = JSON.parse(reader.result);
-          if (Array.isArray(d.staffList)) staffList = d.staffList;
-          if (Array.isArray(d.leaveList)) leaveList = d.leaveList;
-          if (Array.isArray(d.driverDutyList)) driverDutyList = d.driverDutyList;
-          if (Array.isArray(d.hrmisColumns) && d.hrmisColumns.length) hrmisColumns = d.hrmisColumns;
-          saveData(true);
+          const parsed = JSON.parse(reader.result);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          loadData();
           renderAll();
-          showToast("Diimport", "Data JSON berjaya dipulihkan.");
+          showToast("Berjaya", "Data berjaya diimport daripada JSON.");
         } catch {
-          showToast("Ralat", "Fail JSON tidak sah.");
+          showToast("Ralat", "Format fail JSON tidak sah.");
         }
       };
       reader.readAsText(file);
@@ -808,34 +822,141 @@
     function handleAdminToggle() {
       if (isAdminMode) {
         isAdminMode = false;
-        updateAdminBtn();
-        showToast("Mod Admin", "Mod Admin telah dikunci.");
+        isStaffReorderMode = false;
+        editingStaffRowId = null;
+        const btn = document.getElementById("adminToggleBtn");
+        if (btn) {
+          btn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold transition";
+          btn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Mod Admin</span>`;
+        }
+        renderAll();
+        showToast("Mod Admin Ditutup", "Kembali ke mod lihat sahaja.");
       } else {
         document.getElementById("adminPinInput").value = "";
         document.getElementById("adminPinModal").classList.remove("hidden");
+        setTimeout(() => document.getElementById("adminPinInput")?.focus(), 100);
       }
     }
 
     function submitAdminPin() {
-      const val = document.getElementById("adminPinInput").value.trim();
+      const val = (document.getElementById("adminPinInput")?.value || "").trim();
       if (val === ADMIN_PIN) {
         isAdminMode = true;
         document.getElementById("adminPinModal").classList.add("hidden");
-        updateAdminBtn();
-        showToast("Berjaya", "Mod Admin kini aktif.");
+        const btn = document.getElementById("adminToggleBtn");
+        if (btn) {
+          btn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-500 text-white text-xs font-bold transition";
+          btn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Admin Aktif</span>`;
+        }
+        if (window.lucide) lucide.createIcons();
+        showToast("Berjaya", "Mod Admin diaktifkan.");
       } else {
-        showToast("Salah", "PIN Admin tidak sah.");
+        showToast("Ralat", "PIN tidak sah.");
       }
     }
 
-    function updateAdminBtn() {
-      const btn = document.getElementById("adminToggleBtn");
-      btn.innerHTML = isAdminMode
-        ? `<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Admin Aktif</span>`
-        : `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Mod Admin</span>`;
-      btn.className = isAdminMode
-        ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold transition"
-        : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold transition";
+    function startInlineStaffEdit(staffId) {
+      if (!isAdminMode) return handleAdminToggle();
+      editingStaffRowId = staffId;
+      renderStaffTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function cancelInlineStaffEdit() {
+      editingStaffRowId = null;
+      renderStaffTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function saveInlineStaffEdit(staffId) {
+      if (!isAdminMode) return handleAdminToggle();
+      const st = staffList.find(s => s.id === staffId);
+      if (!st) return;
+      const g = (id) => document.getElementById(id)?.value;
+
+      const nameVal = g(`inName_${staffId}`);
+      if (nameVal !== undefined) st.name = nameVal.trim() || st.name;
+      if (g(`inDeptNo_${staffId}`) !== undefined) st.deptNo = g(`inDeptNo_${staffId}`).trim();
+      if (g(`inRole_${staffId}`) !== undefined) st.role = g(`inRole_${staffId}`);
+      if (g(`inPlacement_${staffId}`) !== undefined) st.placement = g(`inPlacement_${staffId}`);
+      if (g(`inPhone_${staffId}`) !== undefined) st.phone = g(`inPhone_${staffId}`).trim();
+      if (g(`inDob_${staffId}`) !== undefined) st.dob = g(`inDob_${staffId}`);
+      if (g(`inLeave_${staffId}`) !== undefined) st.annualLeaveEntitlement = Number(g(`inLeave_${staffId}`)) || 25;
+      customStaffColumns.forEach(c => {
+        const cv = g(`inCustom_${c.key}_${staffId}`);
+        if (cv !== undefined) st[c.key] = cv.trim();
+      });
+
+      editingStaffRowId = null;
+      saveData(true);
+      renderStaffTable();
+      renderHubWidgets();
+      showToast("Disimpan", `Maklumat ${st.name} berjaya dikemas kini.`);
+    }
+
+    function renderStaffTable() {
+      const q = (document.getElementById("staffSearchInput")?.value || "").toLowerCase();
+      const filtered = staffList
+        .map((s, realIdx) => ({ s, realIdx }))
+        .filter(({ s }) => s.name.toLowerCase().includes(q) || (s.deptNo || "").toLowerCase().includes(q) || (s.role || "").toLowerCase().includes(q) || (s.placement || "").toLowerCase().includes(q));
+      document.getElementById("staffCountBadge").textContent = filtered.length;
+
+      const head = document.getElementById("staffTableHead");
+      if (head) {
+        head.innerHTML = `<th class="py-3 px-4 w-20">${isStaffReorderMode ? "Susun" : "Bil"}</th><th class="py-3 px-4">Nama Staf</th>` +
+          (staffColumns.deptNo ? `<th class="py-3 px-4">No. Jabatan</th>` : "") +
+          (staffColumns.role ? `<th class="py-3 px-4">Jawatan</th>` : "") +
+          (staffColumns.placement ? `<th class="py-3 px-4">Penempatan</th>` : "") +
+          (staffColumns.phone ? `<th class="py-3 px-4">No. Tel</th>` : "") +
+          (staffColumns.dob ? `<th class="py-3 px-4">Tarikh Lahir</th>` : "") +
+          (staffColumns.annualLeaveEntitlement ? `<th class="py-3 px-4 text-center">Cuti (Hari)</th>` : "") +
+          customStaffColumns.filter(c => staffColumns[c.key]).map(c => `<th class="py-3 px-4">${escapeHtml(c.label)}</th>`).join("") +
+          `<th class="py-3 px-4 text-center w-24">Edit</th>`;
+      }
+
+      document.getElementById("staffTableBody").innerHTML = filtered.map(({ s, realIdx }, i) => {
+        const isEditing = editingStaffRowId === s.id;
+        const smInp = "w-full px-2 py-1 border border-indigo-300 bg-white rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-300";
+        return `
+        <tr class="${isEditing ? "bg-indigo-50/60" : "hover:bg-slate-50"}">
+          <td class="py-3 px-4 text-slate-400 font-semibold">
+            ${isStaffReorderMode && !q ? `
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="moveStaffRow(${realIdx}, -1)" ${realIdx === 0 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 disabled:opacity-30 text-[10px]">&#9650;</button>
+                <button type="button" onclick="moveStaffRow(${realIdx}, 1)" ${realIdx === staffList.length - 1 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 disabled:opacity-30 text-[10px]">&#9660;</button>
+              </div>
+            ` : (i + 1)}
+          </td>
+          <td class="py-3 px-4">
+            ${isEditing
+              ? `<input id="inName_${s.id}" type="text" value="${escapeHtml(s.name)}" class="${smInp} min-w-[140px]">`
+              : `<button type="button" onclick="openStaffDetailModal(${s.id})" class="font-bold text-indigo-700 hover:underline text-left">${escapeHtml(s.name)}</button>`}
+          </td>
+          ${staffColumns.deptNo ? `<td class="py-3 px-4 text-slate-600 font-mono text-xs">${isEditing ? `<input id="inDeptNo_${s.id}" type="text" value="${escapeHtml(s.deptNo || "")}" class="${smInp} font-mono min-w-[90px]">` : escapeHtml(s.deptNo || "-")}</td>` : ""}
+          ${staffColumns.role ? `<td class="py-3 px-4 text-slate-600">${isEditing ? `<select id="inRole_${s.id}" class="${smInp} min-w-[140px]">${ROLE_OPTIONS.map(r => `<option value="${r}" ${s.role === r ? "selected" : ""}>${r}</option>`).join("")}</select>` : escapeHtml(s.role || "-")}</td>` : ""}
+          ${staffColumns.placement ? `<td class="py-3 px-4">${isEditing ? `<select id="inPlacement_${s.id}" class="${smInp} min-w-[125px]">${PLACEMENT_OPTIONS.map(p => `<option value="${p}" ${(s.placement || "Markas Rejimen") === p ? "selected" : ""}>${p}</option>`).join("")}</select>` : `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold whitespace-nowrap">${escapeHtml(s.placement || "-")}</span>`}</td>` : ""}
+          ${staffColumns.phone ? `<td class="py-3 px-4 text-slate-600">${isEditing ? `<input id="inPhone_${s.id}" type="text" value="${escapeHtml(s.phone || "")}" class="${smInp} min-w-[110px]">` : escapeHtml(s.phone || "-")}</td>` : ""}
+          ${staffColumns.dob ? `<td class="py-3 px-4 text-slate-600">${isEditing ? `<input id="inDob_${s.id}" type="date" value="${escapeHtml(s.dob || "")}" class="${smInp}">` : formatDateMY(s.dob)}</td>` : ""}
+          ${staffColumns.annualLeaveEntitlement ? `<td class="py-3 px-4 text-center font-semibold text-slate-700">${isEditing ? `<input id="inLeave_${s.id}" type="number" value="${s.annualLeaveEntitlement || 25}" class="${smInp} text-center w-16">` : (s.annualLeaveEntitlement || 25)}</td>` : ""}
+          ${customStaffColumns.filter(c => staffColumns[c.key]).map(c => `<td class="py-3 px-4 text-slate-600">${isEditing ? `<input id="inCustom_${c.key}_${s.id}" type="text" value="${escapeHtml(s[c.key] || "")}" class="${smInp} min-w-[100px]">` : escapeHtml(s[c.key] || "-")}</td>`).join("")}
+          <td class="py-3 px-4 text-center">
+            ${isEditing ? `
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="saveInlineStaffEdit(${s.id})" title="Simpan" class="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center justify-center transition">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="cancelInlineStaffEdit()" title="Batal" class="w-8 h-8 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 inline-flex items-center justify-center transition">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+            ` : `
+              <button type="button" onclick="startInlineStaffEdit(${s.id})" title="Edit terus ${escapeHtml(s.name)}" class="w-8 h-8 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 inline-flex items-center justify-center transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+            `}
+          </td>
+        </tr>`;
+      }).join("");
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1137,48 +1258,6 @@
       showToast("Dipadam", "Lajur custom telah dipadam.");
     }
 
-    function renderStaffTable() {
-      const q = (document.getElementById("staffSearchInput")?.value || "").toLowerCase();
-      const filtered = staffList
-        .map((s, realIdx) => ({ s, realIdx }))
-        .filter(({ s }) => s.name.toLowerCase().includes(q) || (s.deptNo || "").toLowerCase().includes(q) || (s.role || "").toLowerCase().includes(q) || (s.placement || "").toLowerCase().includes(q));
-      document.getElementById("staffCountBadge").textContent = filtered.length;
-
-      const head = document.getElementById("staffTableHead");
-      if (head) {
-        head.innerHTML = `<th class="py-3 px-4 w-20">${isStaffReorderMode ? "Susun" : "Bil"}</th><th class="py-3 px-4">Nama Staf</th>` +
-          (staffColumns.deptNo ? `<th class="py-3 px-4">No. Jabatan</th>` : "") +
-          (staffColumns.role ? `<th class="py-3 px-4">Jawatan</th>` : "") +
-          (staffColumns.placement ? `<th class="py-3 px-4">Penempatan</th>` : "") +
-          (staffColumns.phone ? `<th class="py-3 px-4">No. Tel</th>` : "") +
-          (staffColumns.dob ? `<th class="py-3 px-4">Tarikh Lahir</th>` : "") +
-          (staffColumns.annualLeaveEntitlement ? `<th class="py-3 px-4 text-center">Cuti (Hari)</th>` : "") +
-          customStaffColumns.filter(c => staffColumns[c.key]).map(c => `<th class="py-3 px-4">${escapeHtml(c.label)}</th>`).join("");
-      }
-
-      document.getElementById("staffTableBody").innerHTML = filtered.map(({ s, realIdx }, i) => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-4 text-slate-400 font-semibold">
-            ${isStaffReorderMode && !q ? `
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="moveStaffRow(${realIdx}, -1)" ${realIdx === 0 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 disabled:opacity-30 text-[10px]">&#9650;</button>
-                <button type="button" onclick="moveStaffRow(${realIdx}, 1)" ${realIdx === staffList.length - 1 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 disabled:opacity-30 text-[10px]">&#9660;</button>
-              </div>
-            ` : (i + 1)}
-          </td>
-          <td class="py-3 px-4">
-            <button type="button" onclick="openStaffDetailModal(${s.id})" class="font-bold text-indigo-700 hover:underline text-left">${escapeHtml(s.name)}</button>
-          </td>
-          ${staffColumns.deptNo ? `<td class="py-3 px-4 text-slate-600 font-mono text-xs">${escapeHtml(s.deptNo || "-")}</td>` : ""}
-          ${staffColumns.role ? `<td class="py-3 px-4 text-slate-600">${escapeHtml(s.role || "-")}</td>` : ""}
-          ${staffColumns.placement ? `<td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold whitespace-nowrap">${escapeHtml(s.placement || "-")}</span></td>` : ""}
-          ${staffColumns.phone ? `<td class="py-3 px-4 text-slate-600">${escapeHtml(s.phone || "-")}</td>` : ""}
-          ${staffColumns.dob ? `<td class="py-3 px-4 text-slate-600">${formatDateMY(s.dob)}</td>` : ""}
-          ${staffColumns.annualLeaveEntitlement ? `<td class="py-3 px-4 text-center font-semibold text-slate-700">${s.annualLeaveEntitlement || 25}</td>` : ""}
-          ${customStaffColumns.filter(c => staffColumns[c.key]).map(c => `<td class="py-3 px-4 text-slate-600">${escapeHtml(s[c.key] || "-")}</td>`).join("")}
-        </tr>`).join("");
-    }
-
     // ---- Staff Personal, Family & Service Modal ----
     function normalizeStaffObj(st) {
       if (!st.placement) st.placement = "Markas Rejimen";
@@ -1197,6 +1276,18 @@
       sdActiveTab = "personal";
       sdIsEdit = false;
       sdDraft = null;
+      document.getElementById("staffDetailModal").classList.remove("hidden");
+      renderStaffDetailModal();
+    }
+
+    function openStaffDetailModalEdit(staffId) {
+      if (!isAdminMode) return handleAdminToggle();
+      const st = staffList.find(s => s.id === staffId);
+      if (!st) return;
+      sdStaffId = staffId;
+      sdActiveTab = "personal";
+      sdDraft = clone(normalizeStaffObj(st));
+      sdIsEdit = true;
       document.getElementById("staffDetailModal").classList.remove("hidden");
       renderStaffDetailModal();
     }
