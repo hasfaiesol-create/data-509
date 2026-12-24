@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -417,8 +416,22 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-extrabold text-slate-900">Jadual Tugas &amp; Pemandu</h2>
-          <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold">Rekod Duti</span>
+          <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold">Kalendar &amp; Rekod Duti</span>
         </div>
+
+        <!-- Kalendar Bulanan Duti Pemandu -->
+        <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+            <button type="button" onclick="changeDriverCalMonth(-1)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">&larr;</button>
+            <h3 id="driverCalMonthLabel" class="font-extrabold text-sm text-slate-900">Disember 2026</h3>
+            <button type="button" onclick="changeDriverCalMonth(1)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">&rarr;</button>
+          </div>
+          <div class="grid grid-cols-7 bg-slate-50/70 border-b border-slate-200 text-center text-[10px] font-bold text-slate-500 uppercase py-2">
+            <div>Ahd</div><div>Isn</div><div>Sel</div><div>Rab</div><div>Kha</div><div>Jum</div><div>Sab</div>
+          </div>
+          <div id="driverCalGrid" class="grid grid-cols-7 gap-px bg-slate-200 text-xs"></div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-sky-50/50 border border-sky-200">
           <select id="dutyStaffSelect" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold"></select>
           <input id="dutyDateInput" type="date" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
@@ -614,7 +627,7 @@
     let staffColumns = { role: true, phone: true, dob: false, annualLeaveEntitlement: false };
     let customStaffColumns = [];
     let menuVisibility = { widgetDriverDutyToday: true, widgetLeaveToday: true, widgetLeaveNextWeek: true, widgetBirthday: true };
-
+    let driverCalDate = new Date();
     function escapeHtml(s) {
       return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     }
@@ -810,7 +823,7 @@
             return `<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2 mt-1.5 not-italic">
               <div>
                 <p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p>
-                <p class="text-[11px] text-sky-800">${escapeHtml(st?.phone || "-")}</p>
+                <p class="text-[11px] text-sky-700 font-semibold mt-0.5">${dayNameMY(d.date)}, ${formatDateMY(d.date)}</p>
               </div>
               <span class="px-2 py-0.5 rounded-full bg-white border border-sky-200 text-sky-800 font-bold text-[10px]">Bertugas</span>
             </div>`;
@@ -822,8 +835,14 @@
       document.getElementById("listLeaveToday").innerHTML = onLeaveToday.length
         ? onLeaveToday.map(l => {
             const st = staffList.find(s => s.id === l.staffId);
+            const days = countDaysInclusive(l.startDate, l.endDate);
+            const dayLabel = l.startDate === l.endDate ? dayNameMY(l.startDate) : `${dayNameMY(l.startDate)} – ${dayNameMY(l.endDate)}`;
+            const dateLabel = l.startDate === l.endDate ? formatDateMY(l.startDate) : `${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)}`;
             return `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 mt-1.5 not-italic">
-              <div><p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p><p class="text-[11px] text-amber-800">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)}</p></div>
+              <div>
+                <p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p>
+                <p class="text-[11px] text-amber-800">${dateLabel} &bull; <strong>${dayLabel} (${days} hari)</strong></p>
+              </div>
               <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-800 font-bold text-[10px]">${escapeHtml(l.type)}</span>
             </div>`;
           }).join("")
@@ -1013,13 +1032,9 @@
       if (!st) return;
       const digits = String(st.phone || "").replace(/\D/g, "");
       const waDigits = digits ? (digits.startsWith("60") ? digits : (digits.startsWith("0") ? "6" + digits : digits)) : "";
-      const recs = leaveList.filter(l => l.staffId === staffId);
-      const totalDays = recs.reduce((sum, r) => sum + countDaysInclusive(r.startDate, r.endDate), 0);
-      const ent = st.annualLeaveEntitlement || 25;
-      const bal = Math.max(0, ent - totalDays);
 
       document.getElementById("sdmName").textContent = st.name;
-      document.getElementById("sdmRole").textContent = st.role || "Staf";
+      document.getElementById("sdmRole").textContent = `${st.role || "Staf"} • Maklumat Peribadi`;
       document.getElementById("sdmBody").innerHTML = `
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
           <div>
@@ -1037,14 +1052,25 @@
             <p class="font-bold text-slate-900 mt-0.5">${formatDateMY(st.dob)}</p>
           </div>
           <div class="p-3 rounded-xl border border-slate-200">
+            <p class="text-[10px] font-bold text-slate-400 uppercase">No. IC</p>
+            <p class="font-bold text-slate-900 font-mono mt-0.5">${escapeHtml(st.icNo || "-")}</p>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Jawatan</p>
             <p class="font-bold text-slate-900 mt-0.5">${escapeHtml(st.role || "-")}</p>
           </div>
+          <div class="p-3 rounded-xl border border-slate-200">
+            <p class="text-[10px] font-bold text-slate-400 uppercase">E-mel</p>
+            <p class="font-bold text-indigo-700 break-all mt-0.5">${escapeHtml(st.email || "-")}</p>
+          </div>
         </div>
-        <div class="grid grid-cols-3 gap-2 text-center pt-1">
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[10px] font-bold text-slate-500 uppercase">Kelayakan</p><p class="text-lg font-extrabold">${ent}</p></div>
-          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><p class="text-[10px] font-bold text-amber-700 uppercase">Dipohon</p><p class="text-lg font-extrabold text-amber-700">${totalDays}</p></div>
-          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><p class="text-[10px] font-bold text-emerald-700 uppercase">Baki</p><p class="text-lg font-extrabold text-emerald-700">${bal}</p></div>
+        <div class="p-3 rounded-xl border border-slate-200">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Alamat Kediaman</p>
+          <p class="text-slate-800 mt-0.5 whitespace-pre-line">${escapeHtml(st.address || "-")}</p>
+        </div>
+        <div class="p-3 rounded-xl border border-rose-100 bg-rose-50/40">
+          <p class="text-[10px] font-bold text-rose-700 uppercase">Waris Kecemasan</p>
+          <p class="font-semibold text-slate-900 mt-0.5">${escapeHtml(st.emergencyName || "-")} &bull; ${escapeHtml(st.emergencyPhone || "-")}</p>
         </div>
         ${customStaffColumns.length ? `
           <div class="p-3 rounded-xl bg-indigo-50/40 border border-indigo-100 space-y-2">
@@ -1058,7 +1084,6 @@
               </div>`).join("")}
           </div>
         ` : ""}
-        <button type="button" onclick="document.getElementById('staffDetailModal').classList.add('hidden'); openStaffLeaveDetail(${st.id});" class="w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold transition">Lihat Sejarah &amp; Dokumen Cuti &rarr;</button>
       `;
       document.getElementById("staffDetailModal").classList.remove("hidden");
       if (window.lucide) lucide.createIcons();
@@ -1271,6 +1296,23 @@
     }
 
     // ---- Driver Duty ----
+    function changeDriverCalMonth(delta) {
+      driverCalDate = new Date(driverCalDate.getFullYear(), driverCalDate.getMonth() + delta, 1);
+      renderDriverModule();
+    }
+    function selectDriverCalDate(iso) {
+      const inp = document.getElementById("dutyDateInput");
+      if (inp) inp.value = iso;
+      showToast("Tarikh Dipilih", `Tarikh duti diset kepada ${formatDateMY(iso)}.`);
+    }
+    function deleteDriverDuty(id) {
+      if (!isAdminMode) return handleAdminToggle();
+      driverDutyList = driverDutyList.filter(d => d.id !== id);
+      saveData(true);
+      renderDriverModule();
+      renderHubWidgets();
+      showToast("Dipadam", "Rekod duti pemandu dipadam.");
+    }
     function addDriverDuty() {
       if (!isAdminMode) return handleAdminToggle();
       const staffId = Number(document.getElementById("dutyStaffSelect").value);
@@ -1279,16 +1321,59 @@
       driverDutyList.push({ id: Date.now(), staffId, date });
       saveData(true);
       renderDriverModule();
+      renderHubWidgets();
       showToast("Berjaya", "Rekod duti pemandu ditambah.");
     }
     function renderDriverModule() {
+      // 1. Render Calendar Grid
+      const monthNames = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
+      const y = driverCalDate.getFullYear();
+      const m = driverCalDate.getMonth();
+      const label = document.getElementById("driverCalMonthLabel");
+      if (label) label.textContent = `${monthNames[m]} ${y}`;
+
+      const grid = document.getElementById("driverCalGrid");
+      if (grid) {
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const todayIso = new Date().toISOString().slice(0, 10);
+        let cells = "";
+        for (let i = 0; i < firstDay; i++) {
+          cells += `<div class="bg-slate-50/70 min-h-[54px] sm:min-h-[68px]"></div>`;
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const duties = driverDutyList.filter(x => x.date === iso);
+          const isToday = iso === todayIso;
+          cells += `<button type="button" onclick="selectDriverCalDate('${iso}')" class="bg-white hover:bg-sky-50/70 p-1 sm:p-1.5 min-h-[54px] sm:min-h-[68px] text-left flex flex-col justify-between transition">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[11px] font-bold ${isToday ? "w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center" : "text-slate-700"}">${d}</span>
+              ${duties.length ? `<span class="px-1.5 py-0.2 rounded-full bg-sky-100 text-sky-800 text-[9px] font-extrabold">${duties.length}</span>` : ""}
+            </div>
+            <div class="space-y-0.5 mt-1 w-full overflow-hidden">
+              ${duties.slice(0, 2).map(x => {
+                const st = staffList.find(s => s.id === x.staffId);
+                const shortName = (st?.name || "-").split(" ")[0];
+                return `<div class="text-[9px] font-semibold bg-sky-50 text-sky-800 rounded px-1 truncate">${escapeHtml(shortName)}</div>`;
+              }).join("")}
+            </div>
+          </button>`;
+        }
+        grid.innerHTML = cells;
+      }
+
+      // 2. Render List
       const box = document.getElementById("driverDutyListContainer");
-      box.innerHTML = driverDutyList.length
-        ? driverDutyList.map(d => {
+      const sorted = [...driverDutyList].sort((a, b) => a.date.localeCompare(b.date));
+      box.innerHTML = sorted.length
+        ? sorted.map(d => {
             const st = staffList.find(s => s.id === d.staffId);
-            return `<div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between">
-              <span class="font-bold">${escapeHtml(st?.name || "-")}</span>
-              <span class="text-xs font-semibold text-sky-700">${formatDateMY(d.date)}</span>
+            return `<div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+              <div>
+                <p class="font-bold text-slate-900">${escapeHtml(st?.name || "-")}</p>
+                <p class="text-[11px] text-sky-700 font-semibold">${dayNameMY(d.date)}, ${formatDateMY(d.date)}</p>
+              </div>
+              <button type="button" onclick="deleteDriverDuty(${d.id})" class="text-rose-600 text-xs font-bold hover:underline">Padam</button>
             </div>`;
           }).join("")
         : `<p class="text-xs text-slate-400 italic text-center py-4">Tiada rekod duti pemandu.</p>`;
