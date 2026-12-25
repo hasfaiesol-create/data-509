@@ -40,8 +40,8 @@
               <span id="todayDateLabel">Memuatkan...</span>
             </span>
             <span id="syncStatusBadge" onclick="openFirebaseModal()" title="Klik untuk tetapan Firebase" class="cursor-pointer inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
-              <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span id="syncStatusText">Lokal</span>
+              <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="syncStatusText">Online</span>
             </span>
           </div>
         </div>
@@ -412,6 +412,7 @@
 
   <script>
     const STORAGE_KEY = "portal_rejimen_509_v1";
+    const DEFAULT_FIREBASE_URL = "https://portal-509-default-rtdb.asia-southeast1.firebasedatabase.app";
     const MONTHS_MY = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
     const DAYS_MY = ["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
     const WA_SVG = `<svg class="w-4 h-4 inline shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.12c-.24.68-1.4 1.31-1.94 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.19-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.75 1.23 1.6 1.99 1.1.98 2.02 1.29 2.31 1.43.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>`;
@@ -442,7 +443,7 @@
       year: new Date().getFullYear(),
       isAdmin: false,
       adminPin: "1234",
-      firebaseUrl: "",
+      firebaseUrl: DEFAULT_FIREBASE_URL,
       staff: [...DEFAULT_STAFF_LIST],
       leaves: [],
       leaveTypes: [...DEFAULT_LEAVE_TYPES],
@@ -488,7 +489,13 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed, isAdmin: false, editingStaffId: null };
+          state = {
+            ...state,
+            ...parsed,
+            firebaseUrl: parsed.firebaseUrl || DEFAULT_FIREBASE_URL,
+            isAdmin: false,
+            editingStaffId: null
+          };
         }
       } catch (e) { console.error(e); }
     }
@@ -497,7 +504,7 @@
       const payload = {
         year: state.year,
         adminPin: state.adminPin,
-        firebaseUrl: state.firebaseUrl || "",
+        firebaseUrl: state.firebaseUrl || DEFAULT_FIREBASE_URL,
         staff: state.staff,
         leaves: state.leaves,
         leaveTypes: state.leaveTypes,
@@ -613,8 +620,8 @@
         <div class="space-y-3 text-xs">
           <div>
             <label class="text-[10px] font-bold text-slate-500 uppercase">URL Firebase Realtime Database</label>
-            <input id="fbUrlInput" type="url" value="${state.firebaseUrl || ''}" placeholder="https://nama-projek-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-sky-500" />
-            <p class="text-[10px] text-slate-400 mt-1">Tampal URL Firebase anda supaya lencana bertukar kepada <b>● Online</b> dan data disegerak automatik.</p>
+            <input id="fbUrlInput" type="url" value="${state.firebaseUrl || DEFAULT_FIREBASE_URL}" placeholder="https://nama-projek-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-sky-500" />
+            <p class="text-[10px] text-slate-400 mt-1">Disambung terus ke projek <b>portal-509</b> supaya lencana berstatus <b>● Online</b> dan data disegerak automatik.</p>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="saveAndPullFirebase()" class="py-2.5 rounded-xl bg-sky-600 text-white font-bold hover:bg-sky-700">Tarik dari Firebase</button>
