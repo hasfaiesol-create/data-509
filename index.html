@@ -489,6 +489,8 @@
 
     const DEFAULT_LEAVE_TYPES = ["Cuti Rehat", "Cuti Sakit (MC)", "Cuti Kecemasan", "Cuti Tanpa Rekod", "Cuti Kelompok", "Cuti Gantian", "Off"];
 
+    const STAFF_ROLE_OPTIONS = ["Kerani", "Pembantu Perkhidmatan", "Pembantu Awam", "Pembantu Awam (Pemandu)"];
+
     const DEFAULT_LEAVE_STAT_CARDS = [
       { id: "balance", label: "Baki Cuti", kind: "balance", color: "emerald" },
       { id: "taken", label: "Cuti Diambil", kind: "taken", color: "amber" },
@@ -1084,6 +1086,10 @@
                     const val = (s.custom && s.custom[c.key]) || "";
                     return `<td class="py-2 px-2 whitespace-nowrap"><input id="inline_custom_${s.id}_${c.key}" type="text" value="${val}" class="w-28 px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none" /></td>`;
                   }
+                  if (c.key === "role") {
+                    const roles = STAFF_ROLE_OPTIONS.includes(s.role) || !s.role ? STAFF_ROLE_OPTIONS : [s.role, ...STAFF_ROLE_OPTIONS];
+                    return `<td class="py-2 px-2 whitespace-nowrap"><select id="inline_role_${s.id}" class="px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none">${roles.map(r => `<option value="${r}" ${s.role === r ? 'selected' : ''}>${r}</option>`).join("")}</select></td>`;
+                  }
                   if (c.key === "placement") {
                     return `<td class="py-2 px-2 whitespace-nowrap"><select id="inline_placement_${s.id}" class="px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none">${placements.map(p => `<option value="${p}" ${s.placement === p ? 'selected' : ''}>${p}</option>`).join("")}</select></td>`;
                   }
@@ -1294,7 +1300,9 @@
       openModal("Tambah Staf Baharu", "Isi maklumat asas", `
         <div class="space-y-2.5 text-xs">
           <input id="as_name" type="text" placeholder="Nama Penuh" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none" />
-          <input id="as_role" type="text" placeholder="Jawatan" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none" />
+          <select id="as_role" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none">
+            ${STAFF_ROLE_OPTIONS.map(r => `<option value="${r}">${r}</option>`).join("")}
+          </select>
           <select id="as_placement" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none">
             <option>Markas Rejimen</option><option>Batalion 1</option><option>Batalion 2</option><option>Batalion 3</option>
           </select>
@@ -1330,10 +1338,13 @@
     function openEditStaffModal(id) {
       const s = state.staff.find(x => x.id === id);
       if (!s) return;
+      const roles = STAFF_ROLE_OPTIONS.includes(s.role) || !s.role ? STAFF_ROLE_OPTIONS : [s.role, ...STAFF_ROLE_OPTIONS];
       openModal("Kemaskini Profil", s.name, `
         <div class="space-y-2.5 text-xs">
           <input id="es_name" type="text" value="${s.name || ''}" placeholder="Nama" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-          <input id="es_role" type="text" value="${s.role || ''}" placeholder="Jawatan" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <select id="es_role" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white outline-none">
+            ${roles.map(r => `<option value="${r}" ${s.role === r ? 'selected' : ''}>${r}</option>`).join("")}
+          </select>
           <input id="es_grade" type="text" value="${s.grade || ''}" placeholder="Gred" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
           <input id="es_deptNo" type="text" value="${s.deptNo || ''}" placeholder="No. Jabatan" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
           <input id="es_phone" type="text" value="${s.phone || ''}" placeholder="No. Telefon" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
