@@ -319,6 +319,9 @@
           <button onclick="openStaffColumnsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">
             <i data-lucide="columns-3" class="w-3.5 h-3.5"></i> Lajur
           </button>
+          <button onclick="openStaffRolesModal()" class="admin-only-inline items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+            <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Jawatan
+          </button>
           <button onclick="openAddStaffModal()" class="admin-only-inline items-center gap-1.5 px-3.5 py-2 rounded-full bg-indigo-600 text-white text-xs font-bold shadow-sm hover:bg-indigo-700">
             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Staf
           </button>
@@ -510,6 +513,7 @@
       leaves: [],
       leaveTypes: [...DEFAULT_LEAVE_TYPES],
       leaveStatCards: [...DEFAULT_LEAVE_STAT_CARDS],
+      staffRoles: [...STAFF_ROLE_OPTIONS],
       duties: [],
       courses: [],
       customStaffColumns: [],
@@ -573,6 +577,7 @@
         leaves: state.leaves,
         leaveTypes: state.leaveTypes,
         leaveStatCards: state.leaveStatCards,
+        staffRoles: state.staffRoles,
         duties: state.duties,
         courses: state.courses,
         customStaffColumns: state.customStaffColumns,
@@ -627,6 +632,7 @@
             leaves: state.leaves,
             leaveTypes: state.leaveTypes,
             leaveStatCards: state.leaveStatCards,
+            staffRoles: state.staffRoles,
             duties: state.duties,
             courses: state.courses,
             customStaffColumns: state.customStaffColumns,
@@ -668,6 +674,7 @@
             leaves: state.leaves,
             leaveTypes: state.leaveTypes,
             leaveStatCards: state.leaveStatCards,
+            staffRoles: state.staffRoles,
             duties: state.duties,
             courses: state.courses,
             customStaffColumns: state.customStaffColumns,
@@ -738,6 +745,7 @@
         leaves: state.leaves,
         leaveTypes: state.leaveTypes,
         leaveStatCards: state.leaveStatCards,
+        staffRoles: state.staffRoles,
         duties: state.duties,
         courses: state.courses,
         customStaffColumns: state.customStaffColumns,
@@ -870,6 +878,12 @@
           </div>
         </button>
       `).join("");
+    }
+
+    function getStaffRoles() {
+      return (Array.isArray(state.staffRoles) && state.staffRoles.length)
+        ? state.staffRoles
+        : [...STAFF_ROLE_OPTIONS];
     }
 
     function applyTheme(theme) {
@@ -1087,7 +1101,8 @@
                     return `<td class="py-2 px-2 whitespace-nowrap"><input id="inline_custom_${s.id}_${c.key}" type="text" value="${val}" class="w-28 px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none" /></td>`;
                   }
                   if (c.key === "role") {
-                    const roles = STAFF_ROLE_OPTIONS.includes(s.role) || !s.role ? STAFF_ROLE_OPTIONS : [s.role, ...STAFF_ROLE_OPTIONS];
+                    const baseRoles = getStaffRoles();
+                    const roles = baseRoles.includes(s.role) || !s.role ? baseRoles : [s.role, ...baseRoles];
                     return `<td class="py-2 px-2 whitespace-nowrap"><select id="inline_role_${s.id}" class="px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none">${roles.map(r => `<option value="${r}" ${s.role === r ? 'selected' : ''}>${r}</option>`).join("")}</select></td>`;
                   }
                   if (c.key === "placement") {
@@ -1297,12 +1312,16 @@
 
     function openAddStaffModal() {
       if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const roles = getStaffRoles();
       openModal("Tambah Staf Baharu", "Isi maklumat asas", `
         <div class="space-y-2.5 text-xs">
           <input id="as_name" type="text" placeholder="Nama Penuh" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none" />
-          <select id="as_role" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none">
-            ${STAFF_ROLE_OPTIONS.map(r => `<option value="${r}">${r}</option>`).join("")}
-          </select>
+          <div class="flex gap-2">
+            <select id="as_role" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none">
+              ${roles.map(r => `<option value="${r}">${r}</option>`).join("")}
+            </select>
+            <button type="button" onclick="openStaffRolesModal()" class="px-3 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shrink-0">+ Urus</button>
+          </div>
           <select id="as_placement" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none">
             <option>Markas Rejimen</option><option>Batalion 1</option><option>Batalion 2</option><option>Batalion 3</option>
           </select>
@@ -1338,13 +1357,17 @@
     function openEditStaffModal(id) {
       const s = state.staff.find(x => x.id === id);
       if (!s) return;
-      const roles = STAFF_ROLE_OPTIONS.includes(s.role) || !s.role ? STAFF_ROLE_OPTIONS : [s.role, ...STAFF_ROLE_OPTIONS];
+      const baseRoles = getStaffRoles();
+      const roles = baseRoles.includes(s.role) || !s.role ? baseRoles : [s.role, ...baseRoles];
       openModal("Kemaskini Profil", s.name, `
         <div class="space-y-2.5 text-xs">
           <input id="es_name" type="text" value="${s.name || ''}" placeholder="Nama" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-          <select id="es_role" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white outline-none">
-            ${roles.map(r => `<option value="${r}" ${s.role === r ? 'selected' : ''}>${r}</option>`).join("")}
-          </select>
+          <div class="flex gap-2">
+            <select id="es_role" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white outline-none">
+              ${roles.map(r => `<option value="${r}" ${s.role === r ? 'selected' : ''}>${r}</option>`).join("")}
+            </select>
+            <button type="button" onclick="openStaffRolesModal()" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shrink-0">+ Urus</button>
+          </div>
           <input id="es_grade" type="text" value="${s.grade || ''}" placeholder="Gred" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
           <input id="es_deptNo" type="text" value="${s.deptNo || ''}" placeholder="No. Jabatan" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
           <input id="es_phone" type="text" value="${s.phone || ''}" placeholder="No. Telefon" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
@@ -1382,6 +1405,64 @@
       closeModal();
       renderAll();
       showToast("Staf dipadam");
+    }
+
+    function openStaffRolesModal() {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      if (!Array.isArray(state.staffRoles) || !state.staffRoles.length) {
+        state.staffRoles = [...STAFF_ROLE_OPTIONS];
+      }
+      openModal("Urus Senarai Jawatan", "Tambah, edit atau padam pilihan jawatan", `
+        <div class="space-y-2">
+          ${state.staffRoles.map((r, i) => `
+            <div class="flex items-center gap-2">
+              <input id="editRole_${i}" type="text" value="${r}" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button onclick="updateStaffRole(${i})" class="px-2.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">Simpan</button>
+              ${state.staffRoles.length > 1 ? `<button onclick="deleteStaffRole(${i})" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Padam</button>` : ""}
+            </div>
+          `).join("")}
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex gap-2">
+          <input id="newStaffRoleInput" type="text" placeholder="Contoh: Pembantu Tadbir / Pemandu" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button onclick="addStaffRole()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">+ Tambah</button>
+        </div>
+      `);
+    }
+
+    function addStaffRole() {
+      if (!state.isAdmin) return;
+      const val = document.getElementById("newStaffRoleInput")?.value.trim();
+      if (!val) return showToast("Masukkan nama jawatan");
+      if (!Array.isArray(state.staffRoles)) state.staffRoles = [...STAFF_ROLE_OPTIONS];
+      if (state.staffRoles.includes(val)) return showToast("Jawatan sudah wujud");
+      state.staffRoles.push(val);
+      saveData();
+      renderStaffTable();
+      openStaffRolesModal();
+      showToast("Jawatan baharu ditambah");
+    }
+
+    function updateStaffRole(index) {
+      if (!state.isAdmin) return;
+      const newVal = document.getElementById(`editRole_${index}`)?.value.trim();
+      if (!newVal) return showToast("Nama jawatan tidak boleh kosong");
+      const oldVal = state.staffRoles[index];
+      state.staffRoles[index] = newVal;
+      state.staff.forEach(s => { if (s.role === oldVal) s.role = newVal; });
+      saveData();
+      renderStaffTable();
+      openStaffRolesModal();
+      showToast("Jawatan dikemas kini");
+    }
+
+    function deleteStaffRole(index) {
+      if (!state.isAdmin) return;
+      if (!Array.isArray(state.staffRoles) || state.staffRoles.length <= 1) return showToast("Minimum 1 jawatan diperlukan");
+      state.staffRoles.splice(index, 1);
+      saveData();
+      renderStaffTable();
+      openStaffRolesModal();
+      showToast("Jawatan dipadam");
     }
 
     // ================= KALENDAR CUTI =================
