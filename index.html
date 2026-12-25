@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -342,6 +343,21 @@
             <button type="button" onclick="openLeaveTypesModal()" title="Tambah / Urus Jenis Cuti" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-200 shrink-0">+ Jenis</button>
           </div>
           <button onclick="addLeaveRecord()" class="w-full py-2.5 rounded-xl bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 transition">+ Simpan Rekod Cuti</button>
+        </div>
+
+        <!-- Ringkasan & Senarai Cuti Mengikut Staf / Bulan -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-bold uppercase text-slate-700">Ringkasan & Senarai Cuti</p>
+            <button type="button" onclick="openAddLeaveModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500 text-white text-[10px] font-bold hover:bg-amber-600">
+              <i data-lucide="plus" class="w-3 h-3"></i> + Tambah Cuti
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="leaveFilterStaff" onchange="renderLeaveSection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold outline-none"></select>
+            <select id="leaveFilterMonth" onchange="renderLeaveSection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold outline-none"></select>
+          </div>
+          <div id="leaveSummaryStats" class="grid grid-cols-3 gap-2 text-center"></div>
         </div>
 
         <div id="leaveRecordList" class="space-y-2"></div>
@@ -1265,6 +1281,13 @@
     }
 
     // ================= KALENDAR CUTI =================
+    function getLeaveDurationDays(startDate, endDate) {
+      if (!startDate) return 0;
+      const d1 = new Date(startDate);
+      const d2 = new Date(endDate || startDate);
+      return Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+    }
+
     function changeLeaveCalMonth(delta) {
       state.leaveCalMonth += delta;
       if (state.leaveCalMonth < 0) { state.leaveCalMonth = 11; state.leaveCalYear--; }
@@ -1282,6 +1305,25 @@
         leaveTypeEl.innerHTML = leaveTypes.map(t => `<option value="${t}">${t}</option>`).join("");
         if (leaveTypes.includes(cur)) leaveTypeEl.value = cur;
       }
+
+      // Isi dropdown penapis Staf & Bulan (Jan - Dis)
+      const staffFilterEl = document.getElementById("leaveFilterStaff");
+      let selectedStaff = "ALL";
+      if (staffFilterEl) {
+        selectedStaff = staffFilterEl.value || "ALL";
+        staffFilterEl.innerHTML = `<option value="ALL">Semua Staf</option>` + state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+        staffFilterEl.value = (selectedStaff === "ALL" || state.staff.some(s => String(s.id) === String(selectedStaff))) ? selectedStaff : "ALL";
+        selectedStaff = staffFilterEl.value;
+      }
+
+      const monthFilterEl = document.getElementById("leaveFilterMonth");
+      let selectedMonth = "ALL";
+      if (monthFilterEl) {
+        selectedMonth = monthFilterEl.value || "ALL";
+        monthFilterEl.innerHTML = `<option value="ALL">Semua Bulan (Jan - Dis)</option>` + MONTHS_MY.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+        monthFilterEl.value = selectedMonth;
+      }
+
       document.getElementById("leaveCalTitle").textContent = `${MONTHS_MY[state.leaveCalMonth]} ${state.leaveCalYear}`;
       const today = getTodayISO();
       const firstDay = new Date(state.leaveCalYear, state.leaveCalMonth, 1).getDay();
@@ -1298,19 +1340,182 @@
       }
       document.getElementById("leaveCalGrid").innerHTML = html;
 
-      document.getElementById("leaveRecordList").innerHTML = state.leaves.length
-        ? state.leaves.slice().reverse().map(l => {
+      // Tapis rekod cuti mengikut staf & bulan
+      const filteredLeaves = state.leaves.filter(l => {
+        const matchStaff = selectedStaff === "ALL" || String(l.staffId) === String(selectedStaff);
+        if (!matchStaff) return false;
+        if (selectedMonth === "ALL") return true;
+        const m = Number(selectedMonth);
+        const sDate = new Date(l.startDate);
+        const eDate = new Date(l.endDate || l.startDate);
+        return sDate.getMonth() === m || eDate.getMonth() === m;
+      }).sort((a, b) => (b.startDate || "").localeCompare(a.startDate || ""));
+
+      // Kira statistik Jumlah Cuti, GCR & MC
+      let totalDays = 0;
+      let mcDays = 0;
+      filteredLeaves.forEach(l => {
+        const days = getLeaveDurationDays(l.startDate, l.endDate);
+        totalDays += days;
+        if ((l.type || "").toLowerCase().includes("mc") || (l.type || "").toLowerCase().includes("sakit")) {
+          mcDays += days;
+        }
+      });
+
+      const targetStaffList = selectedStaff === "ALL"
+        ? state.staff
+        : state.staff.filter(s => String(s.id) === String(selectedStaff));
+      const totalGCR = targetStaffList.reduce((acc, s) => acc + (Number(s.gcr) || 0), 0);
+      const canEditGCR = state.isAdmin && selectedStaff !== "ALL";
+
+      const statsEl = document.getElementById("leaveSummaryStats");
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="bg-white border border-amber-200 rounded-xl p-2.5">
+            <p class="text-[10px] font-bold text-slate-400 uppercase">Jumlah Cuti</p>
+            <p class="text-lg font-extrabold text-amber-600">${totalDays} <span class="text-[10px] font-medium text-slate-500">hari</span></p>
+          </div>
+          <div class="bg-white border border-indigo-200 rounded-xl p-2.5">
+            <p class="text-[10px] font-bold text-slate-400 uppercase">GCR</p>
+            ${canEditGCR
+              ? `<button onclick="editStaffGCR(${Number(selectedStaff)})" title="Klik untuk edit GCR" class="text-lg font-extrabold text-indigo-600 hover:underline">${totalGCR} <span class="text-[10px] font-medium text-slate-500">✎</span></button>`
+              : `<p class="text-lg font-extrabold text-indigo-600">${totalGCR} <span class="text-[10px] font-medium text-slate-500">hari</span></p>`
+            }
+          </div>
+          <div class="bg-white border border-rose-200 rounded-xl p-2.5">
+            <p class="text-[10px] font-bold text-slate-400 uppercase">MC / Sakit</p>
+            <p class="text-lg font-extrabold text-rose-600">${mcDays} <span class="text-[10px] font-medium text-slate-500">hari</span></p>
+          </div>
+        `;
+      }
+
+      document.getElementById("leaveRecordList").innerHTML = filteredLeaves.length
+        ? filteredLeaves.map(l => {
             const s = state.staff.find(x => x.id === l.staffId);
-            return `<div class="p-3 rounded-2xl border border-slate-200 flex items-center justify-between">
-              <div>
-                <p class="font-bold text-xs text-slate-800">${s ? s.name : "-"}</p>
-                <p class="text-[11px] text-amber-600 font-semibold">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)}</p>
+            const days = getLeaveDurationDays(l.startDate, l.endDate);
+            return `<div class="p-3 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-xs text-slate-800 truncate">${s ? s.name : "-"}</p>
+                <p class="text-[11px] text-amber-600 font-semibold">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} (${days} hari)</p>
                 <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">${l.type}</span>
               </div>
-              ${state.isAdmin ? `<button onclick="deleteLeave(${l.id})" class="text-rose-500 text-xs font-bold">Padam</button>` : ""}
+              ${state.isAdmin ? `
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="openEditLeaveModal(${l.id})" class="text-indigo-600 text-xs font-bold hover:underline">Edit</button>
+                  <button onclick="deleteLeave(${l.id})" class="text-rose-500 text-xs font-bold hover:underline">Padam</button>
+                </div>
+              ` : ""}
             </div>`;
           }).join("")
-        : `<p class="text-xs text-slate-400 italic text-center py-3">Tiada rekod cuti.</p>`;
+        : `<p class="text-xs text-slate-400 italic text-center py-3">Tiada rekod cuti bagi pilihan ini.</p>`;
+    }
+
+    function editStaffGCR(staffId) {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const s = state.staff.find(x => x.id === staffId);
+      if (!s) return;
+      openModal("Kemaskini GCR", s.name, `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="text-[10px] font-bold text-slate-500 uppercase">Jumlah Hari GCR</label>
+            <input id="gcrInput" type="number" min="0" value="${Number(s.gcr) || 0}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button onclick="saveStaffGCR(${s.id})" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold">Simpan GCR</button>
+        </div>
+      `);
+    }
+
+    function saveStaffGCR(staffId) {
+      if (!state.isAdmin) return;
+      const s = state.staff.find(x => x.id === staffId);
+      if (!s) return;
+      s.gcr = Math.max(0, Number(document.getElementById("gcrInput")?.value) || 0);
+      saveData();
+      closeModal();
+      renderLeaveSection();
+      showToast("GCR berjaya dikemas kini");
+    }
+
+    function openAddLeaveModal() {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const leaveTypes = (state.leaveTypes && state.leaveTypes.length) ? state.leaveTypes : DEFAULT_LEAVE_TYPES;
+      const preStaff = document.getElementById("leaveFilterStaff")?.value;
+      const today = getTodayISO();
+      openModal("Tambah Rekod Cuti", "Masukkan cuti yang belum direkodkan", `
+        <div class="space-y-2.5 text-xs">
+          <select id="ml_staff" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">${state.staff.map(s => `<option value="${s.id}" ${String(s.id) === String(preStaff) ? 'selected' : ''}>${s.name}</option>`).join("")}</select>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Tarikh Mula</label>
+              <input id="ml_start" type="date" value="${today}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Hingga</label>
+              <input id="ml_end" type="date" value="${today}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" />
+            </div>
+          </div>
+          <select id="ml_type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">${leaveTypes.map(t => `<option value="${t}">${t}</option>`).join("")}</select>
+          <button onclick="saveModalNewLeave()" class="w-full py-2.5 rounded-xl bg-amber-500 text-white font-bold hover:bg-amber-600">Simpan Rekod Cuti</button>
+        </div>
+      `);
+    }
+
+    function saveModalNewLeave() {
+      if (!state.isAdmin) return;
+      const start = document.getElementById("ml_start").value;
+      const end = document.getElementById("ml_end").value || start;
+      if (!start) return showToast("Pilih tarikh mula");
+      state.leaves.push({
+        id: Date.now(),
+        staffId: Number(document.getElementById("ml_staff").value),
+        startDate: start,
+        endDate: end >= start ? end : start,
+        type: document.getElementById("ml_type").value
+      });
+      saveData();
+      closeModal();
+      renderAll();
+      showToast("Rekod cuti disimpan");
+    }
+
+    function openEditLeaveModal(id) {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const l = state.leaves.find(x => x.id === id);
+      if (!l) return;
+      const leaveTypes = (state.leaveTypes && state.leaveTypes.length) ? state.leaveTypes : DEFAULT_LEAVE_TYPES;
+      openModal("Edit Rekod Cuti", "Kemaskini tarikh atau jenis cuti", `
+        <div class="space-y-2.5 text-xs">
+          <select id="el_staff" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">${state.staff.map(s => `<option value="${s.id}" ${s.id === l.staffId ? 'selected' : ''}>${s.name}</option>`).join("")}</select>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Tarikh Mula</label>
+              <input id="el_start" type="date" value="${l.startDate}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Hingga</label>
+              <input id="el_end" type="date" value="${l.endDate}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" />
+            </div>
+          </div>
+          <select id="el_type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">${leaveTypes.map(t => `<option value="${t}" ${t === l.type ? 'selected' : ''}>${t}</option>`).join("")}</select>
+          <button onclick="saveEditedLeave(${l.id})" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700">Simpan Perubahan</button>
+        </div>
+      `);
+    }
+
+    function saveEditedLeave(id) {
+      if (!state.isAdmin) return;
+      const l = state.leaves.find(x => x.id === id);
+      if (!l) return;
+      const start = document.getElementById("el_start").value;
+      const end = document.getElementById("el_end").value || start;
+      l.staffId = Number(document.getElementById("el_staff").value);
+      l.startDate = start;
+      l.endDate = end >= start ? end : start;
+      l.type = document.getElementById("el_type").value;
+      saveData();
+      closeModal();
+      renderAll();
+      showToast("Rekod cuti dikemas kini");
     }
 
     function openLeaveDateModal(iso) {
