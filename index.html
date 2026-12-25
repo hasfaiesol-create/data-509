@@ -978,8 +978,7 @@
       document.getElementById("statOnDuty").textContent = Math.max(0, state.staff.length - uniqueLeaveIds.size);
 
       const totalLeaveDays = state.leaves.reduce((acc, l) => {
-        const d1 = new Date(l.startDate), d2 = new Date(l.endDate);
-        return acc + Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+        return acc + getLeaveDurationDays(l.startDate, l.endDate, l.type);
       }, 0);
       document.getElementById("statLeaveDays").textContent = totalLeaveDays;
       document.getElementById("statLeaveRecords").textContent = `${state.leaves.length} rekod tahun ${state.year}`;
@@ -1375,11 +1374,29 @@
     }
 
     // ================= KALENDAR CUTI =================
-    function getLeaveDurationDays(startDate, endDate) {
+    function getLeaveDurationDays(startDate, endDate, leaveType = "") {
       if (!startDate) return 0;
-      const d1 = new Date(startDate);
-      const d2 = new Date(endDate || startDate);
-      return Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+      const t = String(leaveType || "").toLowerCase();
+      const isSickLeave = t.includes("mc") || t.includes("sakit");
+      const [sy, sm, sd] = startDate.split("-").map(Number);
+      const [ey, em, ed] = (endDate || startDate).split("-").map(Number);
+      const d1 = new Date(sy, sm - 1, sd);
+      const d2 = new Date(ey, em - 1, ed);
+      if (d2 < d1) return 1;
+
+      if (isSickLeave) {
+        return Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+      }
+
+      // Kira hari bekerja sahaja (tidak termasuk Sabtu & Ahad)
+      let count = 0;
+      const cur = new Date(d1);
+      while (cur <= d2) {
+        const day = cur.getDay();
+        if (day !== 0 && day !== 6) count++;
+        cur.setDate(cur.getDate() + 1);
+      }
+      return count;
     }
 
     function changeLeaveCalMonth(delta) {
@@ -1449,7 +1466,7 @@
       let totalDays = 0;
       let annualTakenDays = 0;
       filteredLeaves.forEach(l => {
-        const days = getLeaveDurationDays(l.startDate, l.endDate);
+        const days = getLeaveDurationDays(l.startDate, l.endDate, l.type);
         totalDays += days;
         if ((l.type || "").toLowerCase().includes("rehat")) annualTakenDays += days;
       });
@@ -1487,7 +1504,7 @@
             const keys = (c.keyword || c.label || "").toLowerCase().split("|").map(k => k.trim()).filter(Boolean);
             value = filteredLeaves.reduce((acc, l) => {
               const t = (l.type || "").toLowerCase();
-              return keys.some(k => t.includes(k)) ? acc + getLeaveDurationDays(l.startDate, l.endDate) : acc;
+              return keys.some(k => t.includes(k)) ? acc + getLeaveDurationDays(l.startDate, l.endDate, l.type) : acc;
             }, 0);
           }
           const isGcrEditable = c.kind === "gcr" && canEditGCR;
@@ -1506,7 +1523,7 @@
       document.getElementById("leaveRecordList").innerHTML = filteredLeaves.length
         ? filteredLeaves.map(l => {
             const s = state.staff.find(x => x.id === l.staffId);
-            const days = getLeaveDurationDays(l.startDate, l.endDate);
+            const days = getLeaveDurationDays(l.startDate, l.endDate, l.type);
             return `<div class="p-3 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <p class="font-bold text-xs text-slate-800 truncate">${s ? s.name : "-"}</p>
