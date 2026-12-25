@@ -715,7 +715,7 @@
         return showToast("Mod Admin dimatikan");
       }
       openModal("Mod Admin", "Masukkan PIN untuk menyunting data", `
-        <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN (asal: 1234)" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-center text-lg font-bold tracking-widest outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="pinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-center text-lg font-bold tracking-widest outline-none focus:ring-2 focus:ring-indigo-500" />
         <button onclick="verifyAdminPin()" class="w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700">Aktifkan Mod Admin</button>
       `);
       setTimeout(() => document.getElementById("pinInput")?.focus(), 100);
@@ -822,14 +822,19 @@
 
     function getDateRangeForFilter(type) {
       const now = new Date();
-      now.setHours(0,0,0,0);
+      now.setHours(0, 0, 0, 0);
       const start = new Date(now);
       const end = new Date(now);
       if (type === "week") {
-        end.setDate(end.getDate() + 6);
+        // Minggu kalendar semasa: Ahad hingga Sabtu
+        const day = now.getDay();
+        start.setDate(now.getDate() - day);
+        end.setDate(start.getDate() + 6);
       } else if (type === "next") {
-        start.setDate(start.getDate() + 7);
-        end.setDate(end.getDate() + 13);
+        // Minggu kalendar depan: Ahad minggu depan hingga Sabtu minggu depan
+        const day = now.getDay();
+        start.setDate(now.getDate() - day + 7);
+        end.setDate(start.getDate() + 6);
       }
       const toISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       return { start: toISO(start), end: toISO(end) };
