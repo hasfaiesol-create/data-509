@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -9,7 +9,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background: #f1f5f9; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; transition: background-color 0.25s, color 0.25s; }
     .admin-only { display: none; }
     body.is-admin .admin-only { display: flex; }
     body.is-admin .admin-only-inline { display: inline-flex; }
@@ -17,6 +17,33 @@
     .admin-only-inline, .admin-only-block { display: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ================= TEMA WARNA PORTAL ================= */
+    /* Tema: Dark */
+    body[data-theme="dark"] { background: #0b1120; color: #e2e8f0; }
+    body[data-theme="dark"] header { background: #020617 !important; }
+    body[data-theme="dark"] .bg-white { background-color: #1e293b !important; color: #f1f5f9 !important; }
+    body[data-theme="dark"] .bg-slate-50, body[data-theme="dark"] .bg-slate-100 { background-color: #0f172a !important; }
+    body[data-theme="dark"] .border-slate-100, body[data-theme="dark"] .border-slate-200 { border-color: #334155 !important; }
+    body[data-theme="dark"] .text-slate-900, body[data-theme="dark"] .text-slate-800 { color: #f8fafc !important; }
+    body[data-theme="dark"] .text-slate-700, body[data-theme="dark"] .text-slate-600 { color: #cbd5e1 !important; }
+    body[data-theme="dark"] .text-slate-500, body[data-theme="dark"] .text-slate-400 { color: #94a3b8 !important; }
+    body[data-theme="dark"] input, body[data-theme="dark"] select { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; }
+
+    /* Tema: Ocean */
+    body[data-theme="ocean"] { background: #e0f2fe; color: #0c4a6e; }
+    body[data-theme="ocean"] header { background: #0c4a6e !important; }
+    body[data-theme="ocean"] .border-slate-200 { border-color: #bae6fd !important; }
+
+    /* Tema: Emerald */
+    body[data-theme="emerald"] { background: #ecfdf5; color: #064e3b; }
+    body[data-theme="emerald"] header { background: #064e3b !important; }
+    body[data-theme="emerald"] .border-slate-200 { border-color: #a7f3d0 !important; }
+
+    /* Tema: Sunset */
+    body[data-theme="sunset"] { background: #fff7ed; color: #7c2d12; }
+    body[data-theme="sunset"] header { background: #7c2d12 !important; }
+    body[data-theme="sunset"] .border-slate-200 { border-color: #fed7aa !important; }
   </style>
 </head>
 <body class="text-slate-800 min-h-screen pb-16">
@@ -71,6 +98,9 @@
           <div class="border-t border-slate-100 my-1"></div>
           <button onclick="openMenuSettingsModal(); toggleDrawer();" class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 flex items-center gap-3">
             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i> Tetapan Paparan Menu
+          </button>
+          <button onclick="openThemeModal(); toggleDrawer();" class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 flex items-center gap-3">
+            <i data-lucide="palette" class="w-4 h-4 text-fuchsia-600"></i> Tukar Tema
           </button>
           <button onclick="openFirebaseModal(); toggleDrawer();" class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 flex items-center gap-3">
             <i data-lucide="cloud" class="w-4 h-4 text-sky-600"></i> Eksport & Firebase
@@ -349,15 +379,20 @@
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <p class="text-[11px] font-bold uppercase text-slate-700">Ringkasan & Senarai Cuti</p>
-            <button type="button" onclick="openAddLeaveModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500 text-white text-[10px] font-bold hover:bg-amber-600">
-              <i data-lucide="plus" class="w-3 h-3"></i> + Tambah Cuti
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openLeaveStatsModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold hover:bg-indigo-100 whitespace-nowrap">
+                <i data-lucide="sliders-horizontal" class="w-3 h-3"></i> Kad
+              </button>
+              <button type="button" onclick="openAddLeaveModal()" class="admin-only-inline items-center gap-1 px-3 py-1.5 rounded-full bg-amber-500 text-white text-[10px] font-bold hover:bg-amber-600 whitespace-nowrap">
+                <i data-lucide="plus" class="w-3 h-3"></i> Tambah Cuti
+              </button>
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <select id="leaveFilterStaff" onchange="renderLeaveSection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold outline-none"></select>
             <select id="leaveFilterMonth" onchange="renderLeaveSection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold outline-none"></select>
           </div>
-          <div id="leaveSummaryStats" class="grid grid-cols-3 gap-2 text-center"></div>
+          <div id="leaveSummaryStats" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center"></div>
         </div>
 
         <div id="leaveRecordList" class="space-y-2"></div>
@@ -453,16 +488,27 @@
       { key: "course", label: "HRMIS/EPSA" }
     ];
 
-    const DEFAULT_LEAVE_TYPES = ["Cuti Rehat", "Cuti Sakit (MC)", "Cuti Kecemasan", "Cuti Tanpa Rekod"];
+    const DEFAULT_LEAVE_TYPES = ["Cuti Rehat", "Cuti Sakit (MC)", "Cuti Kecemasan", "Cuti Tanpa Rekod", "Cuti Kelompok", "Cuti Gantian", "Off"];
+
+    const DEFAULT_LEAVE_STAT_CARDS = [
+      { id: "balance", label: "Baki Cuti", kind: "balance", color: "emerald" },
+      { id: "taken", label: "Cuti Diambil", kind: "taken", color: "amber" },
+      { id: "gcr", label: "Jumlah GCR", kind: "gcr", color: "indigo" },
+      { id: "mc", label: "MC / Sakit", kind: "type", keyword: "mc|sakit", color: "rose" },
+      { id: "gantian", label: "Cuti Gantian", kind: "type", keyword: "gantian", color: "sky" },
+      { id: "off", label: "Jumlah Off", kind: "type", keyword: "off", color: "slate" }
+    ];
 
     let state = {
       year: new Date().getFullYear(),
+      theme: "light",
       isAdmin: false,
       adminPin: "1234",
       firebaseUrl: DEFAULT_FIREBASE_URL,
       staff: [...DEFAULT_STAFF_LIST],
       leaves: [],
       leaveTypes: [...DEFAULT_LEAVE_TYPES],
+      leaveStatCards: [...DEFAULT_LEAVE_STAT_CARDS],
       duties: [],
       courses: [],
       customStaffColumns: [],
@@ -519,11 +565,13 @@
     function saveData() {
       const payload = {
         year: state.year,
+        theme: state.theme || "light",
         adminPin: state.adminPin,
         firebaseUrl: state.firebaseUrl || DEFAULT_FIREBASE_URL,
         staff: state.staff,
         leaves: state.leaves,
         leaveTypes: state.leaveTypes,
+        leaveStatCards: state.leaveStatCards,
         duties: state.duties,
         courses: state.courses,
         customStaffColumns: state.customStaffColumns,
@@ -571,11 +619,13 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload || {
             year: state.year,
+            theme: state.theme || "light",
             adminPin: state.adminPin,
             firebaseUrl: base,
             staff: state.staff,
             leaves: state.leaves,
             leaveTypes: state.leaveTypes,
+            leaveStatCards: state.leaveStatCards,
             duties: state.duties,
             courses: state.courses,
             customStaffColumns: state.customStaffColumns,
@@ -610,11 +660,13 @@
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             year: state.year,
+            theme: state.theme || "light",
             adminPin: state.adminPin,
             firebaseUrl: base,
             staff: state.staff,
             leaves: state.leaves,
             leaveTypes: state.leaveTypes,
+            leaveStatCards: state.leaveStatCards,
             duties: state.duties,
             courses: state.courses,
             customStaffColumns: state.customStaffColumns,
@@ -680,9 +732,11 @@
     function exportDataJSON() {
       const blob = new Blob([JSON.stringify({
         year: state.year,
+        theme: state.theme || "light",
         staff: state.staff,
         leaves: state.leaves,
         leaveTypes: state.leaveTypes,
+        leaveStatCards: state.leaveStatCards,
         duties: state.duties,
         courses: state.courses,
         customStaffColumns: state.customStaffColumns,
@@ -815,6 +869,47 @@
           </div>
         </button>
       `).join("");
+    }
+
+    function applyTheme(theme) {
+      const t = theme || "light";
+      state.theme = t;
+      document.body.setAttribute("data-theme", t);
+    }
+
+    function openThemeModal() {
+      const themes = [
+        { id: "light", name: "Light (Asal)", desc: "Cerah & bersih", swatch: "bg-slate-100 border-slate-300", bar: "bg-[#0f172a]" },
+        { id: "dark", name: "Dark Mode", desc: "Gelap & selesa mata", swatch: "bg-slate-900 border-slate-700", bar: "bg-slate-950" },
+        { id: "ocean", name: "Ocean", desc: "Biru laut segar", swatch: "bg-sky-100 border-sky-300", bar: "bg-sky-900" },
+        { id: "emerald", name: "Emerald", desc: "Hijau zamrud tenang", swatch: "bg-emerald-100 border-emerald-300", bar: "bg-emerald-900" },
+        { id: "sunset", name: "Sunset", desc: "Jingga hangat & moden", swatch: "bg-orange-100 border-orange-300", bar: "bg-orange-900" }
+      ];
+      openModal("Pilih Tema Portal", "Tukar warna & suasana paparan portal", `
+        <div class="grid grid-cols-1 gap-2.5">
+          ${themes.map(t => `
+            <button onclick="selectTheme('${t.id}')" class="w-full flex items-center justify-between p-3 rounded-2xl border transition text-left ${state.theme === t.id ? 'border-indigo-500 ring-2 ring-indigo-200 bg-indigo-50/40' : 'border-slate-200 hover:bg-slate-50'}">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl border overflow-hidden shrink-0 ${t.swatch}">
+                  <div class="h-3.5 w-full ${t.bar}"></div>
+                </div>
+                <div>
+                  <p class="font-bold text-sm text-slate-900">${t.name}</p>
+                  <p class="text-[11px] text-slate-500">${t.desc}</p>
+                </div>
+              </div>
+              ${state.theme === t.id ? `<span class="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold">Aktif</span>` : ""}
+            </button>
+          `).join("")}
+        </div>
+      `);
+    }
+
+    function selectTheme(themeId) {
+      applyTheme(themeId);
+      saveData();
+      openThemeModal();
+      showToast("Tema berjaya ditukar!");
     }
 
     function openMenuSettingsModal() {
@@ -1351,42 +1446,62 @@
         return sDate.getMonth() === m || eDate.getMonth() === m;
       }).sort((a, b) => (b.startDate || "").localeCompare(a.startDate || ""));
 
-      // Kira statistik Jumlah Cuti, GCR & MC
+      // Kira statistik dinamik untuk kad ringkasan cuti (Baki, Diambil, GCR, MC, Gantian, Off & Custom)
       let totalDays = 0;
-      let mcDays = 0;
+      let annualTakenDays = 0;
       filteredLeaves.forEach(l => {
         const days = getLeaveDurationDays(l.startDate, l.endDate);
         totalDays += days;
-        if ((l.type || "").toLowerCase().includes("mc") || (l.type || "").toLowerCase().includes("sakit")) {
-          mcDays += days;
-        }
+        if ((l.type || "").toLowerCase().includes("rehat")) annualTakenDays += days;
       });
 
       const targetStaffList = selectedStaff === "ALL"
         ? state.staff
         : state.staff.filter(s => String(s.id) === String(selectedStaff));
       const totalGCR = targetStaffList.reduce((acc, s) => acc + (Number(s.gcr) || 0), 0);
+      const totalEntitlement = targetStaffList.reduce((acc, s) => acc + (Number(s.annualLeaveEntitlement) || 25), 0);
+      const totalBalance = Math.max(0, totalEntitlement - annualTakenDays);
       const canEditGCR = state.isAdmin && selectedStaff !== "ALL";
+
+      const COLOR_MAP = {
+        emerald: { border: "border-emerald-200", text: "text-emerald-600" },
+        amber: { border: "border-amber-200", text: "text-amber-600" },
+        indigo: { border: "border-indigo-200", text: "text-indigo-600" },
+        rose: { border: "border-rose-200", text: "text-rose-600" },
+        sky: { border: "border-sky-200", text: "text-sky-600" },
+        slate: { border: "border-slate-300", text: "text-slate-700" }
+      };
+
+      const cards = (Array.isArray(state.leaveStatCards) && state.leaveStatCards.length)
+        ? state.leaveStatCards
+        : DEFAULT_LEAVE_STAT_CARDS;
 
       const statsEl = document.getElementById("leaveSummaryStats");
       if (statsEl) {
-        statsEl.innerHTML = `
-          <div class="bg-white border border-amber-200 rounded-xl p-2.5">
-            <p class="text-[10px] font-bold text-slate-400 uppercase">Jumlah Cuti</p>
-            <p class="text-lg font-extrabold text-amber-600">${totalDays} <span class="text-[10px] font-medium text-slate-500">hari</span></p>
-          </div>
-          <div class="bg-white border border-indigo-200 rounded-xl p-2.5">
-            <p class="text-[10px] font-bold text-slate-400 uppercase">GCR</p>
-            ${canEditGCR
-              ? `<button onclick="editStaffGCR(${Number(selectedStaff)})" title="Klik untuk edit GCR" class="text-lg font-extrabold text-indigo-600 hover:underline">${totalGCR} <span class="text-[10px] font-medium text-slate-500">✎</span></button>`
-              : `<p class="text-lg font-extrabold text-indigo-600">${totalGCR} <span class="text-[10px] font-medium text-slate-500">hari</span></p>`
-            }
-          </div>
-          <div class="bg-white border border-rose-200 rounded-xl p-2.5">
-            <p class="text-[10px] font-bold text-slate-400 uppercase">MC / Sakit</p>
-            <p class="text-lg font-extrabold text-rose-600">${mcDays} <span class="text-[10px] font-medium text-slate-500">hari</span></p>
-          </div>
-        `;
+        statsEl.innerHTML = cards.map(c => {
+          const clr = COLOR_MAP[c.color] || COLOR_MAP.indigo;
+          let value = 0;
+          if (c.kind === "balance") value = totalBalance;
+          else if (c.kind === "taken") value = totalDays;
+          else if (c.kind === "gcr") value = totalGCR;
+          else if (c.kind === "type") {
+            const keys = (c.keyword || c.label || "").toLowerCase().split("|").map(k => k.trim()).filter(Boolean);
+            value = filteredLeaves.reduce((acc, l) => {
+              const t = (l.type || "").toLowerCase();
+              return keys.some(k => t.includes(k)) ? acc + getLeaveDurationDays(l.startDate, l.endDate) : acc;
+            }, 0);
+          }
+          const isGcrEditable = c.kind === "gcr" && canEditGCR;
+          return `
+            <div class="bg-white border ${clr.border} rounded-xl p-2.5">
+              <p class="text-[10px] font-bold text-slate-400 uppercase truncate">${c.label}</p>
+              ${isGcrEditable
+                ? `<button onclick="editStaffGCR(${Number(selectedStaff)})" title="Klik untuk edit GCR" class="text-lg font-extrabold ${clr.text} hover:underline">${value} <span class="text-[10px] font-medium text-slate-500">✎</span></button>`
+                : `<p class="text-lg font-extrabold ${clr.text}">${value} <span class="text-[10px] font-medium text-slate-500">hari</span></p>`
+              }
+            </div>
+          `;
+        }).join("");
       }
 
       document.getElementById("leaveRecordList").innerHTML = filteredLeaves.length
@@ -1408,6 +1523,64 @@
             </div>`;
           }).join("")
         : `<p class="text-xs text-slate-400 italic text-center py-3">Tiada rekod cuti bagi pilihan ini.</p>`;
+    }
+
+    function openLeaveStatsModal() {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      if (!Array.isArray(state.leaveStatCards) || !state.leaveStatCards.length) {
+        state.leaveStatCards = [...DEFAULT_LEAVE_STAT_CARDS];
+      }
+      openModal("Urus Kad Ringkasan Cuti", "Tambah atau padam kad statistik cuti", `
+        <div class="space-y-2">
+          ${state.leaveStatCards.map((c, i) => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 text-xs">
+              <div>
+                <p class="font-bold text-slate-800">${c.label}</p>
+                <p class="text-[10px] text-slate-400">${c.kind === 'type' ? `Kira rekod jenis: "${c.keyword}"` : `Kira automatik (${c.kind})`}</p>
+              </div>
+              <button onclick="deleteLeaveStatCard(${i})" class="text-rose-600 font-bold">Padam</button>
+            </div>
+          `).join("")}
+        </div>
+        <div class="pt-3 border-t border-slate-100 space-y-2 text-xs">
+          <p class="font-bold text-slate-700">+ Tambah Kad Statistik Custom</p>
+          <input id="lsc_label" type="text" placeholder="Nama kad (cth: Cuti Kelompok / Cuti Tanpa Rekod)" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none" />
+          <input id="lsc_keyword" type="text" placeholder="Kata kunci jenis cuti (cth: kelompok / tanpa rekod)" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none" />
+          <select id="lsc_color" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white outline-none">
+            <option value="emerald">Hijau (Emerald)</option>
+            <option value="amber">Kuning (Amber)</option>
+            <option value="indigo">Ungu / Biru (Indigo)</option>
+            <option value="rose">Merah (Rose)</option>
+            <option value="sky">Biru Laut (Sky)</option>
+            <option value="slate">Kelabu (Slate)</option>
+          </select>
+          <button onclick="addLeaveStatCard()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700">+ Tambah Kad</button>
+        </div>
+      `);
+    }
+
+    function addLeaveStatCard() {
+      if (!state.isAdmin) return;
+      const label = document.getElementById("lsc_label")?.value.trim();
+      const keyword = document.getElementById("lsc_keyword")?.value.trim() || label;
+      const color = document.getElementById("lsc_color")?.value || "indigo";
+      if (!label) return showToast("Masukkan nama kad");
+      if (!Array.isArray(state.leaveStatCards)) state.leaveStatCards = [...DEFAULT_LEAVE_STAT_CARDS];
+      state.leaveStatCards.push({ id: "stat_" + Date.now(), label, kind: "type", keyword, color });
+      saveData();
+      renderLeaveSection();
+      openLeaveStatsModal();
+      showToast("Kad statistik ditambah");
+    }
+
+    function deleteLeaveStatCard(index) {
+      if (!state.isAdmin) return;
+      if (!Array.isArray(state.leaveStatCards) || state.leaveStatCards.length <= 1) return showToast("Minimum 1 kad diperlukan");
+      state.leaveStatCards.splice(index, 1);
+      saveData();
+      renderLeaveSection();
+      openLeaveStatsModal();
+      showToast("Kad statistik dipadam");
     }
 
     function editStaffGCR(staffId) {
@@ -1551,7 +1724,7 @@
             </div>
             <div class="flex gap-2">
               <select id="ql_type" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white">${leaveTypes.map(t => `<option value="${t}">${t}</option>`).join("")}</select>
-              <button type="button" onclick="openLeaveTypesModal()" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 font-bold shrink-0">+ Jenis</button>
+              <button type="button" onclick="openLeaveTypesModal()" title="Tambah / Urus Jenis Cuti" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-200 shrink-0">+ Jenis</button>
             </div>
             <button onclick="addQuickLeave()" class="w-full py-2.5 rounded-xl bg-amber-500 text-white font-bold">Simpan Cuti</button>
           </div>
@@ -1875,6 +2048,7 @@
 
     window.onload = function () {
       loadData();
+      applyTheme(state.theme || "light");
       const now = new Date();
       document.getElementById("todayDateLabel").textContent = `${DAYS_MY[now.getDay()]}, ${now.getDate()} ${MONTHS_MY[now.getMonth()]} ${now.getFullYear()}`;
       document.getElementById("yearSelect").value = String(state.year);
@@ -1889,3 +2063,5 @@
     };
   </script>
 </body>
+</html>
+```
