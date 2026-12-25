@@ -39,8 +39,9 @@
               <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
               <span id="todayDateLabel">Memuatkan...</span>
             </span>
-            <span class="inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span> Lokal
+            <span id="syncStatusBadge" onclick="openFirebaseModal()" title="Klik untuk tetapan Firebase" class="cursor-pointer inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
+              <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="syncStatusText">Lokal</span>
             </span>
           </div>
         </div>
@@ -69,6 +70,9 @@
           <div class="border-t border-slate-100 my-1"></div>
           <button onclick="openMenuSettingsModal(); toggleDrawer();" class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 flex items-center gap-3">
             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i> Tetapan Paparan Menu
+          </button>
+          <button onclick="openFirebaseModal(); toggleDrawer();" class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 flex items-center gap-3">
+            <i data-lucide="cloud" class="w-4 h-4 text-sky-600"></i> Eksport & Firebase
           </button>
         </div>
       </div>
@@ -438,6 +442,7 @@
       year: new Date().getFullYear(),
       isAdmin: false,
       adminPin: "1234",
+      firebaseUrl: "",
       staff: [...DEFAULT_STAFF_LIST],
       leaves: [],
       leaveTypes: [...DEFAULT_LEAVE_TYPES],
@@ -489,20 +494,183 @@
     }
 
     function saveData() {
+      const payload = {
+        year: state.year,
+        adminPin: state.adminPin,
+        firebaseUrl: state.firebaseUrl || "",
+        staff: state.staff,
+        leaves: state.leaves,
+        leaveTypes: state.leaveTypes,
+        duties: state.duties,
+        courses: state.courses,
+        customStaffColumns: state.customStaffColumns,
+        visibleStaffColumns: state.visibleStaffColumns,
+        visibleQuickMenus: state.visibleQuickMenus
+      };
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          year: state.year,
-          adminPin: state.adminPin,
-          staff: state.staff,
-          leaves: state.leaves,
-          leaveTypes: state.leaveTypes,
-          duties: state.duties,
-          courses: state.courses,
-          customStaffColumns: state.customStaffColumns,
-          visibleStaffColumns: state.visibleStaffColumns,
-          visibleQuickMenus: state.visibleQuickMenus
-        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (e) { console.error(e); }
+      if (state.firebaseUrl) {
+        pushToFirebase(payload, true);
+      }
+    }
+
+    function updateSyncBadge(status, text) {
+      const dot = document.getElementById("syncStatusDot");
+      const label = document.getElementById("syncStatusText");
+      if (!dot || !label) return;
+      if (status === "online") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        label.textContent = text || "Online";
+      } else if (status === "syncing") {
+        dot.className = "w-2 h-2 rounded-full bg-sky-400 animate-pulse";
+        label.textContent = text || "Menyegerak...";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        label.textContent = text || "Lokal";
+      }
+    }
+
+    function normalizeFirebaseUrl(url) {
+      if (!url) return "";
+      let u = url.trim().replace(/\/+$/, "");
+      if (u.endsWith(".json")) u = u.slice(0, -5);
+      return u;
+    }
+
+    async function pushToFirebase(payload, silent = false) {
+      const base = normalizeFirebaseUrl(state.firebaseUrl);
+      if (!base) return;
+      try {
+        if (!silent) updateSyncBadge("syncing", "Menghantar...");
+        const res = await fetch(`${base}/portal509.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload || {
+            year: state.year,
+            adminPin: state.adminPin,
+            firebaseUrl: base,
+            staff: state.staff,
+            leaves: state.leaves,
+            leaveTypes: state.leaveTypes,
+            duties: state.duties,
+            courses: state.courses,
+            customStaffColumns: state.customStaffColumns,
+            visibleStaffColumns: state.visibleStaffColumns,
+            visibleQuickMenus: state.visibleQuickMenus
+          })
+        });
+        if (!res.ok) throw new Error("Gagal simpan");
+        updateSyncBadge("online", "Online");
+        if (!silent) showToast("Data berjaya disimpan ke Firebase!");
+      } catch (e) {
+        updateSyncBadge("local", "Lokal");
+        if (!silent) showToast("Gagal menyambung ke Firebase");
+      }
+    }
+
+    async function pullFromFirebase(silent = false) {
+      const base = normalizeFirebaseUrl(state.firebaseUrl);
+      if (!base) return;
+      try {
+        if (!silent) updateSyncBadge("syncing", "Menarik...");
+        const res = await fetch(`${base}/portal509.json`);
+        if (!res.ok) throw new Error("Gagal tarik");
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          state = {
+            ...state,
+            ...data,
+            firebaseUrl: base,
+            isAdmin: state.isAdmin,
+            editingStaffId: null
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            year: state.year,
+            adminPin: state.adminPin,
+            firebaseUrl: base,
+            staff: state.staff,
+            leaves: state.leaves,
+            leaveTypes: state.leaveTypes,
+            duties: state.duties,
+            courses: state.courses,
+            customStaffColumns: state.customStaffColumns,
+            visibleStaffColumns: state.visibleStaffColumns,
+            visibleQuickMenus: state.visibleQuickMenus
+          }));
+          renderAll();
+        }
+        updateSyncBadge("online", "Online");
+        if (!silent) showToast("Data berjaya ditarik dari Firebase!");
+      } catch (e) {
+        updateSyncBadge("local", "Lokal");
+        if (!silent) showToast("Gagal tarik data dari Firebase");
+      }
+    }
+
+    function openFirebaseModal() {
+      openModal("Eksport & Firebase", "Sambungan pangkalan data awan (Online)", `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="text-[10px] font-bold text-slate-500 uppercase">URL Firebase Realtime Database</label>
+            <input id="fbUrlInput" type="url" value="${state.firebaseUrl || ''}" placeholder="https://nama-projek-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-sky-500" />
+            <p class="text-[10px] text-slate-400 mt-1">Tampal URL Firebase anda supaya lencana bertukar kepada <b>● Online</b> dan data disegerak automatik.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="saveAndPullFirebase()" class="py-2.5 rounded-xl bg-sky-600 text-white font-bold hover:bg-sky-700">Tarik dari Firebase</button>
+            <button onclick="saveAndPushFirebase()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700">Hantar ke Firebase</button>
+          </div>
+          ${state.firebaseUrl ? `<button onclick="disconnectFirebase()" class="w-full py-2 rounded-xl bg-rose-50 text-rose-600 font-bold">Putuskan Sambungan (Kembali Lokal)</button>` : ""}
+          <div class="border-t border-slate-100 pt-3 flex gap-2">
+            <button onclick="exportDataJSON()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-white font-bold">Muat Turun Sandaran (.json)</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveAndPullFirebase() {
+      const url = normalizeFirebaseUrl(document.getElementById("fbUrlInput")?.value || "");
+      if (!url) return showToast("Masukkan URL Firebase dahulu");
+      state.firebaseUrl = url;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, isAdmin: undefined, editingStaffId: undefined }));
+      closeModal();
+      pullFromFirebase(false);
+    }
+
+    function saveAndPushFirebase() {
+      const url = normalizeFirebaseUrl(document.getElementById("fbUrlInput")?.value || "");
+      if (!url) return showToast("Masukkan URL Firebase dahulu");
+      state.firebaseUrl = url;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, isAdmin: undefined, editingStaffId: undefined }));
+      closeModal();
+      pushToFirebase(null, false);
+    }
+
+    function disconnectFirebase() {
+      state.firebaseUrl = "";
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, isAdmin: undefined, editingStaffId: undefined }));
+      updateSyncBadge("local", "Lokal");
+      closeModal();
+      showToast("Sambungan Firebase diputuskan");
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify({
+        year: state.year,
+        staff: state.staff,
+        leaves: state.leaves,
+        leaveTypes: state.leaveTypes,
+        duties: state.duties,
+        courses: state.courses,
+        customStaffColumns: state.customStaffColumns,
+        visibleStaffColumns: state.visibleStaffColumns,
+        visibleQuickMenus: state.visibleQuickMenus
+      }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `portal-509-backup-${getTodayISO()}.json`;
+      a.click();
+      showToast("Sandaran JSON dimuat turun");
     }
 
     function showToast(msg) {
@@ -1495,6 +1663,12 @@
       document.getElementById("yearSelect").value = String(state.year);
       document.getElementById("bdayMonthFilter").innerHTML = MONTHS_MY.map((m, i) => `<option value="${i}" ${i === now.getMonth() ? 'selected' : ''}>${m}</option>`).join("");
       renderAll();
+      if (state.firebaseUrl) {
+        updateSyncBadge("online", "Online");
+        pullFromFirebase(true);
+      } else {
+        updateSyncBadge("local", "Lokal");
+      }
     };
   </script>
 </body>
