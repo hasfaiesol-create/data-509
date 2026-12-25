@@ -314,7 +314,7 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="toggleStaffSort()" id="staffSortBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
-            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> Susun A-Z
+            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> Susun Manual
           </button>
           <button onclick="openStaffColumnsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">
             <i data-lucide="columns-3" class="w-3.5 h-3.5"></i> Lajur
@@ -519,7 +519,7 @@
       customStaffColumns: [],
       visibleStaffColumns: ["role", "placement", "phone", "dob", "annualLeaveEntitlement", "course"],
       visibleQuickMenus: { staff: true, leave: true, course: true, duty: true },
-      staffSortAsc: true,
+      staffSortMode: "manual",
       editingStaffId: null,
       driverWidgetFilter: "today",
       leaveWidgetFilter: "today",
@@ -1060,25 +1060,48 @@
 
     // ================= STAFF TABLE + INLINE EDIT =================
     function toggleStaffSort() {
-      state.staffSortAsc = !state.staffSortAsc;
-      document.getElementById("staffSortBtn").innerHTML = `<i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> ${state.staffSortAsc ? 'Susun A-Z' : 'Susun Z-A'}`;
+      const modes = ["manual", "asc", "desc"];
+      const idx = modes.indexOf(state.staffSortMode || "manual");
+      state.staffSortMode = modes[(idx + 1) % modes.length];
+      const labels = { manual: "Susun Manual", asc: "Susun A-Z", desc: "Susun Z-A" };
+      document.getElementById("staffSortBtn").innerHTML = `<i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> ${labels[state.staffSortMode]}`;
       renderStaffTable();
+    }
+
+    function moveStaffOrder(id, direction) {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const idx = state.staff.findIndex(s => s.id === id);
+      if (idx === -1) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= state.staff.length) return;
+      const temp = state.staff[idx];
+      state.staff[idx] = state.staff[targetIdx];
+      state.staff[targetIdx] = temp;
+      state.staffSortMode = "manual";
+      const btn = document.getElementById("staffSortBtn");
+      if (btn) btn.innerHTML = `<i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> Susun Manual`;
+      saveData();
+      renderAll();
     }
 
     function renderStaffTable() {
       const q = (document.getElementById("staffSearchInput")?.value || "").toLowerCase();
       const pf = document.getElementById("staffPlacementFilter")?.value || "ALL";
-      const list = state.staff.filter(s => {
+      const sortMode = state.staffSortMode || "manual";
+      let list = state.staff.filter(s => {
         const matchQ = !q || (s.name || "").toLowerCase().includes(q) || (s.deptNo || "").toLowerCase().includes(q);
         const matchP = pf === "ALL" || s.placement === pf;
         return matchQ && matchP;
-      }).sort((a,b) => state.staffSortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
+      });
+      if (sortMode === "asc") list = list.slice().sort((a,b) => a.name.localeCompare(b.name));
+      else if (sortMode === "desc") list = list.slice().sort((a,b) => b.name.localeCompare(a.name));
 
       document.getElementById("staffCountBadge").textContent = list.length;
       const cols = getAllStaffColumns().filter(c => state.visibleStaffColumns.includes(c.key));
 
       document.getElementById("staffTableHead").innerHTML = `
         <tr>
+          <th class="py-2.5 px-2 text-center w-10">Bil</th>
           <th class="py-2.5 px-2.5">Nama</th>
           ${cols.map(c => `<th class="py-2.5 px-2 whitespace-nowrap">${c.label}</th>`).join("")}
           ${state.isAdmin ? `<th class="py-2.5 px-2 text-center">Tindakan</th>` : ""}
@@ -1086,12 +1109,13 @@
       `;
 
       document.getElementById("staffTableBody").innerHTML = list.length
-        ? list.map(s => {
+        ? list.map((s, idx) => {
           const isEditing = state.isAdmin && state.editingStaffId === s.id;
           if (isEditing) {
             const placements = ["Markas Rejimen", "Batalion 1", "Batalion 2", "Batalion 3"];
             return `
               <tr class="bg-indigo-50/70">
+                <td class="py-2 px-2 text-center font-bold text-slate-500">${idx + 1}</td>
                 <td class="py-2 px-2 min-w-[160px]">
                   <input id="inline_name_${s.id}" type="text" value="${s.name || ""}" class="w-full px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none focus:ring-1 focus:ring-indigo-500" />
                 </td>
@@ -1140,6 +1164,7 @@
           }
           return `
             <tr onclick="openStaffDetailModal(${s.id})" class="hover:bg-slate-50 cursor-pointer">
+              <td class="py-3 px-2 text-center font-bold text-slate-500">${idx + 1}</td>
               <td class="py-3 px-2.5 font-semibold text-slate-800 min-w-[140px]">${s.name}</td>
               ${cols.map(c => {
                 let val = "-";
@@ -1163,14 +1188,24 @@
                 return `<td class="py-3 px-2 text-slate-600 whitespace-nowrap">${val}</td>`;
               }).join("")}
               ${state.isAdmin ? `<td class="py-3 px-2 text-center whitespace-nowrap">
-                <button onclick="event.stopPropagation(); startInlineEdit(${s.id})" title="Edit dalam lajur" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 border border-indigo-100 transition">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
+                <div class="inline-flex items-center gap-1">
+                  ${sortMode === "manual" && !q && pf === "ALL" ? `
+                    <button onclick="event.stopPropagation(); moveStaffOrder(${s.id}, -1)" title="Naikkan kedudukan" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 transition text-[10px]">
+                      <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button onclick="event.stopPropagation(); moveStaffOrder(${s.id}, 1)" title="Turunkan kedudukan" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 transition text-[10px]">
+                      <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                    </button>
+                  ` : ""}
+                  <button onclick="event.stopPropagation(); startInlineEdit(${s.id})" title="Edit dalam lajur" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 border border-indigo-100 transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
               </td>` : ""}
             </tr>
           `;
         }).join("")
-        : `<tr><td colspan="${cols.length + (state.isAdmin ? 2 : 1)}" class="py-6 text-center text-slate-400 italic">Tiada staf dijumpai.</td></tr>`;
+        : `<tr><td colspan="${cols.length + (state.isAdmin ? 3 : 2)}" class="py-6 text-center text-slate-400 italic">Tiada staf dijumpai.</td></tr>`;
 
       if (window.lucide) lucide.createIcons();
     }
