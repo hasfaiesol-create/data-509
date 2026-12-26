@@ -493,10 +493,16 @@
     const STAFF_ROLE_OPTIONS = ["Kerani", "Pembantu Perkhidmatan", "Pembantu Awam", "Pembantu Awam (Pemandu)"];
 
     const DEFAULT_LEAVE_STAT_CARDS = [
-      { id: "balance", label: "Baki Cuti", kind: "balance", color: "emerald" },
-      { id: "entitlement", label: "Kelayakan 2026", kind: "entitlement", color: "indigo" },
       { id: "carry", label: "Baki Cuti 2025", kind: "carry", color: "emerald" },
+      { id: "entitlement", label: "Kelayakan 2026", kind: "entitlement", color: "indigo" },
+      { id: "total_entitlement", label: "Jumlah Kelayakan", kind: "total_entitlement", color: "sky" },
       { id: "taken", label: "Cuti Diambil", kind: "taken", color: "amber" },
+      { id: "carry_balance", label: "Baki Tahun Lepas", kind: "carry_balance", color: "emerald", hidden: true },
+      { id: "current_balance", label: "Baki Tahun Semasa", kind: "current_balance", color: "sky", hidden: true },
+      { id: "balance", label: "Baki Cuti", kind: "balance", color: "emerald" },
+      { id: "gcr_year", label: "GCR Tahun Semasa", kind: "gcr_year", color: "indigo", hidden: true },
+      { id: "carry_forward_next", label: "Dibawa Kehadapan", kind: "carry_forward_next", color: "sky", hidden: true },
+      { id: "expire", label: "Dijangka Luput", kind: "expire", color: "rose", hidden: true },
       { id: "gcr", label: "Jumlah GCR", kind: "gcr", color: "indigo" },
       { id: "mc", label: "MC / Sakit", kind: "type", keyword: "mc|sakit", color: "rose" },
       { id: "gantian", label: "Cuti Gantian", kind: "type", keyword: "gantian", color: "sky" },
@@ -1593,13 +1599,22 @@
 
       const targetStaffList = selectedStaff === "ALL" ? state.staff : state.staff.filter(s => String(s.id) === String(selectedStaff));
       const totalGCR = targetStaffList.reduce((acc, s) => acc + (Number(s.gcr) || 0), 0);
+      const totalGcrYear = targetStaffList.reduce((acc, s) => acc + (Number(s.gcrYear) || 0), 0);
       const totalCarryForward = targetStaffList.reduce((acc, s) => acc + (Number(s.carryForwardLeave) || 0), 0);
       const totalEntitlement = targetStaffList.reduce((acc, s) => acc + (Number(s.annualLeaveEntitlement) || 25), 0);
-      const totalAvailable = totalEntitlement + (calcSettings.includeCarryForward !== false ? totalCarryForward : 0);
+      const includeCarry = calcSettings.includeCarryForward !== false;
+      const totalAvailable = totalEntitlement + (includeCarry ? totalCarryForward : 0);
+
+      // Pengiraan tepat mengikut HRMIS:
+      // 1. Cuti diambil akan menolak Baki Tahun Lepas dahulu, kemudian Baki Tahun Semasa
+      const carryUsed = includeCarry ? Math.min(totalCarryForward, deductedTakenDays) : 0;
+      const carryBalance = Math.max(0, totalCarryForward - carryUsed);
+      const currentUsed = Math.max(0, deductedTakenDays - carryUsed);
+      const currentBalance = Math.max(0, totalEntitlement - currentUsed);
       const totalBalance = Math.max(0, totalAvailable - deductedTakenDays);
-      const canEditGCR = state.isAdmin && selectedStaff !== "ALL";
-      const canEditCarry = state.isAdmin && selectedStaff !== "ALL";
-      const canEditEntitlement = state.isAdmin && selectedStaff !== "ALL";
+      // 2. Cuti Dibawa Kehadapan = Jumlah Baki Cuti - GCR Tahun Semasa
+      const carryForwardNext = Math.max(0, totalBalance - totalGcrYear);
+      const expireDays = 0;
 
       const COLOR_MAP = {
         emerald: { border: "border-emerald-200", text: "text-emerald-600" },
@@ -1610,40 +1625,58 @@
         slate: { border: "border-slate-300", text: "text-slate-700" }
       };
 
-      const cards = (Array.isArray(state.leaveStatCards) && state.leaveStatCards.length) ? state.leaveStatCards : DEFAULT_LEAVE_STAT_CARDS;
+      const canEditSingle = state.isAdmin && selectedStaff !== "ALL";
+      const singleStaffId = Number(selectedStaff);
+      const cards = ((Array.isArray(state.leaveStatCards) && state.leaveStatCards.length) ? state.leaveStatCards : DEFAULT_LEAVE_STAT_CARDS)
+        .filter(c => !c.hidden);
+
       const statsEl = document.getElementById("leaveSummaryStats");
       if (statsEl) {
         statsEl.innerHTML = cards.map(c => {
           const clr = COLOR_MAP[c.color] || COLOR_MAP.indigo;
+          const lbl = String(c.label || "").toLowerCase();
           let value = 0;
-          if (c.kind === "balance") value = totalBalance;
-          else if (c.kind === "entitlement") value = totalEntitlement;
-          else if (c.kind === "taken") value = totalDays;
-          else if (c.kind === "carry") value = totalCarryForward;
-          else if (c.kind === "gcr") value = totalGCR;
-          else if (c.kind === "type") {
+          let editFn = null;
+          if (c.kind === "total_entitlement" || lbl.includes("jumlah kelayakan") || lbl.includes("jumlah kelayakkan")) {
+            value = totalAvailable;
+          } else if (c.kind === "entitlement" || lbl.includes("kelayakan") || lbl.includes("kelayakkan")) {
+            // Kelayakan Cuti 2026 kekal tidak berubah (25 + 15 = 40 hari) walaupun cuti diambil
+            value = totalAvailable;
+            if (canEditSingle) editFn = `editStaffEntitlement(${singleStaffId})`;
+          } else if (c.kind === "carry_balance" || lbl.includes("baki tahun lepas")) {
+            value = carryBalance;
+          } else if (c.kind === "current_balance" || lbl.includes("baki tahun semasa")) {
+            value = currentBalance;
+          } else if (c.kind === "gcr_year" || lbl.includes("gcr tahun semasa") || lbl.includes("gantian cuti rehat")) {
+            value = totalGcrYear;
+            if (canEditSingle) editFn = `editStaffGcrYear(${singleStaffId})`;
+          } else if (c.kind === "carry_forward_next" || lbl.includes("dibawa kehadapan")) {
+            value = carryForwardNext;
+          } else if (c.kind === "expire" || lbl.includes("luput")) {
+            value = expireDays;
+          } else if (c.kind === "balance" || lbl.includes("baki cuti 2026")) {
+            value = totalBalance;
+          } else if (c.kind === "carry" || lbl.includes("baki cuti 2025") || lbl.includes("dibawa tahun lepas")) {
+            value = totalCarryForward;
+            if (canEditSingle) editFn = `editStaffCarryForward(${singleStaffId})`;
+          } else if (c.kind === "taken") {
+            value = deductedTakenDays;
+          } else if (c.kind === "gcr") {
+            value = totalGCR;
+            if (canEditSingle) editFn = `editStaffGCR(${singleStaffId})`;
+          } else if (c.kind === "type") {
             const keys = (c.keyword || c.label || "").toLowerCase().split("|").map(k => k.trim()).filter(Boolean);
-            if (keys.some(k => k.includes("2025") || k.includes("baki cuti 2025"))) {
-              value = totalCarryForward;
-            } else {
-              value = filteredLeaves.reduce((acc, l) => {
-                const t = (l.type || "").toLowerCase();
-                return keys.some(k => t.includes(k)) ? acc + getLeaveDurationDays(l.startDate, l.endDate, l.type) : acc;
-              }, 0);
-            }
+            value = filteredLeaves.reduce((acc, l) => {
+              const t = (l.type || "").toLowerCase();
+              return keys.some(k => t.includes(k)) ? acc + getLeaveDurationDays(l.startDate, l.endDate, l.type) : acc;
+            }, 0);
           }
-          const isGcrEditable = c.kind === "gcr" && canEditGCR;
-          const isCarryEditable = (c.kind === "carry" || (c.label || "").toLowerCase().includes("2025")) && canEditCarry;
-          const isEntitlementEditable = c.kind === "entitlement" && canEditEntitlement;
+
           return `
             <div class="bg-white border ${clr.border} rounded-xl p-2.5">
               <p class="text-[10px] font-bold text-slate-400 uppercase truncate">${c.label}</p>
-              ${isGcrEditable
-                ? `<button onclick="editStaffGCR(${Number(selectedStaff)})" title="Klik untuk edit GCR" class="text-lg font-extrabold ${clr.text} hover:underline">${value} <span class="text-[10px] font-medium text-slate-500">✎</span></button>`
-                : isCarryEditable
-                ? `<button onclick="editStaffCarryForward(${Number(selectedStaff)})" title="Klik untuk edit Baki Cuti 2025" class="text-lg font-extrabold ${clr.text} hover:underline">${value} <span class="text-[10px] font-medium text-slate-500">✎</span></button>`
-                : isEntitlementEditable
-                ? `<button onclick="editStaffEntitlement(${Number(selectedStaff)})" title="Klik untuk edit Kelayakan Cuti" class="text-lg font-extrabold ${clr.text} hover:underline">${value} <span class="text-[10px] font-medium text-slate-500">✎</span></button>`
+              ${editFn
+                ? `<button type="button" onclick="${editFn}" title="Klik untuk edit" class="text-lg font-extrabold ${clr.text} hover:underline">${value} <span class="text-[10px] font-medium text-slate-500">✎</span></button>`
                 : `<p class="text-lg font-extrabold ${clr.text}">${value} <span class="text-[10px] font-medium text-slate-500">hari</span></p>`
               }
             </div>
@@ -1675,16 +1708,17 @@
     function openLeaveStatsModal() {
       if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
       if (!Array.isArray(state.leaveStatCards) || !state.leaveStatCards.length) state.leaveStatCards = [...DEFAULT_LEAVE_STAT_CARDS];
-      openModal("Urus Kad Ringkasan Cuti", "Ubah nama, tambah atau padam kad statistik cuti", `
+      openModal("Urus Kad Ringkasan Cuti", "Ubah nama, sembunyi, tambah atau padam kad statistik cuti", `
         <div class="space-y-2">
           ${state.leaveStatCards.map((c, i) => `
-            <div class="p-2.5 rounded-xl border border-slate-200 text-xs space-y-1.5">
-              <div class="flex items-center gap-2">
-                <input id="lsc_edit_label_${i}" type="text" value="${c.label}" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="p-2.5 rounded-xl border border-slate-200 text-xs space-y-1.5 ${c.hidden ? 'bg-slate-50 opacity-75' : 'bg-white'}">
+              <div class="flex items-center gap-1.5">
+                <input id="lsc_edit_label_${i}" type="text" value="${c.label}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button onclick="toggleLeaveStatCardVisibility(${i})" title="${c.hidden ? 'Papar kad' : 'Sembunyi kad'}" class="px-2 py-1.5 rounded-lg border font-bold shrink-0 ${c.hidden ? 'bg-slate-200 text-slate-700 border-slate-300' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">${c.hidden ? 'Papar' : 'Hide'}</button>
                 <button onclick="updateLeaveStatCard(${i})" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold shrink-0 hover:bg-indigo-100">Simpan</button>
                 <button onclick="deleteLeaveStatCard(${i})" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-600 font-bold shrink-0 hover:bg-rose-100">Padam</button>
               </div>
-              <p class="text-[10px] text-slate-400 px-0.5">${c.kind === 'type' ? `Kira rekod jenis: "${c.keyword}"` : `Kira automatik (${c.kind})`}</p>
+              <p class="text-[10px] text-slate-400 px-0.5">${c.kind === 'type' ? `Kira rekod jenis: "${c.keyword}"` : `Kira automatik (${c.kind})`} ${c.hidden ? '• <span class="text-amber-600 font-bold">Disembunyikan</span>' : ''}</p>
             </div>
           `).join("")}
         </div>
@@ -1727,6 +1761,16 @@
       showToast("Nama kad dikemas kini");
     }
 
+    function toggleLeaveStatCardVisibility(index) {
+      if (!state.isAdmin) return;
+      if (!Array.isArray(state.leaveStatCards) || !state.leaveStatCards[index]) return;
+      state.leaveStatCards[index].hidden = !state.leaveStatCards[index].hidden;
+      saveData();
+      renderLeaveSection();
+      openLeaveStatsModal();
+      showToast(state.leaveStatCards[index].hidden ? "Kad disembunyikan" : "Kad dipaparkan semula");
+    }
+
     function deleteLeaveStatCard(index) {
       if (!state.isAdmin) return;
       if (!Array.isArray(state.leaveStatCards) || state.leaveStatCards.length <= 1) return showToast("Minimum 1 kad diperlukan");
@@ -1763,14 +1807,40 @@
       showToast("GCR berjaya dikemas kini");
     }
 
+    function editStaffGcrYear(staffId) {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const s = state.staff.find(x => x.id === staffId);
+      if (!s) return;
+      openModal("Gantian Cuti Rehat (GCR)", s.name, `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="text-[10px] font-bold text-slate-500 uppercase">Jumlah Hari GCR Tahun ${state.year}</label>
+            <input id="gcrYearInput" type="number" min="0" value="${Number(s.gcrYear) || 0}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button onclick="saveStaffGcrYear(${s.id})" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold">Simpan GCR Tahun ${state.year}</button>
+        </div>
+      `);
+    }
+
+    function saveStaffGcrYear(staffId) {
+      if (!state.isAdmin) return;
+      const s = state.staff.find(x => x.id === staffId);
+      if (!s) return;
+      s.gcrYear = Math.max(0, Number(document.getElementById("gcrYearInput")?.value) || 0);
+      saveData();
+      closeModal();
+      renderLeaveSection();
+      showToast("Gantian Cuti Rehat dikemas kini");
+    }
+
     function editStaffCarryForward(staffId) {
       if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
       const s = state.staff.find(x => x.id === staffId);
       if (!s) return;
-      openModal("Kemaskini Baki Cuti 2025", s.name, `
+      openModal("Baki Cuti Tahun Lepas", s.name, `
         <div class="space-y-3 text-xs">
           <div>
-            <label class="text-[10px] font-bold text-slate-500 uppercase">Baki Cuti Dibawa Ke Hadapan (2025)</label>
+            <label class="text-[10px] font-bold text-slate-500 uppercase">Jumlah Hari Baki Cuti 2025</label>
             <input id="carryInput" type="number" min="0" value="${Number(s.carryForwardLeave) || 0}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <button onclick="saveStaffCarryForward(${s.id})" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold">Simpan Baki 2025</button>
