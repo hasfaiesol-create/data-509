@@ -2018,9 +2018,10 @@
         <div class="space-y-2">
           ${items.length ? items.map(l => {
             const s = state.staff.find(x => x.id === l.staffId);
+            const days = getLeaveDurationDays(l.startDate, l.endDate, l.type);
             const wa = s ? formatWhatsAppLink(s.phone, `Salam ${s.name}, berkenaan cuti pada ${formatDateMY(iso)}.`) : null;
             return `<div class="p-3 rounded-xl bg-amber-50 border border-amber-100 flex justify-between items-center text-xs">
-              <div><b>${s ? s.name : "-"}</b><br><span class="text-amber-700">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} • ${l.type}</span></div>
+              <div><b>${s ? s.name : "-"}</b><br><span class="text-amber-700">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} (${days} hari) • ${l.type}</span></div>
               <div class="flex items-center gap-2">
                 ${wa ? `<a href="${wa}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold">${WA_SVG}<span>WA</span></a>` : ""}
                 ${state.isAdmin ? `<button onclick="deleteLeave(${l.id}); closeModal();" class="text-rose-600 font-bold">Padam</button>` : ""}
