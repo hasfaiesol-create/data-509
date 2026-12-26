@@ -377,7 +377,10 @@
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <p class="text-[11px] font-bold uppercase text-slate-700">Ringkasan & Senarai Cuti</p>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+              <button type="button" onclick="openCustomHolidaysModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold hover:bg-rose-100 whitespace-nowrap">
+                <i data-lucide="calendar-plus" class="w-3 h-3"></i> Cuti Umum
+              </button>
               <button type="button" onclick="openLeaveSettingsModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold hover:bg-emerald-100 whitespace-nowrap">
                 <i data-lucide="calculator" class="w-3 h-3"></i> Kiraan
               </button>
@@ -514,6 +517,29 @@
       deductTypes: ["Cuti Rehat"]
     };
 
+    // Senarai Cuti Umum / Hari Kelepasan Am Malaysia & Negeri Pulau Pinang (2026)
+    const PUBLIC_HOLIDAYS_MY = {
+      "2026-01-01": "Tahun Baharu",
+      "2026-02-01": "Hari Thaipusam",
+      "2026-02-17": "Tahun Baharu Cina",
+      "2026-02-18": "Tahun Baharu Cina (Hari Kedua)",
+      "2026-03-07": "Nuzul Al-Quran",
+      "2026-03-21": "Hari Raya Aidilfitri",
+      "2026-03-22": "Hari Raya Aidilfitri (Hari Kedua)",
+      "2026-05-01": "Hari Pekerja",
+      "2026-05-27": "Hari Raya Aidiladha",
+      "2026-05-31": "Hari Wesak",
+      "2026-06-01": "Hari Keputeraan YDP Agong",
+      "2026-06-16": "Awal Muharam",
+      "2026-07-07": "Hari Bandaraya George Town (Pulau Pinang)",
+      "2026-07-11": "Hari Jadi Yang di-Pertua Negeri Pulau Pinang",
+      "2026-08-25": "Maulidur Rasul",
+      "2026-08-31": "Hari Kebangsaan",
+      "2026-09-16": "Hari Malaysia",
+      "2026-11-08": "Hari Deepavali",
+      "2026-12-25": "Hari Krismas"
+    };
+
     let state = {
       year: new Date().getFullYear(),
       theme: "light",
@@ -526,6 +552,7 @@
       leaveStatCards: [...DEFAULT_LEAVE_STAT_CARDS],
       leaveCalcSettings: { ...DEFAULT_LEAVE_CALC_SETTINGS },
       staffRoles: [...STAFF_ROLE_OPTIONS],
+      customHolidays: {},
       duties: [],
       courses: [],
       customStaffColumns: [],
@@ -591,6 +618,7 @@
         leaveStatCards: state.leaveStatCards,
         leaveCalcSettings: state.leaveCalcSettings || { ...DEFAULT_LEAVE_CALC_SETTINGS },
         staffRoles: state.staffRoles,
+        customHolidays: state.customHolidays || {},
         duties: state.duties,
         courses: state.courses,
         customStaffColumns: state.customStaffColumns,
@@ -1500,6 +1528,67 @@
     }
 
     // ================= KALENDAR CUTI =================
+    function getPublicHolidayName(iso) {
+      if (state.customHolidays && state.customHolidays[iso]) return state.customHolidays[iso];
+      return PUBLIC_HOLIDAYS_MY[iso] || "";
+    }
+
+    function openCustomHolidaysModal() {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const custom = state.customHolidays || {};
+      const entries = Object.entries(custom).sort((a, b) => a[0].localeCompare(b[0]));
+      openModal("Urus Cuti Umum Custom", "Tambah hari kelepasan am / cuti peristiwa tambahan", `
+        <div class="space-y-3 text-xs">
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-2">
+            <p class="font-bold text-rose-800">+ Tambah Hari Kelepasan Am Baharu</p>
+            <input id="ch_date" type="date" value="${getTodayISO()}" class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white outline-none" />
+            <input id="ch_name" type="text" placeholder="Contoh: Cuti Peristiwa / Cuti Ganti TYT" class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white outline-none" />
+            <button onclick="addCustomHoliday()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold hover:bg-rose-700">+ Simpan Cuti Umum</button>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-[10px] font-bold uppercase text-slate-500">Senarai Cuti Umum Custom (${entries.length})</p>
+            ${entries.length
+              ? entries.map(([iso, name]) => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-white">
+                  <div class="min-w-0">
+                    <p class="font-bold text-slate-800 truncate">${name}</p>
+                    <p class="text-[10px] text-rose-600 font-semibold">${formatDateMY(iso)}</p>
+                  </div>
+                  <button onclick="deleteCustomHoliday('${iso}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold shrink-0">Padam</button>
+                </div>
+              `).join("")
+              : `<p class="text-slate-400 italic text-center py-2">Tiada cuti umum custom ditambah lagi.</p>`
+            }
+          </div>
+        </div>
+      `);
+    }
+
+    function addCustomHoliday() {
+      if (!state.isAdmin) return;
+      const date = document.getElementById("ch_date")?.value;
+      const name = document.getElementById("ch_name")?.value.trim();
+      if (!date || !name) return showToast("Pilih tarikh dan masukkan nama cuti");
+      if (!state.customHolidays || typeof state.customHolidays !== "object") state.customHolidays = {};
+      state.customHolidays[date] = name;
+      saveData();
+      renderAll();
+      openCustomHolidaysModal();
+      showToast("Cuti umum custom ditambah");
+    }
+
+    function deleteCustomHoliday(iso) {
+      if (!state.isAdmin) return;
+      if (state.customHolidays && state.customHolidays[iso]) {
+        delete state.customHolidays[iso];
+        saveData();
+        renderAll();
+        openCustomHolidaysModal();
+        showToast("Cuti umum custom dipadam");
+      }
+    }
+
     function getLeaveDurationDays(startDate, endDate, leaveType = "") {
       if (!startDate) return 0;
       const t = String(leaveType || "").toLowerCase();
@@ -1514,7 +1603,9 @@
       const cur = new Date(d1);
       while (cur <= d2) {
         const day = cur.getDay();
-        if (day !== 0 && day !== 6) count++;
+        const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+        const isPublicHoliday = Boolean(getPublicHolidayName(iso));
+        if (day !== 0 && day !== 6 && !isPublicHoliday) count++;
         cur.setDate(cur.getDate() + 1);
       }
       return count;
@@ -1563,10 +1654,14 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${state.leaveCalYear}-${String(state.leaveCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
         const items = state.leaves.filter(l => l.startDate <= iso && l.endDate >= iso);
+        const holidayName = getPublicHolidayName(iso);
         const isToday = iso === today;
-        html += `<button onclick="openLeaveDateModal('${iso}')" class="h-14 p-1 rounded-xl border text-left flex flex-col justify-between transition ${isToday ? 'border-orange-500 bg-orange-50' : 'border-slate-200 bg-white hover:bg-amber-50'}">
-          <span class="text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center ${isToday ? 'bg-orange-500 text-white' : 'text-slate-700'}">${d}</span>
-          ${items.length ? `<span class="text-[9px] font-bold text-amber-700 truncate">${items.length} cuti</span>` : ''}
+        html += `<button onclick="openLeaveDateModal('${iso}')" class="h-14 p-1 rounded-xl border text-left flex flex-col justify-between transition ${isToday ? 'border-orange-500 bg-orange-50' : holidayName ? 'border-rose-200 bg-rose-50/70 hover:bg-rose-100/70' : 'border-slate-200 bg-white hover:bg-amber-50'}">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center ${isToday ? 'bg-orange-500 text-white' : holidayName ? 'text-rose-700' : 'text-slate-700'}">${d}</span>
+            ${holidayName ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-500" title="${holidayName}"></span>` : ''}
+          </div>
+          ${items.length ? `<span class="text-[9px] font-bold text-amber-700 truncate">${items.length} cuti</span>` : holidayName ? `<span class="text-[8px] font-bold text-rose-600 truncate">${holidayName}</span>` : ''}
         </button>`;
       }
       document.getElementById("leaveCalGrid").innerHTML = html;
@@ -2013,8 +2108,10 @@
 
     function openLeaveDateModal(iso) {
       const items = state.leaves.filter(l => l.startDate <= iso && l.endDate >= iso);
+      const holidayName = getPublicHolidayName(iso);
       const leaveTypes = (state.leaveTypes && state.leaveTypes.length) ? state.leaveTypes : DEFAULT_LEAVE_TYPES;
       openModal("Staf Bercuti", formatDateMY(iso), `
+        ${holidayName ? `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2"><i data-lucide="flag" class="w-4 h-4 shrink-0"></i><span>Cuti Umum: ${holidayName}</span></div>` : ""}
         <div class="space-y-2">
           ${items.length ? items.map(l => {
             const s = state.staff.find(x => x.id === l.staffId);
