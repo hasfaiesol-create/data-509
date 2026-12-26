@@ -1675,15 +1675,16 @@
     function openLeaveStatsModal() {
       if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
       if (!Array.isArray(state.leaveStatCards) || !state.leaveStatCards.length) state.leaveStatCards = [...DEFAULT_LEAVE_STAT_CARDS];
-      openModal("Urus Kad Ringkasan Cuti", "Tambah atau padam kad statistik cuti", `
+      openModal("Urus Kad Ringkasan Cuti", "Ubah nama, tambah atau padam kad statistik cuti", `
         <div class="space-y-2">
           ${state.leaveStatCards.map((c, i) => `
-            <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 text-xs">
-              <div>
-                <p class="font-bold text-slate-800">${c.label}</p>
-                <p class="text-[10px] text-slate-400">${c.kind === 'type' ? `Kira rekod jenis: "${c.keyword}"` : `Kira automatik (${c.kind})`}</p>
+            <div class="p-2.5 rounded-xl border border-slate-200 text-xs space-y-1.5">
+              <div class="flex items-center gap-2">
+                <input id="lsc_edit_label_${i}" type="text" value="${c.label}" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button onclick="updateLeaveStatCard(${i})" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold shrink-0 hover:bg-indigo-100">Simpan</button>
+                <button onclick="deleteLeaveStatCard(${i})" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-600 font-bold shrink-0 hover:bg-rose-100">Padam</button>
               </div>
-              <button onclick="deleteLeaveStatCard(${i})" class="text-rose-600 font-bold">Padam</button>
+              <p class="text-[10px] text-slate-400 px-0.5">${c.kind === 'type' ? `Kira rekod jenis: "${c.keyword}"` : `Kira automatik (${c.kind})`}</p>
             </div>
           `).join("")}
         </div>
@@ -1712,6 +1713,18 @@
       renderLeaveSection();
       openLeaveStatsModal();
       showToast("Kad statistik ditambah");
+    }
+
+    function updateLeaveStatCard(index) {
+      if (!state.isAdmin) return;
+      const newLabel = document.getElementById(`lsc_edit_label_${index}`)?.value.trim();
+      if (!newLabel) return showToast("Nama kad tidak boleh kosong");
+      if (!Array.isArray(state.leaveStatCards) || !state.leaveStatCards[index]) return;
+      state.leaveStatCards[index].label = newLabel;
+      saveData();
+      renderLeaveSection();
+      openLeaveStatsModal();
+      showToast("Nama kad dikemas kini");
     }
 
     function deleteLeaveStatCard(index) {
