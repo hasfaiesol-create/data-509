@@ -378,6 +378,9 @@
           <div class="flex items-center justify-between gap-2">
             <p class="text-[11px] font-bold uppercase text-slate-700">Ringkasan & Senarai Cuti</p>
             <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openLeaveSettingsModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold hover:bg-emerald-100 whitespace-nowrap">
+                <i data-lucide="calculator" class="w-3 h-3"></i> Kiraan
+              </button>
               <button type="button" onclick="openLeaveStatsModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold hover:bg-indigo-100 whitespace-nowrap">
                 <i data-lucide="sliders-horizontal" class="w-3 h-3"></i> Kad
               </button>
@@ -491,12 +494,19 @@
 
     const DEFAULT_LEAVE_STAT_CARDS = [
       { id: "balance", label: "Baki Cuti", kind: "balance", color: "emerald" },
+      { id: "entitlement", label: "Kelayakan 2026", kind: "entitlement", color: "indigo" },
+      { id: "carry", label: "Baki Cuti 2025", kind: "carry", color: "emerald" },
       { id: "taken", label: "Cuti Diambil", kind: "taken", color: "amber" },
       { id: "gcr", label: "Jumlah GCR", kind: "gcr", color: "indigo" },
       { id: "mc", label: "MC / Sakit", kind: "type", keyword: "mc|sakit", color: "rose" },
       { id: "gantian", label: "Cuti Gantian", kind: "type", keyword: "gantian", color: "sky" },
       { id: "off", label: "Jumlah Off", kind: "type", keyword: "off", color: "slate" }
     ];
+
+    const DEFAULT_LEAVE_CALC_SETTINGS = {
+      includeCarryForward: true,
+      deductTypes: ["Cuti Rehat"]
+    };
 
     let state = {
       year: new Date().getFullYear(),
@@ -508,6 +518,7 @@
       leaves: [],
       leaveTypes: [...DEFAULT_LEAVE_TYPES],
       leaveStatCards: [...DEFAULT_LEAVE_STAT_CARDS],
+      leaveCalcSettings: { ...DEFAULT_LEAVE_CALC_SETTINGS },
       staffRoles: [...STAFF_ROLE_OPTIONS],
       duties: [],
       courses: [],
@@ -572,6 +583,7 @@
         leaves: state.leaves,
         leaveTypes: state.leaveTypes,
         leaveStatCards: state.leaveStatCards,
+        leaveCalcSettings: state.leaveCalcSettings || { ...DEFAULT_LEAVE_CALC_SETTINGS },
         staffRoles: state.staffRoles,
         duties: state.duties,
         courses: state.courses,
@@ -1564,18 +1576,30 @@
       }).sort((a, b) => (b.startDate || "").localeCompare(a.startDate || ""));
 
       let totalDays = 0;
-      let annualTakenDays = 0;
+      let deductedTakenDays = 0;
+      const calcSettings = state.leaveCalcSettings || DEFAULT_LEAVE_CALC_SETTINGS;
+      const deductTypes = Array.isArray(calcSettings.deductTypes) && calcSettings.deductTypes.length
+        ? calcSettings.deductTypes.map(t => String(t).toLowerCase())
+        : ["cuti rehat"];
+
       filteredLeaves.forEach(l => {
         const days = getLeaveDurationDays(l.startDate, l.endDate, l.type);
         totalDays += days;
-        if ((l.type || "").toLowerCase().includes("rehat")) annualTakenDays += days;
+        const lt = (l.type || "").toLowerCase();
+        if (deductTypes.some(dt => lt === dt || lt.includes(dt))) {
+          deductedTakenDays += days;
+        }
       });
 
       const targetStaffList = selectedStaff === "ALL" ? state.staff : state.staff.filter(s => String(s.id) === String(selectedStaff));
       const totalGCR = targetStaffList.reduce((acc, s) => acc + (Number(s.gcr) || 0), 0);
+      const totalCarryForward = targetStaffList.reduce((acc, s) => acc + (Number(s.carryForwardLeave) || 0), 0);
       const totalEntitlement = targetStaffList.reduce((acc, s) => acc + (Number(s.annualLeaveEntitlement) || 25), 0);
-      const totalBalance = Math.max(0, totalEntitlement - annualTakenDays);
+      const totalAvailable = totalEntitlement + (calcSettings.includeCarryForward !== false ? totalCarryForward : 0);
+      const totalBalance = Math.max(0, totalAvailable - deductedTakenDays);
       const canEditGCR = state.isAdmin && selectedStaff !== "ALL";
+      const canEditCarry = state.isAdmin && selectedStaff !== "ALL";
+      const canEditEntitlement = state.isAdmin && selectedStaff !== "ALL";
 
       const COLOR_MAP = {
         emerald: { border: "border-emerald-200", text: "text-emerald-600" },
@@ -1593,21 +1617,33 @@
           const clr = COLOR_MAP[c.color] || COLOR_MAP.indigo;
           let value = 0;
           if (c.kind === "balance") value = totalBalance;
+          else if (c.kind === "entitlement") value = totalEntitlement;
           else if (c.kind === "taken") value = totalDays;
+          else if (c.kind === "carry") value = totalCarryForward;
           else if (c.kind === "gcr") value = totalGCR;
           else if (c.kind === "type") {
             const keys = (c.keyword || c.label || "").toLowerCase().split("|").map(k => k.trim()).filter(Boolean);
-            value = filteredLeaves.reduce((acc, l) => {
-              const t = (l.type || "").toLowerCase();
-              return keys.some(k => t.includes(k)) ? acc + getLeaveDurationDays(l.startDate, l.endDate, l.type) : acc;
-            }, 0);
+            if (keys.some(k => k.includes("2025") || k.includes("baki cuti 2025"))) {
+              value = totalCarryForward;
+            } else {
+              value = filteredLeaves.reduce((acc, l) => {
+                const t = (l.type || "").toLowerCase();
+                return keys.some(k => t.includes(k)) ? acc + getLeaveDurationDays(l.startDate, l.endDate, l.type) : acc;
+              }, 0);
+            }
           }
           const isGcrEditable = c.kind === "gcr" && canEditGCR;
+          const isCarryEditable = (c.kind === "carry" || (c.label || "").toLowerCase().includes("2025")) && canEditCarry;
+          const isEntitlementEditable = c.kind === "entitlement" && canEditEntitlement;
           return `
             <div class="bg-white border ${clr.border} rounded-xl p-2.5">
               <p class="text-[10px] font-bold text-slate-400 uppercase truncate">${c.label}</p>
               ${isGcrEditable
                 ? `<button onclick="editStaffGCR(${Number(selectedStaff)})" title="Klik untuk edit GCR" class="text-lg font-extrabold ${clr.text} hover:underline">${value} <span class="text-[10px] font-medium text-slate-500">✎</span></button>`
+                : isCarryEditable
+                ? `<button onclick="editStaffCarryForward(${Number(selectedStaff)})" title="Klik untuk edit Baki Cuti 2025" class="text-lg font-extrabold ${clr.text} hover:underline">${value} <span class="text-[10px] font-medium text-slate-500">✎</span></button>`
+                : isEntitlementEditable
+                ? `<button onclick="editStaffEntitlement(${Number(selectedStaff)})" title="Klik untuk edit Kelayakan Cuti" class="text-lg font-extrabold ${clr.text} hover:underline">${value} <span class="text-[10px] font-medium text-slate-500">✎</span></button>`
                 : `<p class="text-lg font-extrabold ${clr.text}">${value} <span class="text-[10px] font-medium text-slate-500">hari</span></p>`
               }
             </div>
@@ -1714,20 +1750,134 @@
       showToast("GCR berjaya dikemas kini");
     }
 
+    function editStaffCarryForward(staffId) {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const s = state.staff.find(x => x.id === staffId);
+      if (!s) return;
+      openModal("Kemaskini Baki Cuti 2025", s.name, `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="text-[10px] font-bold text-slate-500 uppercase">Baki Cuti Dibawa Ke Hadapan (2025)</label>
+            <input id="carryInput" type="number" min="0" value="${Number(s.carryForwardLeave) || 0}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <button onclick="saveStaffCarryForward(${s.id})" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold">Simpan Baki 2025</button>
+        </div>
+      `);
+    }
+
+    function saveStaffCarryForward(staffId) {
+      if (!state.isAdmin) return;
+      const s = state.staff.find(x => x.id === staffId);
+      if (!s) return;
+      s.carryForwardLeave = Math.max(0, Number(document.getElementById("carryInput")?.value) || 0);
+      saveData();
+      closeModal();
+      renderLeaveSection();
+      showToast("Baki Cuti 2025 dikemas kini");
+    }
+
+    function editStaffEntitlement(staffId) {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const s = state.staff.find(x => x.id === staffId);
+      if (!s) return;
+      openModal("Kemaskini Kelayakan Cuti", s.name, `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="text-[10px] font-bold text-slate-500 uppercase">Kelayakan Cuti Tahunan (${state.year})</label>
+            <input id="entitlementInput" type="number" min="0" value="${Number(s.annualLeaveEntitlement) || 25}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button onclick="saveStaffEntitlement(${s.id})" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold">Simpan Kelayakan</button>
+        </div>
+      `);
+    }
+
+    function saveStaffEntitlement(staffId) {
+      if (!state.isAdmin) return;
+      const s = state.staff.find(x => x.id === staffId);
+      if (!s) return;
+      s.annualLeaveEntitlement = Math.max(0, Number(document.getElementById("entitlementInput")?.value) || 25);
+      saveData();
+      closeModal();
+      renderAll();
+      showToast("Kelayakan cuti dikemas kini");
+    }
+
+    function saveLeaveSettings() {
+      if (!state.isAdmin) return;
+      const includeCarryForward = !!document.getElementById("lcs_carry")?.checked;
+      const deductTypes = Array.from(document.querySelectorAll(".lcs-type:checked")).map(el => el.value);
+      state.leaveCalcSettings = { includeCarryForward, deductTypes };
+      saveData();
+      closeModal();
+      renderLeaveSection();
+      showToast("Tetapan pengiraan cuti disimpan");
+    }
+
+    function openLeaveSettingsModal() {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const calcSettings = state.leaveCalcSettings || DEFAULT_LEAVE_CALC_SETTINGS;
+      const leaveTypes = (Array.isArray(state.leaveTypes) && state.leaveTypes.length) ? state.leaveTypes : DEFAULT_LEAVE_TYPES;
+      const deductTypes = Array.isArray(calcSettings.deductTypes) && calcSettings.deductTypes.length
+        ? calcSettings.deductTypes
+        : ["Cuti Rehat"];
+
+      openModal("Tetapan Pengiraan Cuti", "Tentukan formula Baki Cuti", `
+        <div class="space-y-4 text-xs">
+          <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 cursor-pointer">
+            <div>
+              <p class="font-bold text-emerald-900">Campur Baki Cuti Tahun Lepas (2025)</p>
+              <p class="text-[11px] text-emerald-700">Baki Cuti = Kelayakan ${state.year} + Baki 2025</p>
+            </div>
+            <input id="lcs_carry" type="checkbox" ${calcSettings.includeCarryForward !== false ? 'checked' : ''} class="w-5 h-5 accent-emerald-600 shrink-0" />
+          </label>
+
+          <div class="space-y-2">
+            <p class="text-[10px] font-bold uppercase text-slate-500">Jenis Cuti Yang Ditolak Dari Baki Cuti</p>
+            <p class="text-[11px] text-slate-400">Tandakan jenis cuti sahaja yang mengurangkan Baki Cuti (lain-lain cuti tidak bercampur).</p>
+            <div class="space-y-2">
+              ${leaveTypes.map(t => `
+                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:bg-slate-50">
+                  <span class="font-semibold text-slate-800">${t}</span>
+                  <input type="checkbox" value="${t}" class="lcs-type w-4 h-4 accent-indigo-600" ${deductTypes.includes(t) ? 'checked' : ''} />
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <button onclick="saveLeaveSettings()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition">Simpan Tetapan Kiraan</button>
+        </div>
+      `);
+    }
+
     function openAddLeaveModal() {
       if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
-      const leaveTypes = (state.leaveTypes && state.leaveTypes.length) ? state.leaveTypes : DEFAULT_LEAVE_TYPES;
-      const preStaff = document.getElementById("leaveFilterStaff")?.value;
+      const leaveTypes = (Array.isArray(state.leaveTypes) && state.leaveTypes.length) ? state.leaveTypes : DEFAULT_LEAVE_TYPES;
       const today = getTodayISO();
-      openModal("Tambah Rekod Cuti", "Masukkan cuti yang belum direkodkan", `
-        <div class="space-y-2.5 text-xs">
-          <select id="ml_staff" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">${state.staff.map(s => `<option value="${s.id}" ${String(s.id) === String(preStaff) ? 'selected' : ''}>${s.name}</option>`).join("")}</select>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[10px] font-bold text-slate-500">Tarikh Mula</label><input id="ml_start" type="date" value="${today}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" /></div>
-            <div><label class="text-[10px] font-bold text-slate-500">Hingga</label><input id="ml_end" type="date" value="${today}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" /></div>
+      openModal("Tambah Rekod Cuti", "Masukkan maklumat cuti staf", `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="text-[10px] font-bold text-slate-500 uppercase">Nama Staf</label>
+            <select id="ml_staff" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none">
+              ${state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join("")}
+            </select>
           </div>
-          <select id="ml_type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">${leaveTypes.map(t => `<option value="${t}">${t}</option>`).join("")}</select>
-          <button onclick="saveModalNewLeave()" class="w-full py-2.5 rounded-xl bg-amber-500 text-white font-bold hover:bg-amber-600">Simpan Rekod Cuti</button>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-500 uppercase">Tarikh Mula</label>
+              <input id="ml_start" type="date" value="${today}" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-white outline-none" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500 uppercase">Hingga</label>
+              <input id="ml_end" type="date" value="${today}" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-white outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-500 uppercase">Jenis Cuti</label>
+            <select id="ml_type" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none">
+              ${leaveTypes.map(t => `<option value="${t}">${t}</option>`).join("")}
+            </select>
+          </div>
+          <button onclick="saveModalNewLeave()" class="w-full py-3 rounded-xl bg-amber-500 text-white font-bold hover:bg-amber-600 transition">Simpan Rekod Cuti</button>
         </div>
       `);
     }
