@@ -907,16 +907,18 @@
       const now = new Date();
       now.setHours(0, 0, 0, 0);
       const start = new Date(now);
-      const end = new Date(now);
+      let end = new Date(now);
       if (type === "week") {
         // Minggu ini bermula Isnin hingga Ahad
         const day = now.getDay() === 0 ? 7 : now.getDay();
         start.setDate(now.getDate() - (day - 1));
+        end = new Date(start);
         end.setDate(start.getDate() + 6);
       } else if (type === "next") {
         // Minggu depan bermula Isnin hadapan hingga Ahad hadapan
         const day = now.getDay() === 0 ? 7 : now.getDay();
         start.setDate(now.getDate() - (day - 1) + 7);
+        end = new Date(start);
         end.setDate(start.getDate() + 6);
       }
       const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1169,21 +1171,27 @@
       document.getElementById("statCourseBar").style.width = `${pct}%`;
 
       const dr = getDateRangeForFilter(state.driverWidgetFilter || "today");
-      const dList = duties.filter(d => d.date >= dr.start && d.date <= dr.end).sort((a,b) => a.date.localeCompare(b.date));
+      const dList = duties.filter(d => {
+        const dt = String(d.date || "").trim().slice(0, 10);
+        return dt && dt >= dr.start && dt <= dr.end;
+      }).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
       document.getElementById("driverWidgetCount").textContent = dList.length;
-      document.getElementById("driverWidgetList").innerHTML = dList.length
-        ? dList.map(d => {
-            const s = staff.find(x => x.id === d.staffId);
-            const wa = s ? formatWhatsAppLink(s.phone, `Salam ${s.name}, bertugas pemandu pada ${formatDateMY(d.date)}.`) : null;
-            return `<div class="not-italic flex items-center justify-between gap-2 bg-sky-50/70 border border-sky-100 rounded-2xl px-3 py-2">
-              <div class="min-w-0">
-                <p class="font-bold text-slate-800 truncate">${s ? s.name : d.driverName || "-"}</p>
-                <p class="text-[11px] text-sky-700">${formatDateMY(d.date)}${d.vehicle ? ' • ' + d.vehicle : ''}</p>
-              </div>
-              ${wa ? `<a href="${wa}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold hover:bg-emerald-600 shrink-0">${WA_SVG}<span>WA</span></a>` : ''}
-            </div>`;
-          }).join("")
-        : `Tiada duti pemandu direkodkan.`;
+      const driverRangeLabel = dr.start === dr.end ? formatDateMY(dr.start) : `${formatDateMY(dr.start)} – ${formatDateMY(dr.end)}`;
+      document.getElementById("driverWidgetList").innerHTML =
+        `<p class="not-italic text-[10px] font-semibold text-sky-700/80 mb-1.5">Julat: ${driverRangeLabel}</p>` +
+        (dList.length
+          ? dList.map(d => {
+              const s = staff.find(x => String(x.id) === String(d.staffId));
+              const wa = s ? formatWhatsAppLink(s.phone, `Salam ${s.name}, bertugas pemandu pada ${formatDateMY(d.date)}.`) : null;
+              return `<div class="not-italic flex items-center justify-between gap-2 bg-sky-50/70 border border-sky-100 rounded-2xl px-3 py-2">
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-800 truncate">${s ? s.name : d.driverName || "-"}</p>
+                  <p class="text-[11px] text-sky-700">${formatDateMY(d.date)}${d.vehicle ? ' • ' + d.vehicle : ''}</p>
+                </div>
+                ${wa ? `<a href="${wa}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold hover:bg-emerald-600 shrink-0">${WA_SVG}<span>WA</span></a>` : ''}
+              </div>`;
+            }).join("")
+          : `<p class="italic text-slate-500">Tiada duti pemandu direkodkan.</p>`);
 
       const lr = getDateRangeForFilter(state.leaveWidgetFilter || "today");
       const lList = leaves.filter(l => {
@@ -2479,3 +2487,4 @@
     };
   </script>
 </body>
+</html>
