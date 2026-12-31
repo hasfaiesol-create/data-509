@@ -285,45 +285,29 @@
         <div id="bdayWidgetList" class="space-y-2 mt-3"></div>
       </div>
 
-    </section>
-
-    <!-- ================= TAB: PERINGATAN / TASK MANAGER ================= -->
-    <section id="tab-tasks" class="hidden space-y-4">
-      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="font-extrabold text-lg text-slate-900">Peringatan / Task Manager</h2>
-            <p class="text-xs text-slate-500">Urus tugasan, tag & peringatan Google Calendar</p>
-          </div>
-          <span id="taskTotalBadge" class="px-3 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-bold">0</span>
-        </div>
-
-        <div class="flex items-center justify-between bg-violet-50 border border-violet-100 rounded-2xl p-2">
-          <button onclick="changeTaskCalMonth(-1)" class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-          <span id="taskCalTitle" class="font-bold text-sm text-violet-900"></span>
-          <button onclick="changeTaskCalMonth(1)" class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
-        </div>
-        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
-          <div>AHD</div><div>ISN</div><div>SEL</div><div>RAB</div><div>KHA</div><div>JUM</div><div>SAB</div>
-        </div>
-        <div id="taskCalGrid" class="grid grid-cols-7 gap-1"></div>
-
-        <div class="admin-only-block bg-violet-50/70 border border-violet-200 rounded-2xl p-3 space-y-2.5 text-xs">
-          <p class="font-bold text-violet-900">+ Tambah Peringatan / Tugasan (Admin)</p>
-          <input id="taskTitleInput" type="text" placeholder="Tajuk tugasan..." class="w-full px-3 py-2.5 rounded-xl border border-violet-200 bg-white outline-none focus:ring-2 focus:ring-violet-500" />
-          <div class="grid grid-cols-2 gap-2">
-            <input id="taskDateInput" type="date" class="w-full px-2.5 py-2 rounded-xl border border-violet-200 bg-white outline-none" />
-            <div class="flex gap-1.5">
-              <select id="taskTagSelect" class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-violet-200 bg-white outline-none"></select>
-              <button type="button" onclick="openTaskTagsModal()" class="px-2.5 py-2 rounded-xl bg-violet-100 text-violet-800 border border-violet-200 font-bold shrink-0">+ Tag</button>
+      <!-- Widget Peringatan Persaraan Staf -->
+      <div id="widget-retirement" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-teal-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="award" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                Peringatan Persaraan Staf
+                <span id="retirementCountBadge" class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[11px] font-bold">0</span>
+              </h2>
+              <p class="text-[11px] text-slate-500">Tarikh pencen, countdown & tempoh perkhidmatan</p>
             </div>
           </div>
-          <input id="taskNoteInput" type="text" placeholder="Catatan tambahan (pilihan)..." class="w-full px-3 py-2 rounded-xl border border-violet-200 bg-white outline-none" />
-          <button onclick="addTask()" class="w-full py-2.5 rounded-xl bg-violet-600 text-white font-bold hover:bg-violet-700 transition">+ Simpan Peringatan</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleWidgetVisibility('retirement')" title="Sembunyikan" class="admin-only-inline items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-600"><i data-lucide="eye-off" class="w-3.5 h-3.5"></i></button>
+            <select id="retirementMonthFilter" onchange="renderHubWidgets()" class="bg-teal-50 text-teal-700 text-xs font-bold px-3 py-1.5 rounded-xl border border-teal-100 outline-none"></select>
+          </div>
         </div>
-
-        <div id="taskRecordList" class="space-y-2"></div>
+        <div id="retirementWidgetList" class="space-y-2 mt-3"></div>
       </div>
+
     </section>
 
     <!-- ================= TAB: MAKLUMAT STAFF ================= -->
@@ -479,6 +463,56 @@
       </div>
     </section>
 
+    <!-- ================= TAB: PERINGATAN / TASK MANAGER ================= -->
+    <section id="tab-tasks" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-lg text-slate-900 flex items-center gap-2">
+              Peringatan / Task Manager
+              <span id="taskTotalBadge" class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 text-xs font-bold">0</span>
+            </h2>
+            <p class="text-xs text-slate-500">Kalendar tugasan, tag & pautan Google Calendar</p>
+          </div>
+          <button type="button" onclick="openTaskTagsModal()" class="admin-only-inline items-center gap-1 px-3 py-1.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 text-xs font-bold hover:bg-violet-100">
+            <i data-lucide="tag" class="w-3.5 h-3.5"></i> + Tag
+          </button>
+        </div>
+
+        <!-- Kalendar Peringatan -->
+        <div class="flex items-center justify-between bg-violet-50 border border-violet-100 rounded-2xl p-2">
+          <button onclick="changeTaskCalMonth(-1)" class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <span id="taskCalTitle" class="font-bold text-sm text-violet-900"></span>
+          <button onclick="changeTaskCalMonth(1)" class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+          <div>AHD</div><div>ISN</div><div>SEL</div><div>RAB</div><div>KHA</div><div>JUM</div><div>SAB</div>
+        </div>
+        <div id="taskCalGrid" class="grid grid-cols-7 gap-1"></div>
+
+        <!-- Borang Tambah Peringatan (Admin Sahaja) -->
+        <div class="admin-only-block bg-violet-50/70 border border-violet-200 rounded-2xl p-3 space-y-2.5 text-xs">
+          <p class="text-[11px] font-bold uppercase text-violet-800">+ Tambah Peringatan Baharu (Admin)</p>
+          <input id="taskTitleInput" type="text" placeholder="Tajuk tugasan / peringatan..." class="w-full px-3 py-2 rounded-xl border border-violet-200 bg-white outline-none focus:ring-2 focus:ring-violet-500" />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Tarikh</label>
+              <input id="taskDateInput" type="date" class="w-full px-2.5 py-2 rounded-xl border border-violet-200 bg-white outline-none" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Tag</label>
+              <select id="taskTagSelect" class="w-full px-2.5 py-2 rounded-xl border border-violet-200 bg-white outline-none"></select>
+            </div>
+          </div>
+          <input id="taskNoteInput" type="text" placeholder="Catatan tambahan (pilihan)..." class="w-full px-3 py-2 rounded-xl border border-violet-200 bg-white outline-none" />
+          <button type="button" onclick="addTask()" class="w-full py-2.5 rounded-xl bg-violet-600 text-white font-bold hover:bg-violet-700 transition">+ Simpan Peringatan</button>
+        </div>
+
+        <div id="taskRecordList" class="space-y-2"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- MODAL -->
@@ -553,6 +587,8 @@
       { key: "deptNo", label: "No. Jabatan" },
       { key: "phone", label: "Telefon" },
       { key: "dob", label: "T. Lahir" },
+      { key: "joinDate", label: "T. Lantikan" },
+      { key: "retirementDate", label: "T. Pencen" },
       { key: "annualLeaveEntitlement", label: "Cuti" },
       { key: "course", label: "HRMIS/EPSA" }
     ];
@@ -565,9 +601,10 @@
       statLeaveDays: true,
       statCourse: true,
       task: true,
-      bday: true
+      bday: true,
+      retirement: true
     };
-    const DEFAULT_WIDGET_ORDER = ["driver", "leave", "statStaff", "statDuty", "statLeaveDays", "statCourse", "task", "bday"];
+    const DEFAULT_WIDGET_ORDER = ["driver", "leave", "statStaff", "statDuty", "statLeaveDays", "statCourse", "task", "bday", "retirement"];
     const WIDGET_LABELS = [
       { id: "driver", label: "Widget Duti Pemandu" },
       { id: "leave", label: "Widget Maklumat Cuti Hari Ini" },
@@ -576,7 +613,8 @@
       { id: "statLeaveDays", label: "Kad Jumlah Hari Cuti" },
       { id: "statCourse", label: "Kad HRMIS & EPSA Lengkap" },
       { id: "task", label: "Widget Peringatan & Tugasan" },
-      { id: "bday", label: "Widget Peringatan Tarikh Lahir" }
+      { id: "bday", label: "Widget Peringatan Tarikh Lahir" },
+      { id: "retirement", label: "Widget Peringatan Persaraan Staf" }
     ];
 
     let state = {
@@ -623,6 +661,113 @@
       ]
     };
     let firebaseSynced = false;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            firebaseUrl: parsed.firebaseUrl || DEFAULT_FIREBASE_URL,
+            leaveTypes: Array.isArray(parsed.leaveTypes) && parsed.leaveTypes.length ? parsed.leaveTypes : [...DEFAULT_LEAVE_TYPES],
+            leaveTypeColors: parsed.leaveTypeColors || {},
+            leaveStatCards: Array.isArray(parsed.leaveStatCards) && parsed.leaveStatCards.length ? parsed.leaveStatCards : [...DEFAULT_LEAVE_STAT_CARDS],
+            visibleWidgets: { ...DEFAULT_VISIBLE_WIDGETS, ...(parsed.visibleWidgets || {}) },
+            widgetOrder: Array.isArray(parsed.widgetOrder) && parsed.widgetOrder.length ? parsed.widgetOrder : [...DEFAULT_WIDGET_ORDER],
+            visibleQuickMenus: { staff: true, leave: true, course: true, duty: true, tasks: true, ...(parsed.visibleQuickMenus || {}) },
+            isAdmin: false,
+            editingStaffId: null
+          };
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function updateSyncBadge(status, text) {
+      const dot = document.getElementById("syncStatusDot");
+      const label = document.getElementById("syncStatusText");
+      if (!dot || !label) return;
+      if (status === "online") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        label.textContent = text || "Online";
+      } else if (status === "syncing") {
+        dot.className = "w-2 h-2 rounded-full bg-sky-400 animate-pulse";
+        label.textContent = text || "Menyegerak...";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        label.textContent = text || "Lokal";
+      }
+    }
+
+    async function pushToFirebase(payload, silent = false) {
+      const base = (state.firebaseUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, "");
+      if (!base) return;
+      try {
+        if (!silent) updateSyncBadge("syncing", "Menghantar...");
+        const res = await fetch(`${base}/portal509.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("Gagal simpan");
+        updateSyncBadge("online", "Online");
+        if (!silent) showToast("Data berjaya disimpan ke Firebase!");
+      } catch (e) {
+        updateSyncBadge("local", "Lokal");
+        if (!silent) showToast("Gagal menyambung ke Firebase");
+      }
+    }
+
+    function saveData(forcePush = false) {
+      const payload = { ...state };
+      delete payload.isAdmin;
+      delete payload.editingStaffId;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) { console.error(e); }
+      if ((firebaseSynced || forcePush) && (state.firebaseUrl || DEFAULT_FIREBASE_URL)) {
+        pushToFirebase(payload, true);
+      }
+    }
+
+    function getLeaveTypes() {
+      return (Array.isArray(state.leaveTypes) && state.leaveTypes.length) ? state.leaveTypes : [...DEFAULT_LEAVE_TYPES];
+    }
+
+    function downloadBackupJson() {
+      const payload = { ...state };
+      delete payload.isAdmin;
+      delete payload.editingStaffId;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `portal-509-backup-${getTodayISO()}.json`;
+      a.click();
+      showToast("Backup JSON dimuat turun");
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data && typeof data === "object") {
+            state = { ...state, ...data, isAdmin: state.isAdmin, editingStaffId: null };
+            firebaseSynced = true;
+            saveData(true);
+            closeModal();
+            renderAll();
+            showToast("Backup berjaya dipulihkan!");
+          }
+        } catch (err) {
+          showToast("Fail JSON tidak sah");
+        }
+      };
+      reader.readAsText(file);
+    }
 
     const DEFAULT_COURSE_ITEMS = [
       { key: "hrmis", label: "HRMIS" },
@@ -924,22 +1069,66 @@
       return `${d}/${m}/${y} (${DAYS_MY[dt.getDay()]})`;
     }
 
+    function getRetirementCountdown(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-").map(Number);
+      if (!(y && m && d)) return "";
+      const target = new Date(y, m - 1, d);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((target - today) / 86400000);
+      if (diffDays === 0) return "Hari ini";
+      if (diffDays > 0) {
+        const yrs = Math.floor(diffDays / 365);
+        const days = diffDays % 365;
+        if (yrs > 0 && days > 0) return `${yrs} thn ${days} hari lagi`;
+        if (yrs > 0) return `${yrs} thn lagi`;
+        return `${days} hari lagi`;
+      } else {
+        const absDays = Math.abs(diffDays);
+        const yrs = Math.floor(absDays / 365);
+        const days = absDays % 365;
+        if (yrs > 0 && days > 0) return `Sudah pencen (${yrs} thn ${days} hari)`;
+        if (yrs > 0) return `Sudah pencen (${yrs} thn)`;
+        return `Sudah pencen (${days} hari)`;
+      }
+    }
+
+    function getServiceDurationText(joinIso, endIso = "") {
+      if (!joinIso) return "";
+      const [jy, jm, jd] = joinIso.split("-").map(Number);
+      if (!(jy && jm && jd)) return "";
+      const start = new Date(jy, jm - 1, jd);
+      let end = new Date();
+      end.setHours(0, 0, 0, 0);
+      if (endIso) {
+        const [ey, em, ed] = endIso.split("-").map(Number);
+        if (ey && em && ed) end = new Date(ey, em - 1, ed);
+      }
+      const diffDays = Math.round((end - start) / 86400000);
+      if (diffDays < 0) return "";
+      const yrs = Math.floor(diffDays / 365);
+      const days = diffDays % 365;
+      if (yrs > 0 && days > 0) return `${yrs} thn ${days} hari`;
+      if (yrs > 0) return `${yrs} thn`;
+      return `${days} hari`;
+    }
+
     function getDateRangeForFilter(type) {
       const now = new Date();
       now.setHours(0, 0, 0, 0);
       const start = new Date(now);
-      let end = new Date(now);
       if (type === "week") {
-        // Minggu ini bermula Isnin hingga Ahad
-        const day = now.getDay() === 0 ? 7 : now.getDay();
-        start.setDate(now.getDate() - (day - 1));
-        end = new Date(start);
-        end.setDate(start.getDate() + 6);
+        const day = now.getDay();
+        const diff = (day === 0 ? -6 : 1 - day);
+        start.setDate(now.getDate() + diff);
       } else if (type === "next") {
-        // Minggu depan bermula Isnin hadapan hingga Ahad hadapan
-        const day = now.getDay() === 0 ? 7 : now.getDay();
-        start.setDate(now.getDate() - (day - 1) + 7);
-        end = new Date(start);
+        const day = now.getDay();
+        const diff = (day === 0 ? 1 : 8 - day);
+        start.setDate(now.getDate() + diff);
+      }
+      const end = new Date(start);
+      if (type === "week" || type === "next") {
         end.setDate(start.getDate() + 6);
       }
       const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1290,104 +1479,58 @@
             }).join("")
           : `<p class="text-xs text-slate-400 italic">Tiada hari lahir staf pada bulan ini.</p>`;
       }
-    }
 
-    function getLeaveTypes() {
-      return (Array.isArray(state.leaveTypes) && state.leaveTypes.length) ? state.leaveTypes : [...DEFAULT_LEAVE_TYPES];
-    }
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") {
-            state = {
-              ...state,
-              ...parsed,
-              leaveTypes: Array.isArray(parsed.leaveTypes) && parsed.leaveTypes.length ? parsed.leaveTypes : [...DEFAULT_LEAVE_TYPES],
-              leaveTypeColors: parsed.leaveTypeColors || {},
-              leaveStatCards: Array.isArray(parsed.leaveStatCards) && parsed.leaveStatCards.length ? parsed.leaveStatCards : [...DEFAULT_LEAVE_STAT_CARDS],
-              visibleWidgets: { ...DEFAULT_VISIBLE_WIDGETS, ...(parsed.visibleWidgets || {}) },
-              widgetOrder: Array.isArray(parsed.widgetOrder) && parsed.widgetOrder.length ? parsed.widgetOrder : [...DEFAULT_WIDGET_ORDER],
-              visibleQuickMenus: { staff: true, leave: true, course: true, duty: true, tasks: true, ...(parsed.visibleQuickMenus || {}) },
-              isAdmin: false
-            };
-          }
-        }
-      } catch (e) { console.error(e); }
-    }
-
-    function saveData(forcePush = false) {
-      try {
-        const payload = { ...state };
-        delete payload.isAdmin;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        if (state.firebaseUrl && (firebaseSynced || forcePush)) {
-          fetch(`${state.firebaseUrl.replace(/\/+$/, "")}/portal509.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          }).catch(() => {});
-        }
-      } catch (e) { console.error(e); }
-    }
-
-    function downloadBackupJson() {
-      const payload = { ...state };
-      delete payload.isAdmin;
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `backup-portal-509-${getTodayISO()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast("Fail backup JSON dimuat turun!");
-    }
-
-    function importBackupJson(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.staff)) {
-            return showToast("Fail JSON tidak sah!");
-          }
-          state = {
-            ...state,
-            ...parsed,
-            isAdmin: state.isAdmin
-          };
-          firebaseSynced = true;
-          saveData(true);
-          renderAll();
-          closeModal();
-          showToast("Data berjaya dipulihkan dari fail JSON!");
-        } catch (err) {
-          showToast("Gagal membaca fail JSON!");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function updateSyncBadge(status, text) {
-      const dot = document.getElementById("syncStatusDot");
-      const label = document.getElementById("syncStatusText");
-      if (!dot || !label) return;
-      if (status === "online") {
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-        label.textContent = text || "Online";
-      } else if (status === "syncing") {
-        dot.className = "w-2 h-2 rounded-full bg-sky-400 animate-pulse";
-        label.textContent = text || "Menarik...";
-      } else {
-        dot.className = "w-2 h-2 rounded-full bg-amber-400";
-        label.textContent = text || "Lokal";
+      const retMonthEl = document.getElementById("retirementMonthFilter");
+      const retMonthVal = retMonthEl ? retMonthEl.value : "ALL";
+      const retList = staff.filter(s => {
+        if (!s.retirementDate) return false;
+        if (retMonthVal === "ALL") return true;
+        const parts = s.retirementDate.split("-");
+        return parts.length >= 2 && (Number(parts[1]) - 1) === Number(retMonthVal);
+      }).sort((a, b) => {
+        const yA = Number((a.retirementDate || "").split("-")[0]) || 9999;
+        const yB = Number((b.retirementDate || "").split("-")[0]) || 9999;
+        if (yA !== yB) return yA - yB;
+        return (a.retirementDate || "").localeCompare(b.retirementDate || "");
+      });
+      const retCountEl = document.getElementById("retirementCountBadge");
+      if (retCountEl) retCountEl.textContent = retList.length;
+      const retContainer = document.getElementById("retirementWidgetList");
+      if (retContainer) {
+        retContainer.innerHTML = retList.length
+          ? retList.map(s => {
+              const countdown = getRetirementCountdown(s.retirementDate);
+              const serviceNow = getServiceDurationText(s.joinDate);
+              const serviceTotal = s.joinDate ? getServiceDurationText(s.joinDate, s.retirementDate) : "";
+              const ageNow = s.dob ? getServiceDurationText(s.dob).split(" ")[0] : "";
+              const ageAtRet = (s.dob && s.retirementDate) ? (() => {
+                const [by, bm, bd] = s.dob.split("-").map(Number);
+                const [ry, rm, rd] = s.retirementDate.split("-").map(Number);
+                let age = ry - by;
+                if (rm < bm || (rm === bm && rd < bd)) age--;
+                return age >= 0 ? age : "";
+              })() : "";
+              const retYear = (s.retirementDate || "").split("-")[0];
+              const wa = formatWhatsAppLink(s.phone, `Salam ${s.name}, peringatan tarikh persaraan pada ${formatDateMY(s.retirementDate)} (${countdown}).`);
+              return `<div class="flex items-center justify-between gap-2 bg-teal-50/70 border border-teal-100 rounded-2xl px-3 py-2.5 text-xs">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="font-bold text-slate-800 truncate">${s.name}</p>
+                    ${retYear ? `<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[9px] font-extrabold">${retYear}</span>` : ""}
+                  </div>
+                  <p class="text-[11px] text-teal-700">${formatDateMY(s.retirementDate)}</p>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${countdown ? `<span class="inline-block px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-bold">${countdown}</span>` : ""}
+                    ${ageNow ? `<span class="inline-block px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200 text-[10px] font-bold">Umur: ${ageNow} thn</span>` : ""}
+                    ${ageAtRet !== "" ? `<span class="inline-block px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-bold">Umur pencen: ${ageAtRet} thn</span>` : ""}
+                    ${serviceNow ? `<span class="inline-block px-2 py-0.5 rounded-full bg-white text-teal-800 border border-teal-200 text-[10px] font-bold">Berkhidmat: ${serviceNow}</span>` : ""}
+                    ${serviceTotal ? `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">Genap pencen: ${serviceTotal}</span>` : ""}
+                  </div>
+                </div>
+                ${wa ? `<a href="${wa}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold hover:bg-emerald-600 shrink-0">${WA_SVG}<span>WA</span></a>` : ''}
+              </div>`;
+            }).join("")
+          : `<p class="text-xs text-slate-400 italic">Tiada tarikh persaraan staf direkodkan.</p>`;
       }
     }
 
@@ -1663,16 +1806,19 @@
     }
 
     function renderTasks() {
-      document.getElementById("taskTotalBadge").textContent = state.tasks.length;
+      const totalBadge = document.getElementById("taskTotalBadge");
+      if (!totalBadge) return;
+      totalBadge.textContent = state.tasks.length;
       const tagEl = document.getElementById("taskTagSelect");
       if (tagEl) tagEl.innerHTML = state.taskTags.map(t => `<option value="${t}">${t}</option>`).join("");
       const dateEl = document.getElementById("taskDateInput");
       if (dateEl && !dateEl.value) dateEl.value = getTodayISO();
 
-      document.getElementById("taskCalTitle").textContent = `${MONTHS_MY[state.taskCalMonth]} ${state.taskCalYear}`;
+      const calTitleEl = document.getElementById("taskCalTitle");
+      if (calTitleEl) calTitleEl.textContent = `${MONTHS_MY[state.taskCalMonth]} ${state.taskCalYear}`;
+      const today = getTodayISO();
       const firstDay = new Date(state.taskCalYear, state.taskCalMonth, 1).getDay();
       const daysInMonth = new Date(state.taskCalYear, state.taskCalMonth + 1, 0).getDate();
-      const today = getTodayISO();
       let html = Array(firstDay).fill(`<div class="h-12 rounded-xl bg-slate-50"></div>`).join("");
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${state.taskCalYear}-${String(state.taskCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
@@ -1766,7 +1912,18 @@
             <option>Markas Rejimen</option><option>Batalion 1</option><option>Batalion 2</option><option>Batalion 3</option>
           </select>
           <input id="as_phone" type="text" placeholder="No. Telefon" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none" />
+          <label class="block text-[10px] font-bold text-slate-500 uppercase pt-1">Tarikh Lahir</label>
           <input id="as_dob" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none" />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase">Tarikh Lantikan</label>
+              <input id="as_joinDate" type="date" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase">Tarikh Pencen</label>
+              <input id="as_retirementDate" type="date" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 outline-none" />
+            </div>
+          </div>
           <button onclick="saveNewStaff()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold">Simpan Staf</button>
         </div>
       `);
@@ -1782,6 +1939,8 @@
         placement: document.getElementById("as_placement")?.value || "Markas Rejimen",
         phone: document.getElementById("as_phone")?.value.trim() || "",
         dob: document.getElementById("as_dob")?.value || "",
+        joinDate: document.getElementById("as_joinDate")?.value || "",
+        retirementDate: document.getElementById("as_retirementDate")?.value || "",
         deptNo: "",
         annualLeaveEntitlement: 25,
         hrmis: false,
@@ -1811,6 +1970,8 @@
             <p>Gred: <b>${s.grade || "-"}</b></p>
             <p>No. Jabatan: <b>${s.deptNo || "-"}</b></p>
             <p>Penempatan: <b>${s.placement || "-"}</b></p>
+            <p>Tarikh Lantikan: <b>${formatDateMY(s.joinDate)}</b>${s.joinDate ? ` <span class="text-teal-700 font-semibold">(${getServiceDurationText(s.joinDate)})</span>` : ""}</p>
+            <p>Tarikh Pencen: <b>${formatDateMY(s.retirementDate)}</b>${s.retirementDate ? ` <span class="inline-block ml-1 px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-bold">${getRetirementCountdown(s.retirementDate)}</span>` : ""}</p>
             <p>Kelayakan Cuti: <b>${s.annualLeaveEntitlement ?? 25} hari</b></p>
             <p>HRMIS / EPSA: <b>${s.hrmis ? '✅' : '❌'} / ${s.epsa ? '✅' : '❌'}</b></p>
           </div>
@@ -1822,6 +1983,7 @@
               <p>Tarikh Lahir: <b>${formatDateMY(s.dob)}</b></p>
               ${bdayCalUrl ? `<button type="button" onclick="openTaskGoogleCalendar('${bdayCalUrl}', event)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold hover:bg-indigo-100 shrink-0"><i data-lucide="bell" class="w-3 h-3"></i> Peringatan</button>` : ""}
             </div>
+            <p>Tarikh Pencen: <b>${formatDateMY(s.retirementDate)}</b> ${s.retirementDate ? `<span class="ml-1 inline-block px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-bold">${getRetirementCountdown(s.retirementDate)}</span>` : ""}</p>
             <p>Alamat: <b>${s.address || "-"}</b></p>
             <p>Nama Pasangan / Waris: <b>${s.spouseName || "-"}</b></p>
             <p>No. Tel Waris: <b>${s.spousePhone || "-"}</b></p>
@@ -1930,6 +2092,12 @@
                   if (c.key === "dob") {
                     return `<td class="py-2 px-2 whitespace-nowrap"><input id="inline_dob_${s.id}" type="date" value="${s.dob || ""}" class="px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none" /></td>`;
                   }
+                  if (c.key === "joinDate") {
+                    return `<td class="py-2 px-2 whitespace-nowrap"><input id="inline_joinDate_${s.id}" type="date" value="${s.joinDate || ""}" class="px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none" /></td>`;
+                  }
+                  if (c.key === "retirementDate") {
+                    return `<td class="py-2 px-2 whitespace-nowrap"><input id="inline_retirementDate_${s.id}" type="date" value="${s.retirementDate || ""}" class="px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none" /></td>`;
+                  }
                   if (c.key === "annualLeaveEntitlement") {
                     return `<td class="py-2 px-2 whitespace-nowrap"><input id="inline_leave_${s.id}" type="number" value="${s.annualLeaveEntitlement ?? 25}" class="w-16 px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none" /></td>`;
                   }
@@ -1958,6 +2126,8 @@
                   const wa = formatWhatsAppLink(s.phone, `Salam ${s.name}, `);
                   val = wa ? `<a href="${wa}" target="_blank" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-emerald-600 font-semibold hover:underline">${WA_SVG}<span>${s.phone}</span></a>` : "-";
                 } else if (c.key === "dob") val = formatDateMY(s.dob);
+                else if (c.key === "joinDate") val = formatDateMY(s.joinDate);
+                else if (c.key === "retirementDate") val = formatDateMY(s.retirementDate);
                 else if (c.key === "course") val = `${s.hrmis ? '✅' : '❌'} / ${s.epsa ? '✅' : '❌'}`;
                 else val = s[c.key] || "-";
                 return `<td class="py-3 px-2 text-slate-600 whitespace-nowrap">${val}</td>`;
@@ -1988,6 +2158,8 @@
       if (g(`inline_deptNo_${id}`)) s.deptNo = g(`inline_deptNo_${id}`).value.trim();
       if (g(`inline_phone_${id}`)) s.phone = g(`inline_phone_${id}`).value.trim();
       if (g(`inline_dob_${id}`)) s.dob = g(`inline_dob_${id}`).value;
+      if (g(`inline_joinDate_${id}`)) s.joinDate = g(`inline_joinDate_${id}`).value;
+      if (g(`inline_retirementDate_${id}`)) s.retirementDate = g(`inline_retirementDate_${id}`).value;
       if (g(`inline_leave_${id}`)) s.annualLeaveEntitlement = Number(g(`inline_leave_${id}`).value) || 25;
       if (g(`inline_hrmis_${id}`)) s.hrmis = g(`inline_hrmis_${id}`).checked;
       if (g(`inline_epsa_${id}`)) s.epsa = g(`inline_epsa_${id}`).checked;
@@ -2530,6 +2702,7 @@
       document.getElementById("todayDateLabel").textContent = `${DAYS_MY[now.getDay()]}, ${now.getDate()} ${MONTHS_MY[now.getMonth()]} ${now.getFullYear()}`;
       document.getElementById("yearSelect").value = String(state.year);
       document.getElementById("bdayMonthFilter").innerHTML = MONTHS_MY.map((m, i) => `<option value="${i}" ${i === now.getMonth() ? 'selected' : ''}>${m}</option>`).join("");
+      document.getElementById("retirementMonthFilter").innerHTML = `<option value="ALL" selected>Semua Bulan</option>` + MONTHS_MY.map((m, i) => `<option value="${i}">${m}</option>`).join("");
       renderAll();
       initCalendarSwipes();
       if (state.firebaseUrl || DEFAULT_FIREBASE_URL) {
