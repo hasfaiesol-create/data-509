@@ -682,11 +682,17 @@
     }
 
     function getLeaveTypeBadgeClass(typeName) {
-      const customColor = state.leaveTypeColors && state.leaveTypeColors[typeName];
+      const target = String(typeName || "").trim();
+      const targetLower = target.toLowerCase();
+      const colors = state.leaveTypeColors || {};
+      let customColor = colors[target];
+      if (!customColor) {
+        const matchedKey = Object.keys(colors).find(k => k.trim().toLowerCase() === targetLower);
+        if (matchedKey) customColor = colors[matchedKey];
+      }
       if (customColor && LEAVE_TAG_COLORS[customColor]) return LEAVE_TAG_COLORS[customColor].cls;
-      const lt = String(typeName || "").toLowerCase();
-      if (lt.includes("mc") || lt.includes("sakit")) return LEAVE_TAG_COLORS.rose.cls;
-      if (lt.includes("cuti rehat") || lt === "rehat") return LEAVE_TAG_COLORS.blue.cls;
+      if (targetLower.includes("mc") || targetLower.includes("sakit")) return LEAVE_TAG_COLORS.rose.cls;
+      if (targetLower.includes("cuti rehat") || targetLower === "rehat") return LEAVE_TAG_COLORS.blue.cls;
       return LEAVE_TAG_COLORS.amber.cls;
     }
 
@@ -728,6 +734,7 @@
       state.leaveTypeColors[typeName] = colorKey;
       saveData();
       renderLeaveSection();
+      renderHubWidgets();
       openLeaveTypesModal();
       showToast(`Warna tag "${typeName}" dikemas kini`);
     }
@@ -1206,9 +1213,10 @@
         (lList.length
           ? lList.map(l => {
               const s = staff.find(x => String(x.id) === String(l.staffId));
-              return `<div class="not-italic bg-amber-50/70 border border-amber-100 rounded-2xl px-3 py-2">
-                <p class="font-bold text-slate-800">${s ? s.name : "-"}</p>
-                <p class="text-[11px] text-amber-700">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} • ${l.type}</p>
+              const tagCls = getLeaveTypeBadgeClass(l.type);
+              return `<div class="not-italic rounded-2xl px-3.5 py-2.5 shadow-sm ${tagCls}">
+                <p class="font-bold text-white leading-snug">${s ? s.name : "-"}</p>
+                <p class="text-[11px] text-white/90 mt-0.5">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} • <span class="font-bold">${l.type}</span></p>
               </div>`;
             }).join("")
           : `<p class="italic text-slate-500">Semua staf bertugas.</p>`);
