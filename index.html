@@ -136,8 +136,14 @@
             <span id="driverWidgetCount" class="w-8 h-8 rounded-full bg-sky-50 text-sky-700 font-bold text-xs flex items-center justify-center">0</span>
           </div>
         </div>
-        <div class="flex flex-wrap gap-2 mb-3">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <button onclick="shiftDriverWidgetDate(-1)" title="Semalam / Hari Sebelumnya" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 flex items-center justify-center border border-slate-200 transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
           <button onclick="setDriverWidgetFilter('today')" id="dwBtn-today" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white">Hari Ini</button>
+          <button onclick="shiftDriverWidgetDate(1)" title="Esok / Hari Berikutnya" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 flex items-center justify-center border border-slate-200 transition">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
           <button onclick="setDriverWidgetFilter('week')" id="dwBtn-week" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Minggu Ini</button>
           <button onclick="setDriverWidgetFilter('next')" id="dwBtn-next" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Minggu Depan</button>
         </div>
@@ -156,8 +162,14 @@
             <span id="leaveWidgetCount" class="w-8 h-8 rounded-full bg-amber-50 text-amber-700 font-bold text-xs flex items-center justify-center">0</span>
           </div>
         </div>
-        <div class="flex flex-wrap gap-2 mb-3">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <button onclick="shiftLeaveWidgetDate(-1)" title="Semalam / Hari Sebelumnya" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-amber-100 text-slate-700 flex items-center justify-center border border-slate-200 transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
           <button onclick="setLeaveWidgetFilter('today')" id="lwBtn-today" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-white">Hari Ini</button>
+          <button onclick="shiftLeaveWidgetDate(1)" title="Esok / Hari Berikutnya" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-amber-100 text-slate-700 flex items-center justify-center border border-slate-200 transition">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
           <button onclick="setLeaveWidgetFilter('week')" id="lwBtn-week" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Minggu Ini</button>
           <button onclick="setLeaveWidgetFilter('next')" id="lwBtn-next" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Minggu Depan</button>
         </div>
@@ -591,6 +603,8 @@
       widgetOrder: [...DEFAULT_WIDGET_ORDER],
       driverWidgetFilter: "today",
       leaveWidgetFilter: "today",
+      driverWidgetDayOffset: 0,
+      leaveWidgetDayOffset: 0,
       taskWidgetFilter: "today",
       taskCalYear: new Date().getFullYear(),
       taskCalMonth: new Date().getMonth(),
@@ -1027,6 +1041,7 @@
 
     function setDriverWidgetFilter(f) {
       state.driverWidgetFilter = f;
+      if (f === "today") state.driverWidgetDayOffset = 0;
       ["today", "week", "next"].forEach(k => {
         const b = document.getElementById(`dwBtn-${k}`);
         if (b) b.className = k === f ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white" : "px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
@@ -1034,13 +1049,41 @@
       renderHubWidgets();
     }
 
+    function shiftDriverWidgetDate(delta) {
+      state.driverWidgetFilter = "today";
+      state.driverWidgetDayOffset = (Number(state.driverWidgetDayOffset) || 0) + delta;
+      ["today", "week", "next"].forEach(k => {
+        const b = document.getElementById(`dwBtn-${k}`);
+        if (b) b.className = k === "today" ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white" : "px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
+      });
+      renderHubWidgets();
+    }
+
     function setLeaveWidgetFilter(f) {
       state.leaveWidgetFilter = f;
+      if (f === "today") state.leaveWidgetDayOffset = 0;
       ["today", "week", "next"].forEach(k => {
         const b = document.getElementById(`lwBtn-${k}`);
         if (b) b.className = k === f ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-white" : "px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
       });
       renderHubWidgets();
+    }
+
+    function shiftLeaveWidgetDate(delta) {
+      state.leaveWidgetFilter = "today";
+      state.leaveWidgetDayOffset = (Number(state.leaveWidgetDayOffset) || 0) + delta;
+      ["today", "week", "next"].forEach(k => {
+        const b = document.getElementById(`lwBtn-${k}`);
+        if (b) b.className = k === "today" ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-white" : "px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
+      });
+      renderHubWidgets();
+    }
+
+    function getShiftedDayISO(offsetDays = 0) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + (Number(offsetDays) || 0));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function setTaskWidgetFilter(f) {
@@ -1173,11 +1216,9 @@
       document.getElementById("statLeaveRecords").textContent = `${leaves.length} rekod tahun ${state.year}`;
       const cItems = getCourseItems();
       const completed = staff.filter(s => cItems.every(c => isStaffCourseDone(s, c.key))).length;
-      const pct = staff.length ? Math.round((completed / staff.length) * 100) : 0;
-      document.getElementById("statCoursePct").textContent = `${pct}%`;
-      document.getElementById("statCourseBar").style.width = `${pct}%`;
-
-      const dr = getDateRangeForFilter(state.driverWidgetFilter || "today");
+      const dr = (state.driverWidgetFilter === "today" && state.driverWidgetDayOffset)
+        ? (() => { const d = getShiftedDayISO(state.driverWidgetDayOffset); return { start: d, end: d }; })()
+        : getDateRangeForFilter(state.driverWidgetFilter || "today");
       const dList = duties.filter(d => {
         const dt = String(d.date || "").trim().slice(0, 10);
         return dt && dt >= dr.start && dt <= dr.end;
@@ -1200,7 +1241,9 @@
             }).join("")
           : `<p class="italic text-slate-500">Tiada duti pemandu direkodkan.</p>`);
 
-      const lr = getDateRangeForFilter(state.leaveWidgetFilter || "today");
+      const lr = (state.leaveWidgetFilter === "today" && state.leaveWidgetDayOffset)
+        ? (() => { const d = getShiftedDayISO(state.leaveWidgetDayOffset); return { start: d, end: d }; })()
+        : getDateRangeForFilter(state.leaveWidgetFilter || "today");
       const lList = leaves.filter(l => {
         const s = String(l.startDate || "").trim().slice(0, 10);
         const e = String(l.endDate || s).trim().slice(0, 10);
