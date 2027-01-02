@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -81,6 +82,9 @@
           <button onclick="switchTab('staff'); toggleDrawer();" class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 flex items-center gap-3">
             <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i> Urus Staf
           </button>
+          <button onclick="switchTab('hospital'); toggleDrawer();" class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 flex items-center gap-3">
+            <i data-lucide="stethoscope" class="w-4 h-4 text-rose-600"></i> Janji Temu Hospital
+          </button>
           <button onclick="switchTab('tasks'); toggleDrawer();" class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 flex items-center gap-3">
             <i data-lucide="bell-ring" class="w-4 h-4 text-violet-600"></i> Peringatan / Task Manager
           </button>
@@ -93,6 +97,9 @@
           <div class="border-t border-slate-100 my-1"></div>
           <button onclick="openThemeModal(); toggleDrawer();" class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 flex items-center gap-3">
             <i data-lucide="palette" class="w-4 h-4 text-fuchsia-600"></i> Tukar Tema
+          </button>
+          <button onclick="openReportModal(); toggleDrawer();" class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 flex items-center gap-3">
+            <i data-lucide="file-text" class="w-4 h-4 text-emerald-600"></i> Laporan & WhatsApp
           </button>
           <button onclick="openFirebaseModal(); toggleDrawer();" class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 flex items-center gap-3">
             <i data-lucide="cloud" class="w-4 h-4 text-sky-600"></i> Eksport & Firebase
@@ -174,6 +181,28 @@
           <button onclick="setLeaveWidgetFilter('next')" id="lwBtn-next" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Minggu Depan</button>
         </div>
         <div id="leaveWidgetList" class="space-y-2 text-xs text-slate-500 italic">Semua staf bertugas hari ini.</div>
+      </div>
+
+      <!-- Widget Janji Temu Hospital -->
+      <div id="widget-hospital" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-bold text-base text-slate-900">Janji Temu Hospital</h2>
+            <p class="text-xs text-slate-500">Senarai temu janji staf & keluarga</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleWidgetVisibility('hospital')" title="Sembunyikan widget ini" class="admin-only-inline items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-600"><i data-lucide="eye-off" class="w-3.5 h-3.5"></i></button>
+            <span id="hospitalWidgetCount" class="w-8 h-8 rounded-full bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center">0</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <button onclick="shiftHospitalWidgetDate(-1)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-700 flex items-center justify-center border border-slate-200 transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <button onclick="setHospitalWidgetFilter('today')" id="hwBtn-today" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white">Hari Ini</button>
+          <button onclick="shiftHospitalWidgetDate(1)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-700 flex items-center justify-center border border-slate-200 transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          <button onclick="setHospitalWidgetFilter('week')" id="hwBtn-week" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Minggu Ini</button>
+          <button onclick="setHospitalWidgetFilter('next')" id="hwBtn-next" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Minggu Depan</button>
+        </div>
+        <div id="hospitalWidgetList" class="space-y-2 text-xs text-slate-500 italic">Tiada janji temu hospital direkodkan.</div>
       </div>
 
       <!-- 4 Kad Statistik -->
@@ -294,22 +323,25 @@
       <!-- Widget Peringatan Persaraan Staf -->
       <div id="widget-retirement" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
         <div class="flex items-start justify-between gap-2 mb-3">
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-2xl bg-teal-600 text-white flex items-center justify-center shrink-0">
               <i data-lucide="award" class="w-5 h-5"></i>
             </div>
-            <div>
-              <h2 class="font-bold text-sm text-slate-900 flex items-center gap-2">
-                Peringatan Persaraan Staf
+            <div class="min-w-0">
+              <h2 class="font-bold text-sm text-slate-900 flex items-center gap-2 flex-wrap">
+                <span>Peringatan Persaraan Staf</span>
                 <span id="retirementCountBadge" class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[11px] font-bold">0</span>
               </h2>
               <p class="text-[11px] text-slate-500">Tarikh pencen, countdown & tempoh perkhidmatan</p>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="toggleWidgetVisibility('retirement')" title="Sembunyikan" class="admin-only-inline items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-600"><i data-lucide="eye-off" class="w-3.5 h-3.5"></i></button>
-            <select id="retirementMonthFilter" onchange="renderHubWidgets()" class="bg-teal-50 text-teal-700 text-xs font-bold px-3 py-1.5 rounded-xl border border-teal-100 outline-none"></select>
+            <button onclick="openRetirementDisplayModal()" title="Hide / Unhide butiran paparan" class="admin-only-inline items-center justify-center w-8 h-8 rounded-full bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i></button>
+            <button onclick="toggleWidgetVisibility('retirement')" title="Sembunyikan" class="admin-only-inline items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-600 shrink-0"><i data-lucide="eye-off" class="w-3.5 h-3.5"></i></button>
           </div>
+        </div>
+        <div class="mb-3">
+          <select id="retirementMonthFilter" onchange="renderHubWidgets()" class="w-full sm:w-auto bg-teal-50 text-teal-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-teal-100 outline-none"></select>
         </div>
         <div id="retirementWidgetList" class="space-y-2 mt-3"></div>
       </div>
@@ -326,7 +358,7 @@
           </h2>
         </div>
 
-        <input id="staffSearchInput" oninput="renderStaffTable()" type="text" placeholder="Cari nama / no. jabatan..." class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="staffSearchInput" oninput="renderStaffTable()" type="text" placeholder="Cari nama / no. KP / no. jabatan..." class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
 
         <select id="staffPlacementFilter" onchange="renderStaffTable()" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-sm bg-white outline-none">
           <option value="ALL">Semua Penempatan</option>
@@ -425,6 +457,66 @@
         </div>
 
         <div id="leaveRecordList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB: JANJI TEMU HOSPITAL ================= -->
+    <section id="tab-hospital" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-lg text-slate-900">Janji Temu Hospital</h2>
+            <p class="text-xs text-slate-500">Kalendar & rekod temu janji staf / ahli keluarga</p>
+          </div>
+          <span id="hospitalTotalBadge" class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">0 Rekod</span>
+        </div>
+
+        <!-- Kalendar Hospital -->
+        <div class="flex items-center justify-between bg-rose-50 border border-rose-100 rounded-2xl p-2">
+          <button onclick="changeHospitalCalMonth(-1)" class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <span id="hospitalCalTitle" class="font-bold text-sm text-rose-900"></span>
+          <button onclick="changeHospitalCalMonth(1)" class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+          <div>AHD</div><div>ISN</div><div>SEL</div><div>RAB</div><div>KHA</div><div>JUM</div><div>SAB</div>
+        </div>
+        <div id="hospitalCalGrid" class="grid grid-cols-7 gap-1"></div>
+
+        <!-- Borang Rekod Hospital (Admin Sahaja) -->
+        <div class="admin-only-block bg-rose-50/70 border border-rose-200 rounded-2xl p-3 space-y-2.5 text-xs">
+          <p class="text-[11px] font-bold uppercase text-rose-800">+ Tambah Janji Temu Hospital (Admin)</p>
+          <select id="hospStaffSelect" class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white outline-none"></select>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Hubungan</label>
+              <select id="hospRelationSelect" class="w-full px-2.5 py-2 rounded-xl border border-rose-200 bg-white outline-none">
+                <option value="Diri Sendiri">Diri Sendiri</option>
+                <option value="Isteri / Suami">Isteri / Suami</option>
+                <option value="Anak">Anak</option>
+                <option value="Ahli Keluarga">Ahli Keluarga</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Tarikh</label>
+              <input id="hospDateInput" type="date" class="w-full px-2.5 py-2 rounded-xl border border-rose-200 bg-white outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Masa / Sesi</label>
+              <input id="hospTimeInput" type="text" placeholder="Contoh: PAGI / 9:00 AM" class="w-full px-2.5 py-2 rounded-xl border border-rose-200 bg-white outline-none" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Hospital / Klinik</label>
+              <input id="hospPlaceInput" type="text" placeholder="Contoh: Hosp. Seberang Jaya" class="w-full px-2.5 py-2 rounded-xl border border-rose-200 bg-white outline-none" />
+            </div>
+          </div>
+          <input id="hospNoteInput" type="text" placeholder="Catatan tambahan (pilihan)..." class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white outline-none" />
+          <button onclick="addHospitalRecord()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold hover:bg-rose-700">+ Simpan Janji Temu</button>
+        </div>
+
+        <div id="hospitalRecordList" class="space-y-2"></div>
       </div>
     </section>
 
@@ -590,6 +682,7 @@
     const BASE_STAFF_COLUMNS = [
       { key: "role", label: "Jawatan" },
       { key: "placement", label: "Penempatan" },
+      { key: "ic", label: "No. KP" },
       { key: "deptNo", label: "No. Jabatan" },
       { key: "phone", label: "Telefon" },
       { key: "dob", label: "T. Lahir" },
@@ -602,6 +695,7 @@
     const DEFAULT_VISIBLE_WIDGETS = {
       driver: true,
       leave: true,
+      hospital: true,
       statStaff: true,
       statDuty: true,
       statLeaveDays: true,
@@ -610,10 +704,11 @@
       bday: true,
       retirement: true
     };
-    const DEFAULT_WIDGET_ORDER = ["driver", "leave", "statStaff", "statDuty", "statLeaveDays", "statCourse", "task", "bday", "retirement"];
+    const DEFAULT_WIDGET_ORDER = ["driver", "leave", "hospital", "statStaff", "statDuty", "statLeaveDays", "statCourse", "task", "bday", "retirement"];
     const WIDGET_LABELS = [
       { id: "driver", label: "Widget Duti Pemandu" },
       { id: "leave", label: "Widget Maklumat Cuti Hari Ini" },
+      { id: "hospital", label: "Widget Janji Temu Hospital" },
       { id: "statStaff", label: "Kad Jumlah Staf" },
       { id: "statDuty", label: "Kad Bertugas vs Bercuti" },
       { id: "statLeaveDays", label: "Kad Jumlah Hari Cuti" },
@@ -621,6 +716,24 @@
       { id: "task", label: "Widget Peringatan & Tugasan" },
       { id: "bday", label: "Widget Peringatan Tarikh Lahir" },
       { id: "retirement", label: "Widget Peringatan Persaraan Staf" }
+    ];
+    const DEFAULT_RETIREMENT_FIELDS = {
+      retYear: true,
+      countdown: true,
+      ageNow: true,
+      ageAtRet: true,
+      serviceNow: true,
+      serviceTotal: true,
+      wa: true
+    };
+    const RETIREMENT_FIELD_LABELS = [
+      { id: "retYear", label: "Tahun Pencen (cth: 2031)" },
+      { id: "countdown", label: "Countdown (cth: 4 thn 1 hari lagi)" },
+      { id: "ageNow", label: "Umur Semasa (Umur: 56 thn)" },
+      { id: "ageAtRet", label: "Umur Pencen (Umur pencen: 60 thn)" },
+      { id: "serviceNow", label: "Tempoh Berkhidmat (Berkhidmat: ...)" },
+      { id: "serviceTotal", label: "Genap Pencen (Genap pencen: ...)" },
+      { id: "wa", label: "Butang WhatsApp (WA)" }
     ];
 
     let state = {
@@ -635,6 +748,7 @@
         { id: 3, name: "Norazila Binti Ahmad", role: "Pembantu Perkhidmatan", placement: "Markas Rejimen", phone: "", dob: "1988-12-08", hrmis: false, epsa: false }
       ],
       leaves: [],
+      hospitals: [],
       leaveTypes: [...DEFAULT_LEAVE_TYPES],
       leaveTypeColors: {},
       leaveStatCards: [...DEFAULT_LEAVE_STAT_CARDS],
@@ -642,18 +756,23 @@
       tasks: [],
       taskTags: [...DEFAULT_TASK_TAGS],
       taskTagColors: {},
-      visibleQuickMenus: { staff: true, leave: true, course: true, duty: true, tasks: true },
+      visibleQuickMenus: { staff: true, leave: true, hospital: true, course: true, duty: true, tasks: true },
       visibleWidgets: { ...DEFAULT_VISIBLE_WIDGETS },
       widgetOrder: [...DEFAULT_WIDGET_ORDER],
+      retirementFields: { ...DEFAULT_RETIREMENT_FIELDS },
       driverWidgetFilter: "today",
       leaveWidgetFilter: "today",
+      hospitalWidgetFilter: "today",
       driverWidgetDayOffset: 0,
       leaveWidgetDayOffset: 0,
+      hospitalWidgetDayOffset: 0,
       taskWidgetFilter: "today",
       taskCalYear: new Date().getFullYear(),
       taskCalMonth: new Date().getMonth(),
       leaveCalYear: new Date().getFullYear(),
       leaveCalMonth: new Date().getMonth(),
+      hospitalCalYear: new Date().getFullYear(),
+      hospitalCalMonth: new Date().getMonth(),
       dutyCalYear: new Date().getFullYear(),
       dutyCalMonth: new Date().getMonth(),
       customHolidays: {},
@@ -668,6 +787,36 @@
     };
     let firebaseSynced = false;
 
+    // ================= AUTO-SENGKANG & AUTO-ISI TARIKH LAHIR DARIPADA NO. KP =================
+    function formatICValue(raw) {
+      const digits = String(raw || "").replace(/\D/g, "").slice(0, 12);
+      if (digits.length <= 6) return digits;
+      if (digits.length <= 8) return `${digits.slice(0, 6)}-${digits.slice(6)}`;
+      return `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
+    }
+
+    function parseDobFromIC(ic) {
+      const digits = String(ic || "").replace(/\D/g, "");
+      if (digits.length < 6) return "";
+      const yy = Number(digits.slice(0, 2));
+      const mm = Number(digits.slice(2, 4));
+      const dd = Number(digits.slice(4, 6));
+      if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return "";
+      const curYY = new Date().getFullYear() % 100;
+      const year = yy <= curYY ? 2000 + yy : 1900 + yy;
+      return `${year}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+    }
+
+    function handleICInput(icInput, dobInputId) {
+      if (!icInput) return;
+      icInput.value = formatICValue(icInput.value);
+      const dob = parseDobFromIC(icInput.value);
+      if (dob && dobInputId) {
+        const dobEl = document.getElementById(dobInputId);
+        if (dobEl) dobEl.value = dob;
+      }
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -677,12 +826,14 @@
             ...state,
             ...parsed,
             firebaseUrl: parsed.firebaseUrl || DEFAULT_FIREBASE_URL,
+            hospitals: Array.isArray(parsed.hospitals) ? parsed.hospitals : [],
             leaveTypes: Array.isArray(parsed.leaveTypes) && parsed.leaveTypes.length ? parsed.leaveTypes : [...DEFAULT_LEAVE_TYPES],
             leaveTypeColors: parsed.leaveTypeColors || {},
             leaveStatCards: Array.isArray(parsed.leaveStatCards) && parsed.leaveStatCards.length ? parsed.leaveStatCards : [...DEFAULT_LEAVE_STAT_CARDS],
             visibleWidgets: { ...DEFAULT_VISIBLE_WIDGETS, ...(parsed.visibleWidgets || {}) },
             widgetOrder: Array.isArray(parsed.widgetOrder) && parsed.widgetOrder.length ? parsed.widgetOrder : [...DEFAULT_WIDGET_ORDER],
-            visibleQuickMenus: { staff: true, leave: true, course: true, duty: true, tasks: true, ...(parsed.visibleQuickMenus || {}) },
+            retirementFields: { ...DEFAULT_RETIREMENT_FIELDS, ...(parsed.retirementFields || {}) },
+            visibleQuickMenus: { staff: true, leave: true, hospital: true, course: true, duty: true, tasks: true, ...(parsed.visibleQuickMenus || {}) },
             isAdmin: false,
             editingStaffId: null
           };
@@ -1196,7 +1347,7 @@
     }
 
     function switchTab(tab) {
-      ["hub", "staff", "leave", "course", "duty", "tasks"].forEach(t => {
+      ["hub", "staff", "leave", "hospital", "course", "duty", "tasks"].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle("hidden", t !== tab);
       });
@@ -1215,6 +1366,7 @@
       const items = [
         { id: "staff", tab: "staff", title: "Maklumat Staff", sub: "Lihat profil & butiran staf", bg: "bg-indigo-600", icon: "user-square-2" },
         { id: "leave", tab: "leave", title: "Maklumat Cuti", sub: "Pemohon, cuti hari ini & MC", bg: "bg-amber-500", icon: "calendar-heart" },
+        { id: "hospital", tab: "hospital", title: "Janji Temu Hospital", sub: "Temu janji staf & keluarga", bg: "bg-rose-600", icon: "stethoscope" },
         { id: "course", tab: "course", title: "Maklumat Kursus", sub: "Status EPSA & rekod latihan", bg: "bg-emerald-600", icon: "graduation-cap" },
         { id: "duty", tab: "duty", title: "Rekod Duty Pemandu", sub: "Jadual tugas & kenderaan", bg: "bg-sky-600", icon: "car" },
         { id: "tasks", tab: "tasks", title: "Peringatan", sub: "Task manager, tag & kalendar", bg: "bg-violet-600", icon: "bell-ring" }
@@ -1270,6 +1422,26 @@
       ["today", "week", "next"].forEach(k => {
         const b = document.getElementById(`lwBtn-${k}`);
         if (b) b.className = k === "today" ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-white" : "px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
+      });
+      renderHubWidgets();
+    }
+
+    function setHospitalWidgetFilter(f) {
+      state.hospitalWidgetFilter = f;
+      if (f === "today") state.hospitalWidgetDayOffset = 0;
+      ["today", "week", "next"].forEach(k => {
+        const b = document.getElementById(`hwBtn-${k}`);
+        if (b) b.className = k === f ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white" : "px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
+      });
+      renderHubWidgets();
+    }
+
+    function shiftHospitalWidgetDate(delta) {
+      state.hospitalWidgetFilter = "today";
+      state.hospitalWidgetDayOffset = (Number(state.hospitalWidgetDayOffset) || 0) + delta;
+      ["today", "week", "next"].forEach(k => {
+        const b = document.getElementById(`hwBtn-${k}`);
+        if (b) b.className = k === "today" ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white" : "px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
       });
       renderHubWidgets();
     }
@@ -1405,11 +1577,20 @@
         : `Tiada peringatan direkodkan.`;
     }
 
+    function getRelationBadgeClass(rel) {
+      const r = String(rel || "Diri Sendiri").toLowerCase();
+      if (r.includes("anak")) return "bg-amber-100 text-amber-800 border border-amber-200";
+      if (r.includes("isteri") || r.includes("suami") || r.includes("pasangan")) return "bg-pink-100 text-pink-800 border border-pink-200";
+      if (r.includes("keluarga")) return "bg-indigo-100 text-indigo-800 border border-indigo-200";
+      return "bg-rose-100 text-rose-800 border border-rose-200";
+    }
+
     function renderHubWidgets() {
       const today = getTodayISO();
       const staff = Array.isArray(state.staff) ? state.staff : [];
       const leaves = Array.isArray(state.leaves) ? state.leaves : [];
       const duties = Array.isArray(state.duties) ? state.duties : [];
+      const hospitals = Array.isArray(state.hospitals) ? state.hospitals : [];
 
       document.getElementById("statTotalStaff").textContent = staff.length;
       const onLeaveToday = leaves.filter(l => l.startDate <= today && l.endDate >= today);
@@ -1421,6 +1602,10 @@
       document.getElementById("statLeaveRecords").textContent = `${leaves.length} rekod tahun ${state.year}`;
       const cItems = getCourseItems();
       const completed = staff.filter(s => cItems.every(c => isStaffCourseDone(s, c.key))).length;
+      const pct = staff.length ? Math.round((completed / staff.length) * 100) : 0;
+      document.getElementById("statCoursePct").textContent = `${pct}%`;
+      document.getElementById("statCourseBar").style.width = `${pct}%`;
+
       const dr = (state.driverWidgetFilter === "today" && state.driverWidgetDayOffset)
         ? (() => { const d = getShiftedDayISO(state.driverWidgetDayOffset); return { start: d, end: d }; })()
         : getDateRangeForFilter(state.driverWidgetFilter || "today");
@@ -1468,6 +1653,36 @@
               </div>`;
             }).join("")
           : `<p class="italic text-slate-500">Semua staf bertugas.</p>`);
+
+      const hr = (state.hospitalWidgetFilter === "today" && state.hospitalWidgetDayOffset)
+        ? (() => { const d = getShiftedDayISO(state.hospitalWidgetDayOffset); return { start: d, end: d }; })()
+        : getDateRangeForFilter(state.hospitalWidgetFilter || "today");
+      const hList = hospitals.filter(h => {
+        const dt = String(h.date || "").trim().slice(0, 10);
+        return dt && dt >= hr.start && dt <= hr.end;
+      }).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+      const hCountEl = document.getElementById("hospitalWidgetCount");
+      const hListEl = document.getElementById("hospitalWidgetList");
+      if (hCountEl && hListEl) {
+        hCountEl.textContent = hList.length;
+        const hRangeLabel = hr.start === hr.end ? formatDateMY(hr.start) : `${formatDateMY(hr.start)} – ${formatDateMY(hr.end)}`;
+        hListEl.innerHTML =
+          `<p class="not-italic text-[10px] font-semibold text-rose-700/80 mb-1.5">Julat: ${hRangeLabel}</p>` +
+          (hList.length
+            ? hList.map(h => {
+                const s = staff.find(x => String(x.id) === String(h.staffId));
+                const rel = h.relation || "Diri Sendiri";
+                return `<div class="not-italic bg-rose-50/70 border border-rose-100 rounded-2xl px-3 py-2 space-y-1">
+                  <p class="font-bold text-slate-800 truncate">${s ? s.name : h.staffName || "-"}</p>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${getRelationBadgeClass(rel)}">${rel}</span>
+                    ${h.time ? `<span class="text-[11px] font-bold text-rose-700">${h.time}</span>` : ""}
+                  </div>
+                  <p class="text-[11px] text-slate-500">${formatDateMY(h.date)}${h.place ? ' • ' + h.place : ''}</p>
+                </div>`;
+              }).join("")
+            : `<p class="italic text-slate-500">Tiada janji temu hospital direkodkan.</p>`);
+      }
 
       renderTaskWidget();
 
@@ -1521,6 +1736,7 @@
       const retCountEl = document.getElementById("retirementCountBadge");
       if (retCountEl) retCountEl.textContent = retList.length;
       const retContainer = document.getElementById("retirementWidgetList");
+      const rf = { ...DEFAULT_RETIREMENT_FIELDS, ...(state.retirementFields || {}) };
       if (retContainer) {
         retContainer.innerHTML = retList.length
           ? retList.map(s => {
@@ -1536,23 +1752,46 @@
                 return age >= 0 ? age : "";
               })() : "";
               const retYear = (s.retirementDate || "").split("-")[0];
-              const wa = formatWhatsAppLink(s.phone, `Salam ${s.name}, peringatan tarikh persaraan pada ${formatDateMY(s.retirementDate)} (${countdown}).`);
+              const waLines = [
+                `*PERINGATAN PERSARAAN STAF*`,
+                `Nama: ${s.name}`,
+                `Tarikh Pencen: ${formatDateMY(s.retirementDate)}${retYear ? ` (${retYear})` : ""}`,
+                countdown ? `Countdown: ${countdown}` : "",
+                ageNow ? `Umur Semasa: ${ageNow} thn` : "",
+                ageAtRet !== "" ? `Umur Pencen: ${ageAtRet} thn` : "",
+                serviceNow ? `Tempoh Berkhidmat: ${serviceNow}` : "",
+                serviceTotal ? `Genap Pencen: ${serviceTotal}` : ""
+              ].filter(Boolean).join("\n");
+              const wa = formatWhatsAppLink(s.phone, waLines);
+              const retCalUrl = getTaskGoogleCalendarUrl({
+                title: `Persaraan Staf: ${s.name}`,
+                date: s.retirementDate,
+                tag: "Persaraan",
+                note: [
+                  s.placement || "",
+                  s.role || "",
+                  serviceTotal ? `Genap pencen: ${serviceTotal}` : ""
+                ].filter(Boolean).join(" • ")
+              });
               return `<div class="flex items-center justify-between gap-2 bg-teal-50/70 border border-teal-100 rounded-2xl px-3 py-2.5 text-xs">
                 <div class="min-w-0 space-y-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <p class="font-bold text-slate-800 truncate">${s.name}</p>
-                    ${retYear ? `<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[9px] font-extrabold">${retYear}</span>` : ""}
+                    ${rf.retYear && retYear ? `<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[9px] font-extrabold">${retYear}</span>` : ""}
                   </div>
                   <p class="text-[11px] text-teal-700">${formatDateMY(s.retirementDate)}</p>
                   <div class="flex flex-wrap items-center gap-1.5">
-                    ${countdown ? `<span class="inline-block px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-bold">${countdown}</span>` : ""}
-                    ${ageNow ? `<span class="inline-block px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200 text-[10px] font-bold">Umur: ${ageNow} thn</span>` : ""}
-                    ${ageAtRet !== "" ? `<span class="inline-block px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-bold">Umur pencen: ${ageAtRet} thn</span>` : ""}
-                    ${serviceNow ? `<span class="inline-block px-2 py-0.5 rounded-full bg-white text-teal-800 border border-teal-200 text-[10px] font-bold">Berkhidmat: ${serviceNow}</span>` : ""}
-                    ${serviceTotal ? `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">Genap pencen: ${serviceTotal}</span>` : ""}
+                    ${rf.countdown && countdown ? `<span class="inline-block px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-bold">${countdown}</span>` : ""}
+                    ${rf.ageNow && ageNow ? `<span class="inline-block px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200 text-[10px] font-bold">Umur: ${ageNow} thn</span>` : ""}
+                    ${rf.ageAtRet && ageAtRet !== "" ? `<span class="inline-block px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-bold">Umur pencen: ${ageAtRet} thn</span>` : ""}
+                    ${rf.serviceNow && serviceNow ? `<span class="inline-block px-2 py-0.5 rounded-full bg-white text-teal-800 border border-teal-200 text-[10px] font-bold">Berkhidmat: ${serviceNow}</span>` : ""}
+                    ${rf.serviceTotal && serviceTotal ? `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">Genap pencen: ${serviceTotal}</span>` : ""}
                   </div>
                 </div>
-                ${wa ? `<a href="${wa}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold hover:bg-emerald-600 shrink-0">${WA_SVG}<span>WA</span></a>` : ''}
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${retCalUrl ? `<button type="button" onclick="openTaskGoogleCalendar('${retCalUrl}', event)" title="Tambah Peringatan ke Google Calendar" class="admin-only-inline items-center justify-center w-8 h-8 rounded-full bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-50 transition"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>` : ''}
+                  ${rf.wa && wa ? `<a href="${wa}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold hover:bg-emerald-600 shrink-0">${WA_SVG}<span>WA</span></a>` : ''}
+                </div>
               </div>`;
             }).join("")
           : `<p class="text-xs text-slate-400 italic">Tiada tarikh persaraan staf direkodkan.</p>`;
@@ -1570,20 +1809,24 @@
         if (data && typeof data === "object") {
           const curDriverFilter = state.driverWidgetFilter || "today";
           const curLeaveFilter = state.leaveWidgetFilter || "today";
+          const curHospFilter = state.hospitalWidgetFilter || "today";
           const curTaskFilter = state.taskWidgetFilter || "today";
           state = {
             ...state,
             ...data,
             firebaseUrl: base,
+            hospitals: Array.isArray(data.hospitals) ? data.hospitals : [],
             driverWidgetFilter: curDriverFilter,
             leaveWidgetFilter: curLeaveFilter,
+            hospitalWidgetFilter: curHospFilter,
             taskWidgetFilter: curTaskFilter,
             leaveTypes: Array.isArray(data.leaveTypes) && data.leaveTypes.length ? data.leaveTypes : [...DEFAULT_LEAVE_TYPES],
             leaveTypeColors: data.leaveTypeColors || {},
             leaveStatCards: Array.isArray(data.leaveStatCards) && data.leaveStatCards.length ? data.leaveStatCards : [...DEFAULT_LEAVE_STAT_CARDS],
             visibleWidgets: { ...DEFAULT_VISIBLE_WIDGETS, ...(data.visibleWidgets || {}) },
             widgetOrder: Array.isArray(data.widgetOrder) && data.widgetOrder.length ? data.widgetOrder : [...DEFAULT_WIDGET_ORDER],
-            visibleQuickMenus: { staff: true, leave: true, course: true, duty: true, tasks: true, ...(data.visibleQuickMenus || {}) },
+            retirementFields: { ...DEFAULT_RETIREMENT_FIELDS, ...(data.retirementFields || {}) },
+            visibleQuickMenus: { staff: true, leave: true, hospital: true, course: true, duty: true, tasks: true, ...(data.visibleQuickMenus || {}) },
             isAdmin: state.isAdmin
           };
           const payload = { ...state };
@@ -1692,6 +1935,23 @@
       showToast(state.visibleWidgets[id] ? "Widget dipaparkan semula" : "Widget disembunyikan");
     }
 
+    function openRetirementDisplayModal() {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      if (!state.retirementFields) state.retirementFields = { ...DEFAULT_RETIREMENT_FIELDS };
+      const rf = state.retirementFields;
+      openModal("Butiran Paparan Persaraan", "Pilih maklumat yang hendak dipaparkan pada widget", `
+        <div class="space-y-2">
+          ${RETIREMENT_FIELD_LABELS.map(f => `
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:bg-teal-50/40">
+              <input type="checkbox" ${rf[f.id] !== false ? 'checked' : ''} onchange="state.retirementFields['${f.id}']=this.checked; saveData(); renderHubWidgets();" class="w-4 h-4 accent-teal-600 shrink-0" />
+              <span class="font-semibold text-xs sm:text-sm text-slate-800">${f.label}</span>
+            </label>
+          `).join("")}
+        </div>
+        <button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-teal-600 text-white text-xs font-bold hover:bg-teal-700">Selesai</button>
+      `);
+    }
+
     function openMenuSettingsModal() {
       if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
       const vw = state.visibleWidgets || DEFAULT_VISIBLE_WIDGETS;
@@ -1740,6 +2000,126 @@
           </div>
         </div>
       `);
+    }
+
+    // ================= JANJI TEMU HOSPITAL =================
+    function changeHospitalCalMonth(delta) {
+      state.hospitalCalMonth += delta;
+      if (state.hospitalCalMonth < 0) { state.hospitalCalMonth = 11; state.hospitalCalYear--; }
+      if (state.hospitalCalMonth > 11) { state.hospitalCalMonth = 0; state.hospitalCalYear++; }
+      renderHospitalSection();
+    }
+
+    function addHospitalRecord() {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const staffId = Number(document.getElementById("hospStaffSelect")?.value);
+      const date = document.getElementById("hospDateInput")?.value || getTodayISO();
+      if (!staffId) return showToast("Pilih nama staf");
+      if (!Array.isArray(state.hospitals)) state.hospitals = [];
+      state.hospitals.push({
+        id: Date.now(),
+        staffId,
+        relation: document.getElementById("hospRelationSelect")?.value || "Diri Sendiri",
+        date,
+        time: document.getElementById("hospTimeInput")?.value.trim() || "",
+        place: document.getElementById("hospPlaceInput")?.value.trim() || "",
+        note: document.getElementById("hospNoteInput")?.value.trim() || ""
+      });
+      document.getElementById("hospTimeInput").value = "";
+      document.getElementById("hospPlaceInput").value = "";
+      document.getElementById("hospNoteInput").value = "";
+      saveData();
+      renderAll();
+      showToast("Janji temu hospital disimpan!");
+    }
+
+    function openHospitalDateModal(iso) {
+      const items = (state.hospitals || []).filter(h => h.date === iso);
+      openModal("Janji Temu Hospital", formatDateMY(iso), `
+        <div class="space-y-2">
+          ${items.length ? items.map(h => {
+            const s = state.staff.find(x => String(x.id) === String(h.staffId));
+            const rel = h.relation || "Diri Sendiri";
+            return `<div class="p-3 rounded-xl bg-rose-50 border border-rose-100 flex justify-between items-start gap-2 text-xs">
+              <div class="min-w-0 space-y-1">
+                <p class="font-bold text-slate-900 truncate">${s ? s.name : "-"}</p>
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${getRelationBadgeClass(rel)}">${rel}</span>
+                <p class="text-[11px] text-rose-700">${h.time ? h.time + " • " : ""}${h.place || "-"}${h.note ? " • " + h.note : ""}</p>
+              </div>
+              ${state.isAdmin ? `<button onclick="state.hospitals=state.hospitals.filter(x=>x.id!==${h.id}); saveData(); renderAll(); openHospitalDateModal('${iso}');" class="text-rose-600 font-bold shrink-0">Padam</button>` : ""}
+            </div>`;
+          }).join("") : `<p class="text-xs text-slate-400 italic">Tiada janji temu pada tarikh ini.</p>`}
+        </div>
+        ${state.isAdmin ? `
+        <div class="pt-3 border-t border-slate-100 space-y-2 text-xs">
+          <p class="font-bold text-rose-900">+ Tambah Janji Temu (Admin)</p>
+          <select id="qh_staff" class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white">${state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join("")}</select>
+          <select id="qh_rel" class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white">
+            <option value="Diri Sendiri">Diri Sendiri</option>
+            <option value="Isteri / Suami">Isteri / Suami</option>
+            <option value="Anak">Anak</option>
+            <option value="Ahli Keluarga">Ahli Keluarga</option>
+          </select>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="qh_time" type="text" placeholder="PAGI / PETANG / 9:00 AM" class="w-full px-2.5 py-2 rounded-xl border border-rose-200 bg-white" />
+            <input id="qh_place" type="text" placeholder="Hospital / Klinik" class="w-full px-2.5 py-2 rounded-xl border border-rose-200 bg-white" />
+          </div>
+          <input id="qh_note" type="text" placeholder="Catatan tambahan..." class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white" />
+          <button type="button" onclick="state.hospitals.push({id:Date.now(),staffId:Number(document.getElementById('qh_staff').value),relation:document.getElementById('qh_rel').value,date:'${iso}',time:document.getElementById('qh_time').value.trim(),place:document.getElementById('qh_place').value.trim(),note:document.getElementById('qh_note').value.trim()}); saveData(); renderAll(); openHospitalDateModal('${iso}'); showToast('Janji temu disimpan');" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold">Simpan Janji Temu</button>
+        </div>
+        ` : ""}
+      `);
+    }
+
+    function renderHospitalSection() {
+      const hospitals = Array.isArray(state.hospitals) ? state.hospitals : [];
+      const badge = document.getElementById("hospitalTotalBadge");
+      if (badge) badge.textContent = `${hospitals.length} Rekod`;
+
+      const staffSel = document.getElementById("hospStaffSelect");
+      if (staffSel) staffSel.innerHTML = state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      const dateEl = document.getElementById("hospDateInput");
+      if (dateEl && !dateEl.value) dateEl.value = getTodayISO();
+
+      const calTitle = document.getElementById("hospitalCalTitle");
+      const calGrid = document.getElementById("hospitalCalGrid");
+      if (calTitle && calGrid) {
+        calTitle.textContent = `${MONTHS_MY[state.hospitalCalMonth]} ${state.hospitalCalYear}`;
+        const today = getTodayISO();
+        const firstDay = new Date(state.hospitalCalYear, state.hospitalCalMonth, 1).getDay();
+        const daysInMonth = new Date(state.hospitalCalYear, state.hospitalCalMonth + 1, 0).getDate();
+        let html = Array(firstDay).fill(`<div class="h-14 rounded-xl bg-slate-50"></div>`).join("");
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${state.hospitalCalYear}-${String(state.hospitalCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const cnt = hospitals.filter(h => h.date === iso).length;
+          const isToday = iso === today;
+          html += `<button onclick="openHospitalDateModal('${iso}')" class="h-14 p-1 rounded-xl border text-left flex flex-col justify-between transition ${isToday ? 'border-rose-500 bg-rose-50' : 'border-slate-200 bg-white hover:bg-rose-50'}">
+            <span class="text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center ${isToday ? 'bg-rose-600 text-white' : 'text-slate-700'}">${d}</span>
+            ${cnt ? `<span class="text-[9px] font-bold text-rose-700 truncate">${cnt} temu</span>` : ''}
+          </button>`;
+        }
+        calGrid.innerHTML = html;
+      }
+
+      const listEl = document.getElementById("hospitalRecordList");
+      if (listEl) {
+        listEl.innerHTML = hospitals.length
+          ? hospitals.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(h => {
+              const s = state.staff.find(x => String(x.id) === String(h.staffId));
+              const rel = h.relation || "Diri Sendiri";
+              return `<div class="p-3 rounded-2xl border border-slate-200 bg-white flex justify-between items-start gap-2 text-xs">
+                <div class="min-w-0 space-y-1">
+                  <p class="font-bold text-slate-900 truncate">${s ? s.name : "-"}</p>
+                  <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${getRelationBadgeClass(rel)}">${rel}</span>
+                  <p class="text-[11px] text-slate-500">${formatDateMY(h.date)}</p>
+                  <p class="text-[11px] font-bold text-rose-600">${h.time || "-"}${h.place ? " • " + h.place : ""}</p>
+                  ${h.note ? `<p class="text-[11px] text-slate-500 italic">${h.note}</p>` : ""}
+                </div>
+                ${state.isAdmin ? `<button onclick="state.hospitals=state.hospitals.filter(x=>x.id!==${h.id}); saveData(); renderAll();" class="text-rose-500 font-bold shrink-0">Padam</button>` : ""}
+              </div>`;
+            }).join("")
+          : `<p class="text-xs text-slate-400 italic text-center py-4">Tiada rekod janji temu hospital.</p>`;
+      }
     }
 
     function addTaskTag() {
@@ -1936,8 +2316,9 @@
           <select id="as_placement" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none">
             <option>Markas Rejimen</option><option>Batalion 1</option><option>Batalion 2</option><option>Batalion 3</option>
           </select>
+          <input id="as_ic" type="text" inputmode="numeric" maxlength="14" oninput="handleICInput(this, 'as_dob')" placeholder="No. Kad Pengenalan (cth: 940910-07-5393)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none" />
           <input id="as_phone" type="text" placeholder="No. Telefon" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none" />
-          <label class="block text-[10px] font-bold text-slate-500 uppercase pt-1">Tarikh Lahir</label>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase pt-1">Tarikh Lahir (Auto daripada No. KP)</label>
           <input id="as_dob" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none" />
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -1957,13 +2338,16 @@
     function saveNewStaff() {
       const name = document.getElementById("as_name")?.value.trim();
       if (!name) return showToast("Masukkan nama staf");
+      const ic = formatICValue(document.getElementById("as_ic")?.value.trim() || "");
+      const dob = document.getElementById("as_dob")?.value || parseDobFromIC(ic) || "";
       state.staff.push({
         id: Date.now(),
         name,
         role: document.getElementById("as_role")?.value || "",
         placement: document.getElementById("as_placement")?.value || "Markas Rejimen",
+        ic,
         phone: document.getElementById("as_phone")?.value.trim() || "",
-        dob: document.getElementById("as_dob")?.value || "",
+        dob,
         joinDate: document.getElementById("as_joinDate")?.value || "",
         retirementDate: document.getElementById("as_retirementDate")?.value || "",
         deptNo: "",
@@ -1976,19 +2360,157 @@
       saveData(); closeModal(); renderAll(); showToast("Staf baharu ditambah");
     }
 
-    function openStaffDetailModal(id) {
+    // ================= QUICK REKOD (ADMIN) & QUICK VIEWER (TAB) =================
+    function quickAddRecordFromStaff(staffId, type) {
+      if (!state.isAdmin) return showToast("Aktifkan Mod Admin dahulu");
+      const s = state.staff.find(x => x.id === staffId);
+      if (!s) return;
+      const today = getTodayISO();
+      if (type === "leave") {
+        const types = getLeaveTypes();
+        openModal("+ Rekod Cuti Pantas", s.name, `
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="text-[10px] font-bold text-slate-500">Mula</label><input id="qr_l_start" type="date" value="${today}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" /></div>
+              <div><label class="text-[10px] font-bold text-slate-500">Hingga</label><input id="qr_l_end" type="date" value="${today}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" /></div>
+            </div>
+            <select id="qr_l_type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">${types.map(t => `<option value="${t}">${t}</option>`).join("")}</select>
+            <button onclick="state.leaves.push({id:Date.now(),staffId:${s.id},startDate:document.getElementById('qr_l_start').value,endDate:document.getElementById('qr_l_end').value||document.getElementById('qr_l_start').value,type:document.getElementById('qr_l_type').value}); saveData(); renderAll(); openStaffDetailModal(${s.id}, 'leave'); showToast('Rekod cuti disimpan!');" class="w-full py-2.5 rounded-xl bg-amber-500 text-white font-bold">Simpan Rekod Cuti</button>
+          </div>
+        `);
+      } else if (type === "hospital") {
+        openModal("+ Janji Temu Hospital", s.name, `
+          <div class="space-y-2.5 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <select id="qr_h_rel" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white">
+                <option value="Diri Sendiri">Diri Sendiri</option>
+                <option value="Isteri / Suami">Isteri / Suami</option>
+                <option value="Anak">Anak</option>
+                <option value="Ahli Keluarga">Ahli Keluarga</option>
+              </select>
+              <input id="qr_h_date" type="date" value="${today}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="qr_h_time" type="text" placeholder="PAGI / PETANG" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" />
+              <input id="qr_h_place" type="text" placeholder="Hospital / Klinik" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" />
+            </div>
+            <input id="qr_h_note" type="text" placeholder="Catatan..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+            <button onclick="if(!Array.isArray(state.hospitals)) state.hospitals=[]; state.hospitals.push({id:Date.now(),staffId:${s.id},relation:document.getElementById('qr_h_rel').value,date:document.getElementById('qr_h_date').value,time:document.getElementById('qr_h_time').value.trim(),place:document.getElementById('qr_h_place').value.trim(),note:document.getElementById('qr_h_note').value.trim()}); saveData(); renderAll(); openStaffDetailModal(${s.id}, 'hospital'); showToast('Janji temu disimpan!');" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold">Simpan Janji Temu</button>
+          </div>
+        `);
+      } else if (type === "duty") {
+        openModal("+ Duti Pemandu", s.name, `
+          <div class="space-y-2.5 text-xs">
+            <input id="qr_d_date" type="date" value="${today}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+            <input id="qr_d_veh" type="text" value="${s.role || ""}" placeholder="Jawatan / Kenderaan" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+            <button onclick="state.duties.push({id:Date.now(),staffId:${s.id},date:document.getElementById('qr_d_date').value,vehicle:document.getElementById('qr_d_veh').value.trim()}); saveData(); renderAll(); openStaffDetailModal(${s.id}, 'duty'); showToast('Duti disimpan!');" class="w-full py-2.5 rounded-xl bg-sky-600 text-white font-bold">Simpan Duti</button>
+          </div>
+        `);
+      } else if (type === "task") {
+        const tags = Array.isArray(state.taskTags) && state.taskTags.length ? state.taskTags : [...DEFAULT_TASK_TAGS];
+        openModal("+ Peringatan / Task", s.name, `
+          <div class="space-y-2.5 text-xs">
+            <input id="qr_t_title" type="text" value="${s.name}: " placeholder="Tajuk peringatan..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="qr_t_date" type="date" value="${today}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white" />
+              <select id="qr_t_tag" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white">${tags.map(t => `<option value="${t}">${t}</option>`).join("")}</select>
+            </div>
+            <input id="qr_t_note" type="text" placeholder="Catatan..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+            <button onclick="state.tasks.push({id:Date.now(),title:document.getElementById('qr_t_title').value.trim(),date:document.getElementById('qr_t_date').value,tag:document.getElementById('qr_t_tag').value,note:document.getElementById('qr_t_note').value.trim(),done:false}); saveData(); renderAll(); closeModal(); showToast('Peringatan disimpan!');" class="w-full py-2.5 rounded-xl bg-violet-600 text-white font-bold">Simpan Peringatan</button>
+          </div>
+        `);
+      }
+    }
+
+    function openStaffDetailModal(id, activeTab = "profile") {
       const s = state.staff.find(x => x.id === id);
       if (!s) return;
       const wa = formatWhatsAppLink(s.phone, `Salam ${s.name}, `);
       const children = Array.isArray(s.children) ? s.children : [];
+      const staffLeaves = (state.leaves || []).filter(l => String(l.staffId) === String(s.id)).sort((a, b) => (b.startDate || "").localeCompare(a.startDate || ""));
+      const staffHosp = (state.hospitals || []).filter(h => String(h.staffId) === String(s.id)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      const staffDuties = (state.duties || []).filter(d => String(d.staffId) === String(s.id)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      const ent = Number(s.annualLeaveEntitlement) || 25;
+      const taken = staffLeaves.reduce((acc, l) => acc + getLeaveDurationDays(l.startDate, l.endDate, l.type), 0);
+      const bal = Math.max(0, ent + (Number(s.carryForwardLeave) || 0) - taken);
       const bdayCalUrl = s.dob ? getTaskGoogleCalendarUrl({
         title: `Hari Lahir: ${s.name}`,
         date: `${new Date().getFullYear()}-${s.dob.slice(5, 10)}`,
         tag: "Hari Lahir",
         note: `${s.placement || ""} • ${s.role || ""}`
       }) : "";
-      openModal(s.name, s.placement || "-", `
-        <div class="space-y-3 text-xs">
+
+      const quickActionsHtml = state.isAdmin ? `
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-2.5 space-y-2">
+          <p class="text-[10px] font-bold uppercase text-indigo-800">Tindakan Pantas (Quick Rekod)</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button type="button" onclick="quickAddRecordFromStaff(${s.id}, 'leave')" class="px-2 py-2 rounded-xl bg-amber-500 text-white text-[11px] font-bold">+ Cuti</button>
+            <button type="button" onclick="quickAddRecordFromStaff(${s.id}, 'hospital')" class="px-2 py-2 rounded-xl bg-rose-600 text-white text-[11px] font-bold">+ Hospital</button>
+            <button type="button" onclick="quickAddRecordFromStaff(${s.id}, 'duty')" class="px-2 py-2 rounded-xl bg-sky-600 text-white text-[11px] font-bold">+ Duti</button>
+            <button type="button" onclick="quickAddRecordFromStaff(${s.id}, 'task')" class="px-2 py-2 rounded-xl bg-violet-600 text-white text-[11px] font-bold">+ Peringatan</button>
+          </div>
+        </div>
+      ` : "";
+
+      const tabsHtml = `
+        <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-2xl">
+          ${[
+            { k: "profile", label: "Profil" },
+            { k: "leave", label: `Cuti (${staffLeaves.length})` },
+            { k: "hospital", label: `Hosp (${staffHosp.length})` },
+            { k: "duty", label: `Duti (${staffDuties.length})` }
+          ].map(t => `<button type="button" onclick="openStaffDetailModal(${s.id}, '${t.k}')" class="py-1.5 rounded-xl text-[11px] font-bold transition ${activeTab === t.k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">${t.label}</button>`).join("")}
+        </div>
+      `;
+
+      let bodyContent = "";
+      if (activeTab === "leave") {
+        bodyContent = `
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-2"><p class="text-[9px] font-bold text-slate-500 uppercase">Kelayakan</p><p class="text-base font-extrabold text-indigo-700">${ent}</p></div>
+            <div class="bg-amber-50 border border-amber-100 rounded-xl p-2"><p class="text-[9px] font-bold text-slate-500 uppercase">Diambil</p><p class="text-base font-extrabold text-amber-700">${taken}</p></div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-2"><p class="text-[9px] font-bold text-slate-500 uppercase">Baki</p><p class="text-base font-extrabold text-emerald-700">${bal}</p></div>
+          </div>
+          <div class="space-y-1.5">
+            ${staffLeaves.length ? staffLeaves.map(l => `
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex justify-between items-center gap-2">
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-800">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)}</p>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold ${getLeaveTypeBadgeClass(l.type)}">${l.type}</span>
+                </div>
+                <span class="text-[11px] font-bold text-slate-600 shrink-0">${getLeaveDurationDays(l.startDate, l.endDate, l.type)} hr</span>
+              </div>
+            `).join("") : `<p class="text-slate-400 italic text-center py-4">Tiada rekod cuti.</p>`}
+          </div>
+        `;
+      } else if (activeTab === "hospital") {
+        bodyContent = `
+          <div class="space-y-1.5">
+            ${staffHosp.length ? staffHosp.map(h => `
+              <div class="p-2.5 rounded-xl border border-rose-100 bg-rose-50/50 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-slate-800">${formatDateMY(h.date)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${getRelationBadgeClass(h.relation)}">${h.relation || "Diri Sendiri"}</span>
+                </div>
+                <p class="text-[11px] text-rose-700 font-semibold">${h.time || "-"}${h.place ? " • " + h.place : ""}</p>
+                ${h.note ? `<p class="text-[11px] text-slate-500 italic">${h.note}</p>` : ""}
+              </div>
+            `).join("") : `<p class="text-slate-400 italic text-center py-4">Tiada janji temu hospital.</p>`}
+          </div>
+        `;
+      } else if (activeTab === "duty") {
+        bodyContent = `
+          <div class="space-y-1.5">
+            ${staffDuties.length ? staffDuties.map(d => `
+              <div class="p-2.5 rounded-xl border border-sky-100 bg-sky-50/50 flex justify-between items-center">
+                <span class="font-bold text-slate-800">${formatDateMY(d.date)}</span>
+                <span class="text-[11px] font-semibold text-sky-700">${d.vehicle || "-"}</span>
+              </div>
+            `).join("") : `<p class="text-slate-400 italic text-center py-4">Tiada rekod duti pemandu.</p>`}
+          </div>
+        `;
+      } else {
+        bodyContent = `
           <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1.5">
             <p class="font-bold text-slate-800 uppercase text-[10px] tracking-wider mb-1">Maklumat Perkhidmatan</p>
             <p>Jawatan: <b>${s.role || "-"}</b></p>
@@ -2008,7 +2530,6 @@
               <p>Tarikh Lahir: <b>${formatDateMY(s.dob)}</b></p>
               ${bdayCalUrl ? `<button type="button" onclick="openTaskGoogleCalendar('${bdayCalUrl}', event)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold hover:bg-indigo-100 shrink-0"><i data-lucide="bell" class="w-3 h-3"></i> Peringatan</button>` : ""}
             </div>
-            <p>Tarikh Pencen: <b>${formatDateMY(s.retirementDate)}</b> ${s.retirementDate ? `<span class="ml-1 inline-block px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-bold">${getRetirementCountdown(s.retirementDate)}</span>` : ""}</p>
             <p>Alamat: <b>${s.address || "-"}</b></p>
             <p>Nama Pasangan / Waris: <b>${s.spouseName || "-"}</b></p>
             <p>No. Tel Waris: <b>${s.spousePhone || "-"}</b></p>
@@ -2034,6 +2555,14 @@
               <button onclick="state.staff=state.staff.filter(x=>x.id!==${s.id}); saveData(); closeModal(); renderAll(); showToast('Staf dipadam');" class="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 font-bold hover:bg-rose-100">Padam</button>
             </div>
           ` : ""}
+        `;
+      }
+
+      openModal(s.name, s.placement || "-", `
+        <div class="space-y-3 text-xs">
+          ${quickActionsHtml}
+          ${tabsHtml}
+          ${bodyContent}
         </div>
       `);
     }
@@ -2066,7 +2595,7 @@
       const pf = document.getElementById("staffPlacementFilter")?.value || "ALL";
       const sortMode = state.staffSortMode || "manual";
       let list = state.staff.filter(s => {
-        const matchQ = !q || (s.name || "").toLowerCase().includes(q) || (s.deptNo || "").toLowerCase().includes(q) || (s.role || "").toLowerCase().includes(q);
+        const matchQ = !q || (s.name || "").toLowerCase().includes(q) || (s.ic || "").toLowerCase().includes(q) || (s.deptNo || "").toLowerCase().includes(q) || (s.role || "").toLowerCase().includes(q);
         const matchP = pf === "ALL" || s.placement === pf;
         return matchQ && matchP;
       });
@@ -2105,6 +2634,9 @@
                   if (c.isCustom) {
                     const val = (s.custom && s.custom[c.key]) || "";
                     return `<td class="py-2 px-2 whitespace-nowrap"><input id="inline_custom_${s.id}_${c.key}" type="text" value="${val}" class="w-28 px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none" /></td>`;
+                  }
+                  if (c.key === "ic") {
+                    return `<td class="py-2 px-2 whitespace-nowrap"><input id="inline_ic_${s.id}" type="text" inputmode="numeric" maxlength="14" value="${s.ic || ""}" oninput="handleICInput(this, 'inline_dob_${s.id}')" placeholder="940910-07-5393" class="w-36 px-2 py-1.5 text-xs border border-indigo-300 rounded-lg bg-white outline-none" /></td>`;
                   }
                   if (c.key === "role") {
                     const baseRoles = getStaffRoles();
@@ -2180,6 +2712,11 @@
       if (g(`inline_name_${id}`)) s.name = g(`inline_name_${id}`).value.trim() || s.name;
       if (g(`inline_role_${id}`)) s.role = g(`inline_role_${id}`).value.trim();
       if (g(`inline_placement_${id}`)) s.placement = g(`inline_placement_${id}`).value;
+      if (g(`inline_ic_${id}`)) {
+        s.ic = formatICValue(g(`inline_ic_${id}`).value.trim());
+        const autoDob = parseDobFromIC(s.ic);
+        if (autoDob && !g(`inline_dob_${id}`)?.value) s.dob = autoDob;
+      }
       if (g(`inline_deptNo_${id}`)) s.deptNo = g(`inline_deptNo_${id}`).value.trim();
       if (g(`inline_phone_${id}`)) s.phone = g(`inline_phone_${id}`).value.trim();
       if (g(`inline_dob_${id}`)) s.dob = g(`inline_dob_${id}`).value;
@@ -2686,6 +3223,7 @@
       renderHubWidgets();
       renderStaffTable();
       renderLeaveSection();
+      renderHospitalSection();
       renderCourseSection();
       renderDutySection();
       renderTasks();
@@ -2716,8 +3254,484 @@
 
     function initCalendarSwipes() {
       attachCalendarSwipe("leaveCalGrid", changeLeaveCalMonth);
+      attachCalendarSwipe("hospitalCalGrid", changeHospitalCalMonth);
       attachCalendarSwipe("dutyCalGrid", changeDutyCalMonth);
       attachCalendarSwipe("taskCalGrid", changeTaskCalMonth);
+    }
+
+    // ================= LAPORAN BULANAN (PDF/CETAK) & RINGKASAN WHATSAPP =================
+    function generateDailyWhatsAppText(targetIso = getTodayISO()) {
+      const staff = Array.isArray(state.staff) ? state.staff : [];
+      const duties = (Array.isArray(state.duties) ? state.duties : []).filter(d => d.date === targetIso);
+      const leaves = (Array.isArray(state.leaves) ? state.leaves : []).filter(l => l.startDate <= targetIso && l.endDate >= targetIso);
+      const hospitals = (Array.isArray(state.hospitals) ? state.hospitals : []).filter(h => h.date === targetIso);
+      const tasks = (Array.isArray(state.tasks) ? state.tasks : []).filter(t => t.date === targetIso);
+
+      let txt = `*RINGKASAN HARIAN STAF AWAM REJ. 509*\n`;
+      txt += `Tarikh: ${formatDateMY(targetIso)}\n\n`;
+
+      txt += `*DUTI PEMANDU (${duties.length}):*\n`;
+      if (duties.length) {
+        duties.forEach(d => {
+          const s = staff.find(x => String(x.id) === String(d.staffId));
+          txt += `- ${s ? s.name : (d.driverName || "-")}${d.vehicle ? " (" + d.vehicle + ")" : ""}\n`;
+        });
+      } else {
+        txt += `- Tiada duti direkodkan\n`;
+      }
+
+      txt += `\n*CUTI / MC (${leaves.length}):*\n`;
+      if (leaves.length) {
+        leaves.forEach(l => {
+          const s = staff.find(x => String(x.id) === String(l.staffId));
+          txt += `- ${s ? s.name : "-"} (${l.type}: ${l.startDate.slice(8,10)}/${l.startDate.slice(5,7)} - ${l.endDate.slice(8,10)}/${l.endDate.slice(5,7)})\n`;
+        });
+      } else {
+        txt += `- Semua staf bertugas\n`;
+      }
+
+      txt += `\n*JANJI TEMU HOSPITAL (${hospitals.length}):*\n`;
+      if (hospitals.length) {
+        hospitals.forEach(h => {
+          const s = staff.find(x => String(x.id) === String(h.staffId));
+          txt += `- ${s ? s.name : "-"} [${h.relation || "Diri Sendiri"}]${h.place ? " - " + h.place : ""}${h.time ? " (" + h.time + ")" : ""}\n`;
+        });
+      } else {
+        txt += `- Tiada janji temu\n`;
+      }
+
+      txt += `\n*PERINGATAN / TUGASAN (${tasks.length}):*\n`;
+      if (tasks.length) {
+        tasks.forEach(t => {
+          txt += `- ${t.title}${t.tag ? " [" + t.tag + "]" : ""}\n`;
+        });
+      } else {
+        txt += `- Tiada peringatan hari ini\n`;
+      }
+
+      txt += `\nDijana secara automatik oleh Portal Staff Awam Rej. 509`;
+      return txt;
+    }
+
+    function generateCourseWhatsAppText() {
+      const staffVal = document.getElementById("rep_wa_course_staff")?.value || "ALL";
+      const staff = Array.isArray(state.staff) ? state.staff : [];
+      const items = getCourseItems();
+      const targetList = staffVal === "ALL" ? staff : staff.filter(s => String(s.id) === String(staffVal));
+
+      let txt = `*LAPORAN KURSUS & TASK (${state.year})*\n`;
+      txt += `Portal Staff Awam Rej. 509\n\n`;
+
+      if (!targetList.length) {
+        txt += `- Tiada data staf.\n`;
+      } else {
+        targetList.forEach((s, i) => {
+          const statusParts = items.map(c => `${c.label}: ${isStaffCourseDone(s, c.key) ? "✅" : "❌"}`);
+          const doneCount = items.filter(c => isStaffCourseDone(s, c.key)).length;
+          txt += `${i + 1}. *${s.name}*\n`;
+          txt += `   ${statusParts.join(" | ")} (${doneCount}/${items.length})\n`;
+        });
+      }
+
+      if (targetList.length > 1) {
+        const completedAll = targetList.filter(s => items.every(c => isStaffCourseDone(s, c.key))).length;
+        const pct = targetList.length ? Math.round((completedAll / targetList.length) * 100) : 0;
+        txt += `\n*Lengkap Semua:* ${completedAll} / ${targetList.length} staf (${pct}%)\n`;
+      }
+
+      txt += `\nDijana secara automatik oleh Portal Staff Awam Rej. 509`;
+      return txt;
+    }
+
+    function generateDutyWhatsAppText() {
+      const staffVal = document.getElementById("rep_wa_duty_staff")?.value || "ALL";
+      const monthVal = document.getElementById("rep_wa_month_only")?.value || "ALL";
+      const yearVal = Number(document.getElementById("rep_wa_year_only")?.value ?? state.year);
+      const staff = Array.isArray(state.staff) ? state.staff : [];
+      const duties = (Array.isArray(state.duties) ? state.duties : []).filter(d => {
+        const dt = String(d.date || "");
+        const matchStaff = staffVal === "ALL" || String(d.staffId) === String(staffVal);
+        if (!matchStaff) return false;
+        if (monthVal === "ALL") return dt.startsWith(String(yearVal));
+        const ym = `${yearVal}-${String(Number(monthVal) + 1).padStart(2, "0")}`;
+        return dt.startsWith(ym);
+      }).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+      const selectedStaff = staffVal !== "ALL" ? staff.find(s => String(s.id) === String(staffVal)) : null;
+      const monthLabel = monthVal === "ALL" ? "Semua Bulan" : MONTHS_MY[Number(monthVal)];
+      let txt = `*JADUAL DUTI PEMANDU REJ. 509*\n`;
+      if (selectedStaff) txt += `Pemandu: *${selectedStaff.name}*\n`;
+      txt += `Tempoh: ${monthLabel} ${yearVal}\n\n`;
+
+      if (duties.length) {
+        duties.forEach((d, i) => {
+          const s = staff.find(x => String(x.id) === String(d.staffId));
+          if (selectedStaff) {
+            txt += `${i + 1}. ${formatDateMY(d.date)}${d.vehicle ? ` (${d.vehicle})` : ""}\n`;
+          } else {
+            txt += `${i + 1}. ${formatDateMY(d.date)} - *${s ? s.name : (d.driverName || "-")}*${d.vehicle ? ` (${d.vehicle})` : ""}\n`;
+          }
+        });
+      } else {
+        txt += `- Tiada rekod duti pemandu dalam tempoh ini.\n`;
+      }
+
+      txt += `\n*Jumlah Tugas:* ${duties.length} rekod\n`;
+      txt += `\nDijana secara automatik oleh Portal Staff Awam Rej. 509`;
+      return txt;
+    }
+
+    function generateHospitalWhatsAppText() {
+      const monthVal = document.getElementById("rep_wa_month_only")?.value || "ALL";
+      const yearVal = Number(document.getElementById("rep_wa_year_only")?.value ?? state.year);
+      const staff = Array.isArray(state.staff) ? state.staff : [];
+      const hospitals = (Array.isArray(state.hospitals) ? state.hospitals : []).filter(h => {
+        const dt = String(h.date || "");
+        if (monthVal === "ALL") return dt.startsWith(String(yearVal));
+        const ym = `${yearVal}-${String(Number(monthVal) + 1).padStart(2, "0")}`;
+        return dt.startsWith(ym);
+      }).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+      const monthLabel = monthVal === "ALL" ? "Semua Bulan" : MONTHS_MY[Number(monthVal)];
+      let txt = `*SENARAI JANJI TEMU HOSPITAL REJ. 509*\n`;
+      txt += `Tempoh: ${monthLabel} ${yearVal}\n\n`;
+
+      if (hospitals.length) {
+        hospitals.forEach((h, i) => {
+          const s = staff.find(x => String(x.id) === String(h.staffId));
+          txt += `${i + 1}. ${formatDateMY(h.date)} - *${s ? s.name : "-"}* [${h.relation || "Diri Sendiri"}]\n`;
+          txt += `   ${h.place || "-"}${h.time ? ` (${h.time})` : ""}${h.note ? ` • ${h.note}` : ""}\n`;
+        });
+      } else {
+        txt += `- Tiada janji temu hospital dalam tempoh ini.\n`;
+      }
+
+      txt += `\n*Jumlah Janji Temu:* ${hospitals.length} rekod\n`;
+      txt += `\nDijana secara automatik oleh Portal Staff Awam Rej. 509`;
+      return txt;
+    }
+
+    function updateReportWaPreview() {
+      const mode = document.getElementById("rep_wa_mode")?.value || "daily";
+      const dailyControls = document.getElementById("rep_wa_daily_controls");
+      const leaveControls = document.getElementById("rep_wa_leave_controls");
+      const courseControls = document.getElementById("rep_wa_course_controls");
+      const dutyStaffControls = document.getElementById("rep_wa_duty_staff_controls");
+      const periodControls = document.getElementById("rep_wa_period_controls");
+      const textEl = document.getElementById("rep_wa_text");
+      if (dailyControls) dailyControls.classList.toggle("hidden", mode !== "daily");
+      if (leaveControls) leaveControls.classList.toggle("hidden", mode !== "leave");
+      if (courseControls) courseControls.classList.toggle("hidden", mode !== "course");
+      if (dutyStaffControls) dutyStaffControls.classList.toggle("hidden", mode !== "duty");
+      if (periodControls) periodControls.classList.toggle("hidden", !(mode === "duty" || mode === "hospital"));
+      if (!textEl) return;
+      if (mode === "leave") {
+        textEl.value = generateLeaveWhatsAppText();
+      } else if (mode === "course") {
+        textEl.value = generateCourseWhatsAppText();
+      } else if (mode === "duty") {
+        textEl.value = generateDutyWhatsAppText();
+      } else if (mode === "hospital") {
+        textEl.value = generateHospitalWhatsAppText();
+      } else {
+        const dt = document.getElementById("rep_wa_date")?.value || getTodayISO();
+        textEl.value = generateDailyWhatsAppText(dt);
+      }
+    }
+
+    function getSelectedIndividualPhone() {
+      const mode = document.getElementById("rep_wa_mode")?.value || "daily";
+      const staff = Array.isArray(state.staff) ? state.staff : [];
+      let selectedId = "ALL";
+      if (mode === "course") selectedId = document.getElementById("rep_wa_course_staff")?.value || "ALL";
+      else if (mode === "duty") selectedId = document.getElementById("rep_wa_duty_staff")?.value || "ALL";
+      else if (mode === "leave") selectedId = document.getElementById("rep_wa_leave_staff")?.value || "ALL";
+      if (selectedId && selectedId !== "ALL") {
+        const s = staff.find(x => String(x.id) === String(selectedId));
+        if (s && s.phone) return { name: s.name, phone: s.phone };
+      }
+      return null;
+    }
+
+    function sendToSelectedIndividualWA() {
+      const text = document.getElementById("rep_wa_text")?.value || "";
+      const target = getSelectedIndividualPhone();
+      if (!target) return showToast("Sila pilih seorang staf yang mempunyai no. telefon dahulu");
+      const url = formatWhatsAppLink(target.phone, text);
+      if (url) window.open(url, "_blank");
+    }
+
+    function sendToSuhaizarWA() {
+      const text = document.getElementById("rep_wa_text")?.value || "";
+      const staff = Array.isArray(state.staff) ? state.staff : [];
+      const suhaizar = staff.find(s => String(s.name || "").toLowerCase().includes("suhaizar") && s.phone);
+      const savedPhone = state.suhaizarPhone || (suhaizar ? suhaizar.phone : "");
+      if (savedPhone) {
+        const url = formatWhatsAppLink(savedPhone, text);
+        if (url) return window.open(url, "_blank");
+      }
+      const rawPhone = (document.getElementById("rep_wa_phone")?.value || "").trim();
+      if (rawPhone) {
+        state.suhaizarPhone = rawPhone;
+        saveData();
+        const url = formatWhatsAppLink(rawPhone, text);
+        if (url) return window.open(url, "_blank");
+      }
+      showToast("Taip no. WA Suhaizar pada ruangan telefon di atas & tekan semula");
+    }
+
+    function openReportModal() {
+      const now = new Date();
+      const today = getTodayISO();
+      const waText = generateDailyWhatsAppText(today);
+      const staff = Array.isArray(state.staff) ? state.staff : [];
+      const staffWithPhone = staff.filter(s => s.phone);
+      openModal("Laporan & Ringkasan", "Salin ke WhatsApp atau cetak laporan bulanan (PDF)", `
+        <div class="space-y-4 text-xs">
+          <!-- Bahagian 1: Ringkasan WhatsApp (Pelbagai Jenis Laporan) -->
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-bold text-emerald-900 uppercase text-[11px]">1. Laporan WhatsApp</p>
+              <select id="rep_wa_mode" onchange="updateReportWaPreview()" class="px-2 py-1 rounded-lg border border-emerald-300 bg-white text-[11px] font-bold text-emerald-900 outline-none">
+                <option value="daily">Ringkasan Harian</option>
+                <option value="leave">Laporan Cuti</option>
+                <option value="course">Laporan Kursus</option>
+                <option value="duty">Duti Pemandu</option>
+                <option value="hospital">Janji Temu Hospital</option>
+              </select>
+            </div>
+            <div id="rep_wa_daily_controls" class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-bold text-emerald-900 uppercase">Tarikh</label>
+              <input id="rep_wa_date" type="date" value="${today}" onchange="updateReportWaPreview()" class="px-2 py-1 rounded-lg border border-emerald-300 bg-white text-[11px] font-semibold outline-none" />
+            </div>
+            <div id="rep_wa_course_controls" class="hidden space-y-1.5">
+              <label class="text-[10px] font-bold text-emerald-900 uppercase">Pilih Staf</label>
+              <select id="rep_wa_course_staff" onchange="updateReportWaPreview()" class="w-full px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-[11px] font-semibold outline-none">
+                <option value="ALL">Semua Staf</option>
+                ${staff.map(s => `<option value="${s.id}">${s.name}</option>`).join("")}
+              </select>
+            </div>
+            <div id="rep_wa_duty_staff_controls" class="hidden space-y-1.5">
+              <label class="text-[10px] font-bold text-emerald-900 uppercase">Pilih Pemandu</label>
+              <select id="rep_wa_duty_staff" onchange="updateReportWaPreview()" class="w-full px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-[11px] font-semibold outline-none">
+                <option value="ALL">Semua Pemandu</option>
+                ${(() => {
+                  const drivers = staff.filter(s => String(s.role || "").toLowerCase().includes("pemandu"));
+                  const list = drivers.length ? drivers : staff;
+                  return list.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+                })()}
+              </select>
+            </div>
+            <div id="rep_wa_period_controls" class="hidden grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-emerald-900 uppercase">Bulan</label>
+                <select id="rep_wa_month_only" onchange="updateReportWaPreview()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-[11px] font-semibold outline-none">
+                  <option value="ALL">Semua Bulan</option>
+                  ${MONTHS_MY.map((m, i) => `<option value="${i}" ${i === now.getMonth() ? "selected" : ""}>${m}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-emerald-900 uppercase">Tahun</label>
+                <select id="rep_wa_year_only" onchange="updateReportWaPreview()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-[11px] font-semibold outline-none">
+                  <option value="2025" ${state.year === 2025 ? "selected" : ""}>2025</option>
+                  <option value="2026" ${state.year === 2026 ? "selected" : ""}>2026</option>
+                  <option value="2027" ${state.year === 2027 ? "selected" : ""}>2027</option>
+                </select>
+              </div>
+            </div>
+            <div id="rep_wa_leave_controls" class="hidden space-y-2">
+              <div>
+                <label class="text-[10px] font-bold text-emerald-900 uppercase">Nama Staf</label>
+                <select id="rep_wa_leave_staff" onchange="updateReportWaPreview()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-[11px] font-semibold outline-none">
+                  <option value="ALL">Semua Staf</option>
+                  ${staff.map(s => `<option value="${s.id}">${s.name}</option>`).join("")}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] font-bold text-emerald-900 uppercase">Bulan</label>
+                  <select id="rep_wa_leave_month" onchange="updateReportWaPreview()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-[11px] font-semibold outline-none">
+                    <option value="ALL">Semua Bulan</option>
+                    ${MONTHS_MY.map((m, i) => `<option value="${i}" ${i === now.getMonth() ? "selected" : ""}>${m}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-emerald-900 uppercase">Tahun</label>
+                  <select id="rep_wa_leave_year" onchange="updateReportWaPreview()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-[11px] font-semibold outline-none">
+                    <option value="2025" ${state.year === 2025 ? "selected" : ""}>2025</option>
+                    <option value="2026" ${state.year === 2026 ? "selected" : ""}>2026</option>
+                    <option value="2027" ${state.year === 2027 ? "selected" : ""}>2027</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-[10px] font-bold text-emerald-900 uppercase">Hantar Ke (Pilihan)</label>
+              <select id="rep_wa_staff" onchange="if(this.value){document.getElementById('rep_wa_phone').value=this.value;}" class="w-full px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-[11px] font-semibold outline-none">
+                <option value="">-- Pilih dari senarai staf / Taip nombor di bawah --</option>
+                ${staffWithPhone.map(s => `<option value="${s.phone}">${s.name} (${s.phone})</option>`).join("")}
+              </select>
+              <input id="rep_wa_phone" type="tel" inputmode="tel" placeholder="Atau taip no. telefon lain (cth: 012-3456789)" class="w-full px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-[11px] outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <textarea id="rep_wa_text" rows="8" readonly class="w-full p-2.5 rounded-xl border border-emerald-200 bg-white font-mono text-[11px] text-slate-700 outline-none">${waText}</textarea>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="copyDailyWhatsApp()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 flex items-center justify-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks
+              </button>
+              <button type="button" onclick="sendDailyWhatsApp()" class="py-2.5 rounded-xl bg-white text-emerald-700 border border-emerald-300 font-bold hover:bg-emerald-100 flex items-center justify-center gap-1.5">
+                ${WA_SVG} <span>Hantar WA</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="sendToSuhaizarWA()" class="py-2 rounded-xl bg-sky-600 text-white font-bold hover:bg-sky-700 flex items-center justify-center gap-1.5 text-[11px]">
+                ${WA_SVG} <span>WA Suhaizar</span>
+              </button>
+              <button type="button" onclick="sendToSelectedIndividualWA()" class="py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 flex items-center justify-center gap-1.5 text-[11px]">
+                ${WA_SVG} <span>WA Individu Dipilih</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bahagian 2: Laporan Bulanan (Cetak / PDF) -->
+          <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2.5">
+            <p class="font-bold text-indigo-900 uppercase text-[11px]">2. Laporan Bulanan (Cetak / PDF)</p>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-slate-500">Bulan</label>
+                <select id="rep_month" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-indigo-200 bg-white font-semibold outline-none">
+                  ${MONTHS_MY.map((m, i) => `<option value="${i}" ${i === now.getMonth() ? "selected" : ""}>${m}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-slate-500">Tahun</label>
+                <select id="rep_year" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-indigo-200 bg-white font-semibold outline-none">
+                  <option value="2025" ${state.year === 2025 ? "selected" : ""}>2025</option>
+                  <option value="2026" ${state.year === 2026 ? "selected" : ""}>2026</option>
+                  <option value="2027" ${state.year === 2027 ? "selected" : ""}>2027</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Jenis Laporan</label>
+              <select id="rep_type" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-indigo-200 bg-white font-semibold outline-none">
+                <option value="leave">Ringkasan Cuti & Kehadiran Staf</option>
+                <option value="duty">Laporan Duti Pemandu</option>
+                <option value="hospital">Laporan Janji Temu Hospital</option>
+              </select>
+            </div>
+            <button type="button" onclick="printMonthlyReport()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 flex items-center justify-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> Jana & Cetak Laporan (PDF)
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function copyDailyWhatsApp() {
+      const el = document.getElementById("rep_wa_text");
+      if (!el) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).then(() => showToast("Ringkasan WhatsApp disalin!"));
+      } else {
+        el.select();
+        document.execCommand("copy");
+        showToast("Ringkasan WhatsApp disalin!");
+      }
+    }
+
+    function sendDailyWhatsApp() {
+      const text = document.getElementById("rep_wa_text")?.value || "";
+      const rawPhone = (document.getElementById("rep_wa_phone")?.value || "").trim();
+      if (rawPhone) {
+        const url = formatWhatsAppLink(rawPhone, text);
+        if (url) return window.open(url, "_blank");
+      }
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    }
+
+    function printMonthlyReport() {
+      const m = Number(document.getElementById("rep_month")?.value ?? new Date().getMonth());
+      const y = Number(document.getElementById("rep_year")?.value ?? state.year);
+      const type = document.getElementById("rep_type")?.value || "leave";
+      const ym = `${y}-${String(m + 1).padStart(2, "0")}`;
+      const staff = Array.isArray(state.staff) ? state.staff : [];
+
+      let title = "Ringkasan Cuti & Kehadiran Staf";
+      let headers = ["Bil", "Nama Staf", "Jawatan", "Jenis Cuti", "Tarikh", "Bil. Hari"];
+      let rows = "";
+      let summary = "";
+
+      if (type === "leave") {
+        const list = (state.leaves || []).filter(l => (l.startDate || "").startsWith(ym) || (l.endDate || "").startsWith(ym))
+          .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
+        let totalDays = 0;
+        rows = list.length ? list.map((l, i) => {
+          const s = staff.find(x => String(x.id) === String(l.staffId));
+          const days = getLeaveDurationDays(l.startDate, l.endDate, l.type);
+          totalDays += days;
+          return `<tr><td style="text-align:center">${i + 1}</td><td>${s ? s.name : "-"}</td><td>${s ? (s.role || "-") : "-"}</td><td>${l.type}</td><td>${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)}</td><td style="text-align:center">${days}</td></tr>`;
+        }).join("") : `<tr><td colspan="6" style="text-align:center;color:#64748b">Tiada rekod cuti pada bulan ini.</td></tr>`;
+        summary = `<p><strong>Jumlah Rekod:</strong> ${list.length} rekod &nbsp;|&nbsp; <strong>Jumlah Hari Cuti:</strong> ${totalDays} hari</p>`;
+      } else if (type === "duty") {
+        title = "Laporan Duti Pemandu";
+        headers = ["Bil", "Nama Pemandu", "No. Telefon", "Tarikh", "Jawatan / Kenderaan"];
+        const list = (state.duties || []).filter(d => (d.date || "").startsWith(ym))
+          .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+        rows = list.length ? list.map((d, i) => {
+          const s = staff.find(x => String(x.id) === String(d.staffId));
+          return `<tr><td style="text-align:center">${i + 1}</td><td>${s ? s.name : (d.driverName || "-")}</td><td>${s ? (s.phone || "-") : "-"}</td><td>${formatDateMY(d.date)}</td><td>${d.vehicle || "-"}</td></tr>`;
+        }).join("") : `<tr><td colspan="5" style="text-align:center;color:#64748b">Tiada rekod duti pemandu pada bulan ini.</td></tr>`;
+        summary = `<p><strong>Jumlah Tugas:</strong> ${list.length} rekod</p>`;
+      } else {
+        title = "Laporan Janji Temu Hospital";
+        headers = ["Bil", "Nama Staf", "Hubungan", "Tarikh", "Masa / Sesi", "Hospital / Klinik", "Catatan"];
+        const list = (state.hospitals || []).filter(h => (h.date || "").startsWith(ym))
+          .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+        rows = list.length ? list.map((h, i) => {
+          const s = staff.find(x => String(x.id) === String(h.staffId));
+          return `<tr><td style="text-align:center">${i + 1}</td><td>${s ? s.name : "-"}</td><td>${h.relation || "Diri Sendiri"}</td><td>${formatDateMY(h.date)}</td><td>${h.time || "-"}</td><td>${h.place || "-"}</td><td>${h.note || "-"}</td></tr>`;
+        }).join("") : `<tr><td colspan="7" style="text-align:center;color:#64748b">Tiada janji temu hospital pada bulan ini.</td></tr>`;
+        summary = `<p><strong>Jumlah Janji Temu:</strong> ${list.length} rekod</p>`;
+      }
+
+      const w = window.open("", "_blank");
+      if (!w) return showToast("Sila benarkan pop-up untuk mencetak laporan");
+      w.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8">
+          <title>${title} - ${MONTHS_MY[m]} ${y}</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #0f172a; padding: 24px; font-size: 12px; }
+            h1 { font-size: 16px; margin: 0 0 4px 0; }
+            h2 { font-size: 13px; margin: 0 0 12px 0; color: #334155; }
+            .meta { margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #0f172a; }
+            table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+            th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+            th { background: #f1f5f9; font-weight: bold; }
+            .summary { margin-top: 16px; padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; }
+            .footer { margin-top: 24px; font-size: 10px; color: #64748b; text-align: center; }
+            @media print { button.no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="meta">
+            <h1>PORTAL STAFF AWAM REJIMEN 509 ASKAR WATANIAH</h1>
+            <h2>${title} &mdash; ${MONTHS_MY[m]} ${y}</h2>
+            <p style="margin:0;color:#475569;">Tarikh Dijana: ${formatDateMY(getTodayISO())}</p>
+          </div>
+          <table>
+            <thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="summary">${summary}</div>
+          <div class="footer">Dijana secara automatik oleh Portal Staff Awam Rejimen 509 Askar Wataniah</div>
+          <script>window.onload = function(){ window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      w.document.close();
     }
 
     window.onload = function () {
@@ -2737,3 +3751,4 @@
   </script>
 </body>
 </html>
+```
