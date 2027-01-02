@@ -1661,9 +1661,10 @@
           ? lList.map(l => {
               const s = staff.find(x => String(x.id) === String(l.staffId));
               const tagCls = getLeaveTypeBadgeClass(l.type);
+              const days = getLeaveDurationDays(l.startDate, l.endDate, l.type);
               return `<div class="not-italic rounded-2xl px-3.5 py-2.5 shadow-sm ${tagCls}">
                 <p class="font-bold text-white leading-snug">${s ? s.name : "-"}</p>
-                <p class="text-[11px] text-white/90 mt-0.5">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} • <span class="font-bold">${l.type}</span></p>
+                <p class="text-[11px] text-white/90 mt-0.5">${formatDateMY(l.startDate)} – ${formatDateMY(l.endDate)} • <span class="font-bold">${l.type} (${days} hari)</span></p>
               </div>`;
             }).join("")
           : `<p class="italic text-slate-500">Semua staf bertugas.</p>`);
@@ -3766,3 +3767,4 @@
     };
   </script>
 </body>
+</html>
